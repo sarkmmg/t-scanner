@@ -1,0 +1,122 @@
+package com.example.data.local
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.example.config.AppConfig
+import com.example.data.model.DiagnosticJsonCodec
+import com.example.data.model.GitHubReleaseInfo
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.tScannerDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "tscanner_preferences"
+)
+
+data class AppSettings(
+    val geminiApiKey: String = "",
+    val githubRepo: String = AppConfig.GITHUB_REPO,
+    val aiModel: String = AppConfig.DEFAULT_AI_MODEL,
+    val activeVehicleId: Long = -1L,
+    val lastSeenVersion: String = "",
+    val autoReadResponses: Boolean = false,
+    val ttsEndpointUrl: String = AppConfig.DEFAULT_TTS_ENDPOINT_URL,
+    val permissionsPrompted: Boolean = false
+)
+
+class PreferencesRepository(private val context: Context) {
+
+    private object Keys {
+        val GEMINI_API_KEY = stringPreferencesKey("tscanner_gemini_api_key")
+        val GITHUB_REPO = stringPreferencesKey("tscanner_github_repo")
+        val AI_MODEL = stringPreferencesKey("tscanner_ai_model")
+        val ACTIVE_VEHICLE_ID = longPreferencesKey("tscanner_active_vehicle_id")
+        val CACHED_RELEASES = stringPreferencesKey("tscanner_cached_releases_v1")
+        val LAST_SEEN_VERSION = stringPreferencesKey("tscanner_last_seen_version")
+        val AUTO_READ_RESPONSES = booleanPreferencesKey("tscanner_auto_read_responses")
+        val TTS_ENDPOINT_URL = stringPreferencesKey("tscanner_tts_endpoint_url")
+        val PERMISSIONS_PROMPTED = booleanPreferencesKey("tscanner_permissions_prompted")
+    }
+
+    val settingsFlow: Flow<AppSettings> = context.tScannerDataStore.data.map { prefs ->
+        AppSettings(
+            geminiApiKey = prefs[Keys.GEMINI_API_KEY].orEmpty(),
+            githubRepo = prefs[Keys.GITHUB_REPO]?.takeIf { it.isNotBlank() } ?: AppConfig.GITHUB_REPO,
+            aiModel = prefs[Keys.AI_MODEL]?.takeIf { it.isNotBlank() } ?: AppConfig.DEFAULT_AI_MODEL,
+            activeVehicleId = prefs[Keys.ACTIVE_VEHICLE_ID] ?: -1L,
+            lastSeenVersion = prefs[Keys.LAST_SEEN_VERSION].orEmpty(),
+            autoReadResponses = prefs[Keys.AUTO_READ_RESPONSES] ?: false,
+            ttsEndpointUrl = prefs[Keys.TTS_ENDPOINT_URL]?.takeIf { it.isNotBlank() }
+                ?: AppConfig.DEFAULT_TTS_ENDPOINT_URL,
+            permissionsPrompted = prefs[Keys.PERMISSIONS_PROMPTED] ?: false
+        )
+    }
+
+    suspend fun getSettingsSnapshot(): AppSettings = settingsFlow.first()
+
+    suspend fun saveGeminiApiKey(apiKey: String) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.GEMINI_API_KEY] = apiKey.trim()
+        }
+    }
+
+    suspend fun saveGithubRepo(repo: String) {
+        context.tScannerDataStore.edit { prefs ->
+            val sanitized = repo.trim().removePrefix("https://github.com/").trim('/')
+            prefs[Keys.GITHUB_REPO] = sanitized.ifBlank { AppConfig.GITHUB_REPO }
+        }
+    }
+
+    suspend fun saveAiModel(model: String) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.AI_MODEL] = model.trim().ifBlank { AppConfig.DEFAULT_AI_MODEL }
+        }
+    }
+
+    suspend fun saveAutoReadResponses(enabled: Boolean) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.AUTO_READ_RESPONSES] = enabled
+        }
+    }
+
+    suspend fun saveTtsEndpointUrl(url: String) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.TTS_ENDPOINT_URL] = url.trim().ifBlank { AppConfig.DEFAULT_TTS_ENDPOINT_URL }
+        }
+    }
+
+    suspend fun markPermissionsPrompted() {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.PERMISSIONS_PROMPTED] = true
+        }
+    }
+
+    suspend fun setActiveVehicleId(vehicleId: Long) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.ACTIVE_VEHICLE_ID] = vehicleId
+        }
+    }
+
+    suspend fun saveCachedReleases(releases: List<GitHubReleaseInfo>) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.CACHED_RELEASES] = DiagnosticJsonCodec.encodeReleases(releases)
+        }
+    }
+
+    suspend fun getCachedReleases(): List<GitHubReleaseInfo> {
+        val raw = context.tScannerDataStore.data.first()[Keys.CACHED_RELEASES].orEmpty()
+        return if (raw.isBlank()) emptyList() else DiagnosticJsonCodec.decodeReleases(raw)
+    }
+
+    suspend fun markVersionSeen(version: String) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.LAST_SEEN_VERSION] = version
+        }
+    }
+}

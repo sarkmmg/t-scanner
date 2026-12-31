@@ -1,0 +1,164 @@
+package com.example.data.util
+
+import com.example.data.model.DecodedVehicleDraft
+
+object TeslaVinDecoder {
+
+    private val VIN_REGEX = Regex("^[A-HJ-NPR-Z0-9]{17}$")
+    private val TESLA_WMIS = setOf("5YJ", "7SA", "LRW", "XP7", "SFZ", "7G2")
+
+    fun normalizeVin(raw: String): String =
+        raw.uppercase().filter { it.isLetterOrDigit() }.take(17)
+
+    fun isValidVinFormat(vin: String): Boolean = VIN_REGEX.matches(normalizeVin(vin))
+
+    fun isTeslaWmi(vin: String): Boolean {
+        val clean = normalizeVin(vin)
+        return clean.length >= 3 && clean.substring(0, 3) in TESLA_WMIS
+    }
+
+    fun extractVinFromText(text: String): String? {
+        val candidates = Regex("[A-HJ-NPR-Z0-9]{17}")
+            .findAll(text.uppercase().replace("O", "0").replace("I", "1").replace("Q", "0"))
+            .map { it.value }
+            .toList()
+        return candidates.firstOrNull { isTeslaWmi(it) } ?: candidates.firstOrNull()
+    }
+
+    fun decodeLocally(rawVin: String): DecodedVehicleDraft {
+        val vin = normalizeVin(rawVin)
+        if (vin.length < 11) {
+            return DecodedVehicleDraft(vin = vin, sourceNote = "არასრული VIN კოდი")
+        }
+
+        val wmi = vin.substring(0, 3)
+        val modelChar = vin[3]
+        val batteryChar = vin[6]
+        val motorChar = vin[7]
+        val yearChar = vin[9]
+        val plantChar = vin[10]
+
+        val yearInt = decodeModelYear(yearChar)
+        val yearStr = yearInt?.toString() ?: "უცნობი"
+
+        val model = when (modelChar) {
+            'S' -> "Tesla Model S"
+            '3' -> "Tesla Model 3"
+            'X' -> "Tesla Model X"
+            'Y' -> "Tesla Model Y"
+            'C' -> "Tesla Cybertruck"
+            'R' -> "Tesla Roadster"
+            else -> if (wmi in TESLA_WMIS) "Tesla" else "უცნობი მოდელი"
+        }
+
+        val factory = when {
+            wmi == "LRW" || plantChar == 'C' -> "Gigafactory Shanghai (ჩინეთი)"
+            wmi == "XP7" || plantChar == 'B' -> "Gigafactory Berlin (გერმანია)"
+            plantChar == 'A' -> "Gigafactory Texas (აშშ)"
+            plantChar == 'F' -> "Fremont Factory (აშშ)"
+            plantChar == 'N' -> "Gigafactory Nevada (აშშ)"
+            else -> "Tesla Factory"
+        }
+
+        val (drivetrain, trim) = decodeDriveAndTrim(modelChar, motorChar, yearInt)
+        val heatPump = decodeHeatPump(modelChar, yearInt)
+        val hvBattery = decodeHvBattery(modelChar, batteryChar, wmi, trim, yearInt)
+        val lvBattery = decodeLvBattery(modelChar, yearInt)
+
+        return DecodedVehicleDraft(
+            vin = vin,
+            customName = "$model ${yearInt ?: ""}".trim(),
+            model = model,
+            year = yearStr,
+            trim = trim,
+            drivetrain = drivetrain,
+            heatPump = heatPump,
+            hvBatteryType = hvBattery,
+            lvBatteryType = lvBattery,
+            factory = factory,
+            sourceNote = "ლოკალური Tesla VIN დეკოდერი"
+        )
+    }
+
+    private fun decodeModelYear(char: Char): Int? = when (char) {
+        'C' -> 2012
+        'D' -> 2013
+        'E' -> 2014
+        'F' -> 2015
+        'G' -> 2016
+        'H' -> 2017
+        'J' -> 2018
+        'K' -> 2019
+        'L' -> 2020
+        'M' -> 2021
+        'N' -> 2022
+        'P' -> 2023
+        'R' -> 2024
+        'S' -> 2025
+        'T' -> 2026
+        'V' -> 2027
+        else -> null
+    }
+
+    private fun decodeDriveAndTrim(modelChar: Char, motorChar: Char, year: Int?): Pair<String, String> {
+        return when (modelChar) {
+            '3', 'Y' -> when (motorChar) {
+                'A', 'R', 'S', 'J' -> "RWD (უკანა წამყვანი)" to "Standard Range / RWD"
+                'B', 'E', 'D', 'K' -> "Dual Motor AWD" to "Long Range"
+                'C', 'F', 'L', 'T' -> "Dual Motor AWD" to "Performance"
+                else -> "Dual Motor AWD" to "Long Range"
+            }
+            'S', 'X' -> when (motorChar) {
+                '1', '3' -> "RWD (უკანა წამყვანი)" to "Standard Range"
+                '2', '4', '5', 'A', 'E' -> "Dual Motor AWD" to "Long Range"
+                '6', 'F' -> "Tri-Motor AWD" to "Plaid"
+                'B', 'C', 'D', 'P' -> "Dual Motor AWD" to "Performance"
+                else -> if ((year ?: 2020) >= 2021) "Dual Motor AWD" to "Long Range" else "AWD" to "Long Range"
+            }
+            'C' -> when (motorChar) {
+                'E' -> "Tri-Motor AWD" to "Cyberbeast"
+                'D' -> "Dual Motor AWD" to "All-Wheel Drive"
+                else -> "Dual Motor AWD" to "Foundation / AWD"
+            }
+            else -> "AWD" to "Standard"
+        }
+    }
+
+    private fun decodeHeatPump(modelChar: Char, year: Int?): String {
+        val y = year ?: return "დაუზუსტებელი"
+        return when (modelChar) {
+            'Y' -> "დიახ (Octovalve სითბური ტუმბო)"
+            '3' -> if (y >= 2021) "დიახ (Octovalve სითბური ტუმბო)" else "არა (PTC ელექტრო გამათბობელი)"
+            'S', 'X' -> if (y >= 2021) "დიახ (Refresh სითბური ტუმბო)" else "არა (PTC გამათბობელი)"
+            'C' -> "დიახ (სითბური ტუმბო)"
+            else -> "დაუზუსტებელი"
+        }
+    }
+
+    private fun decodeHvBattery(
+        modelChar: Char,
+        batteryChar: Char,
+        wmi: String,
+        trim: String,
+        year: Int?
+    ): String {
+        if (batteryChar == 'F') return "LFP (ლითიუმ-რკინა-ფოსფატი)"
+        val y = year ?: 2021
+        return when {
+            (modelChar == '3' || modelChar == 'Y') && trim.contains("Standard") && (y >= 2022 || wmi == "LRW") ->
+                "LFP (ლითიუმ-რკინა-ფოსფატი)"
+            wmi == "LRW" || wmi == "XP7" -> "NMC / LFP (ლითიუმ-იონური)"
+            else -> "NCA / NMC (ლითიუმ-იონური)"
+        }
+    }
+
+    private fun decodeLvBattery(modelChar: Char, year: Int?): String {
+        val y = year ?: return "12V / 16V დაუზუსტებელი"
+        return when (modelChar) {
+            'S', 'X' -> if (y >= 2021) "16V Li-Ion (ლითიუმ-იონური)" else "12V ტყვია-მჟავა (Lead-Acid)"
+            '3', 'Y' -> if (y >= 2022) "16V Li-Ion (ლითიუმ-იონური)" else "12V ტყვია-მჟავა (Lead-Acid)"
+            'C' -> "48V არქიტექტურა"
+            else -> "12V / 16V"
+        }
+    }
+}

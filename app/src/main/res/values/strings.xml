@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">TScanner</string>
+    <string name="nav_scanner">სკანერი</string>
+    <string name="nav_garage">გარაჟი</string>
+    <string name="nav_history">ისტორია</string>
+    <string name="nav_settings">პარამეტრები</string>
+    <string name="cd_tscanner_logo">TScanner ლოგო</string>
+    <string name="cd_delete_photo">ფოტოს წაშლა</string>
+    <string name="cd_scan_vin_camera">VIN კოდის კამერით სკანირება</string>
+    <string name="cd_close">დახურვა</string>
+    <string name="cd_back">უკან დაბრუნება</string>
+</resources>

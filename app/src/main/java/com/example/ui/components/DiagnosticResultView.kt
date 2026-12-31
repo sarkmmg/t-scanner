@@ -1,0 +1,905 @@
+package com.example.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.StopCircle
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.example.data.local.DiagnosticScanEntity
+import com.example.data.model.DiagnosticJsonCodec
+import com.example.data.model.ScanStatus
+import com.example.data.util.VoiceService
+import com.example.ui.theme.BenignGreen
+import com.example.ui.theme.BenignGreenBorder
+import com.example.ui.theme.BenignGreenContainer
+import com.example.ui.theme.BenignGreenText
+import com.example.ui.theme.BorderSubtle
+import com.example.ui.theme.CardSurface
+import com.example.ui.theme.CriticalRed
+import com.example.ui.theme.CriticalRedBorder
+import com.example.ui.theme.CriticalRedContainer
+import com.example.ui.theme.CriticalRedText
+import com.example.ui.theme.ElectricCyan
+import com.example.ui.theme.ElectricCyanContainer
+import com.example.ui.theme.ElevatedSurface
+import com.example.ui.theme.ObsidianBackground
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.WarningAmber
+import com.example.ui.theme.WarningAmberBorder
+import com.example.ui.theme.WarningAmberContainer
+import com.example.ui.theme.WarningAmberText
+import java.io.File
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun DiagnosticResultView(
+    scan: DiagnosticScanEntity,
+    ignoredCodes: List<String>,
+    isAskingFollowUp: Boolean,
+    speakingItemId: String?,
+    isTtsLoading: Boolean,
+    onUpdateStatus: (ScanStatus) -> Unit,
+    onIgnoreCode: (String) -> Unit,
+    onAskFollowUp: (String) -> Unit,
+    onSpeakText: (String, String) -> Unit,
+    onStopSpeaking: () -> Unit,
+    onVoiceError: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val analysis = remember(scan.analysisJson) {
+        runCatching { DiagnosticJsonCodec.decodeAnalysis(scan.analysisJson) }.getOrNull()
+    }
+
+    if (analysis == null) {
+        Card(
+            modifier = modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = CriticalRedContainer),
+            border = BorderStroke(1.dp, CriticalRedBorder)
+        ) {
+            Text(
+                text = "ანალიზის მონაცემების წაკითხვა ვერ მოხერხდა.",
+                color = CriticalRedText,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+        return
+    }
+
+    val ignoredSet = remember(ignoredCodes) { ignoredCodes.map { it.uppercase() }.toSet() }
+    val visibleBenign = remember(analysis.benignInfo, ignoredSet) {
+        analysis.benignInfo.filterNot { it.code.uppercase() in ignoredSet }
+    }
+    val photoPaths = remember(scan.photoPathsJson) { scan.photoPaths() }
+    val followUps = remember(scan.followUpsJson) { scan.followUps() }
+    val currentStatus = scan.scanStatus()
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // Executive Summary + Driveability + Status Selector
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = CardSurface),
+            border = BorderStroke(1.dp, BorderSubtle)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = formatGeorgianDateTime(scan.timestamp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                    StatusPill(status = currentStatus)
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    DriveabilityBanner(level = analysis.driveability)
+                    val diagItemId = "scan_${scan.id}"
+                    val isSpeakingDiag = speakingItemId == diagItemId
+                    SpeakToggleButton(
+                        isSpeaking = isSpeakingDiag,
+                        isLoading = isSpeakingDiag && isTtsLoading,
+                        testTagName = "speak_diagnosis_button",
+                        onClick = {
+                            if (isSpeakingDiag) {
+                                onStopSpeaking()
+                            } else {
+                                onSpeakText(diagItemId, VoiceService.buildDiagnosisSpeechText(analysis))
+                            }
+                        }
+                    )
+                }
+
+                Text(
+                    text = analysis.summary,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = TextPrimary
+                )
+
+                if (photoPaths.isNotEmpty()) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(photoPaths) { path ->
+                            val file = File(path)
+                            if (file.exists()) {
+                                AsyncImage(
+                                    model = file,
+                                    contentDescription = "სკანირების ფოტო",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(72.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                )
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = BorderSubtle)
+
+                Text(
+                    text = "სკანირების სტატუსი",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextSecondary
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ScanStatus.entries.forEach { status ->
+                        val selected = status == currentStatus
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onUpdateStatus(status) },
+                            label = { Text(status.georgianLabel) },
+                            modifier = Modifier.testTag("status_chip_${status.storageKey.lowercase()}"),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = ElectricCyanContainer,
+                                selectedLabelColor = ElectricCyan
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        // 1. RED BLOCK — Root Cause
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("root_cause_card"),
+            colors = CardDefaults.cardColors(containerColor = CriticalRedContainer),
+            border = BorderStroke(1.5.dp, CriticalRed)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.ErrorOutline,
+                        contentDescription = "პირველადი მიზეზი",
+                        tint = CriticalRed,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        text = "პირველადი მიზეზი (Root Cause)",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = CriticalRedText,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                if (analysis.rootCause.primaryCodes.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        analysis.rootCause.primaryCodes.forEach { code ->
+                            TeslaCodeBadge(
+                                code = code,
+                                accentColor = CriticalRedText,
+                                containerColor = ObsidianBackground.copy(alpha = 0.65f)
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = analysis.rootCause.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextPrimary
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = ObsidianBackground.copy(alpha = 0.55f)
+                    ) {
+                        Text(
+                            text = "სისტემა: ${analysis.rootCause.affectedSystem}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = CriticalRedText,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = ObsidianBackground.copy(alpha = 0.55f)
+                    ) {
+                        Text(
+                            text = "სანდოობა: ${analysis.rootCause.confidence}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = TextSecondary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    text = analysis.rootCause.explanation,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextPrimary
+                )
+
+                if (analysis.rootCause.crossCorrelationReason.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = ObsidianBackground.copy(alpha = 0.55f),
+                        border = BorderStroke(1.dp, CriticalRedBorder)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "ჯვარედინი კავშირი:",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = CriticalRedText
+                            )
+                            Text(
+                                text = analysis.rootCause.crossCorrelationReason,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextPrimary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. YELLOW/AMBER BLOCK — Domino Effects
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("domino_effects_card"),
+            colors = CardDefaults.cardColors(containerColor = WarningAmberContainer),
+            border = BorderStroke(1.5.dp, WarningAmber)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Link,
+                        contentDescription = "თანმდევი შეცდომები",
+                        tint = WarningAmber,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        text = "თანმდევი შეცდომები (Domino Effect)",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = WarningAmberText,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                if (analysis.dominoEffects.isEmpty()) {
+                    Text(
+                        text = "დამატებითი თანმდევი კოდები არ გამოვლინდა.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                } else {
+                    analysis.dominoEffects.forEach { item ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp),
+                            color = ObsidianBackground.copy(alpha = 0.55f),
+                            border = BorderStroke(1.dp, WarningAmberBorder)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    TeslaCodeBadge(
+                                        code = item.code,
+                                        accentColor = WarningAmberText,
+                                        containerColor = WarningAmberContainer
+                                    )
+                                    Text(
+                                        text = item.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = TextPrimary
+                                    )
+                                }
+                                Text(
+                                    text = item.linkedExplanation,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. GREEN BLOCK — Benign / Informational with Ignore button on each code
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("benign_info_card"),
+            colors = CardDefaults.cardColors(containerColor = BenignGreenContainer),
+            border = BorderStroke(1.5.dp, BenignGreen)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Info,
+                        contentDescription = "უვნებელი საინფორმაციო",
+                        tint = BenignGreen,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        text = "უვნებელი / საინფორმაციო",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = BenignGreenText,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                if (visibleBenign.isEmpty()) {
+                    Text(
+                        text = "უვნებელი საინფორმაციო კოდები არ არის ან უკვე იგნორირებულია.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                } else {
+                    visibleBenign.forEach { item ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp),
+                            color = ObsidianBackground.copy(alpha = 0.55f),
+                            border = BorderStroke(1.dp, BenignGreenBorder)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    TeslaCodeBadge(
+                                        code = item.code,
+                                        accentColor = BenignGreenText,
+                                        containerColor = BenignGreenContainer
+                                    )
+                                    OutlinedButton(
+                                        onClick = { onIgnoreCode(item.code) },
+                                        border = BorderStroke(1.dp, BenignGreenBorder),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                        modifier = Modifier.testTag("ignore_code_${item.code}")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.VisibilityOff,
+                                            contentDescription = "იგნორი",
+                                            tint = BenignGreenText,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                            text = "იგნორი",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = BenignGreenText
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    text = item.explanation,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 4. Action Plan Block
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("action_plan_card"),
+            colors = CardDefaults.cardColors(containerColor = CardSurface),
+            border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.45f))
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Build,
+                        contentDescription = "მოქმედების გეგმა",
+                        tint = ElectricCyan,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        text = "მოქმედების გეგმა",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ElectricCyan,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                analysis.actionPlan.sortedBy { it.stepNumber }.forEach { step ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = ElectricCyanContainer,
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = step.stepNumber.toString(),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = ElectricCyan
+                                )
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = step.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextPrimary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = step.priority,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = ElectricCyan
+                                )
+                            }
+                            Text(
+                                text = step.detail,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Previous Scan Comparison Block
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("previous_comparison_card"),
+            colors = CardDefaults.cardColors(containerColor = CardSurface),
+            border = BorderStroke(1.dp, BorderSubtle)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.CompareArrows,
+                        contentDescription = "შედარება წინა სკანირებასთან",
+                        tint = ElectricCyan,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        text = "შედარება წინა სკანირებასთან",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                if (!analysis.previousComparison.hasPreviousScan) {
+                    Text(
+                        text = "ეს ამ ავტომობილის საწყისი სკანირებაა. მომდევნო სკანირებაზე ავტომატურად შედარდება რომელი კოდი გაქრა, დარჩა ან ახალი გაჩნდა.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                } else {
+                    if (analysis.previousComparison.summary.isNotBlank()) {
+                        Text(
+                            text = analysis.previousComparison.summary,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextPrimary
+                        )
+                    }
+                    ComparisonRow(
+                        label = "გაქრა",
+                        codes = analysis.previousComparison.resolvedCodes,
+                        accent = BenignGreenText,
+                        container = BenignGreenContainer
+                    )
+                    ComparisonRow(
+                        label = "დარჩა",
+                        codes = analysis.previousComparison.persistingCodes,
+                        accent = WarningAmberText,
+                        container = WarningAmberContainer
+                    )
+                    ComparisonRow(
+                        label = "ახალი გაჩნდა",
+                        codes = analysis.previousComparison.newCodes,
+                        accent = CriticalRedText,
+                        container = CriticalRedContainer
+                    )
+                }
+            }
+        }
+
+        // 6. Second Opinion ("მეორე აზრი") Follow-up Card
+        SecondOpinionCard(
+            detectedCodes = analysis.detectedCodes,
+            followUps = followUps,
+            isLoading = isAskingFollowUp,
+            speakingItemId = speakingItemId,
+            isTtsLoading = isTtsLoading,
+            onAsk = onAskFollowUp,
+            onSpeakText = onSpeakText,
+            onStopSpeaking = onStopSpeaking,
+            onVoiceError = onVoiceError
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ComparisonRow(
+    label: String,
+    codes: List<String>,
+    accent: androidx.compose.ui.graphics.Color,
+    container: androidx.compose.ui.graphics.Color
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = "$label (${codes.size})",
+            style = MaterialTheme.typography.labelMedium,
+            color = accent
+        )
+        if (codes.isEmpty()) {
+            Text(
+                text = "—",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary
+            )
+        } else {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                codes.forEach { code ->
+                    TeslaCodeBadge(code = code, accentColor = accent, containerColor = container)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SecondOpinionCard(
+    detectedCodes: List<String>,
+    followUps: List<com.example.data.model.FollowUpEntry>,
+    isLoading: Boolean,
+    speakingItemId: String?,
+    isTtsLoading: Boolean,
+    onAsk: (String) -> Unit,
+    onSpeakText: (String, String) -> Unit,
+    onStopSpeaking: () -> Unit,
+    onVoiceError: (String) -> Unit
+) {
+    var questionText by remember { mutableStateOf("") }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("second_opinion_card"),
+        colors = CardDefaults.cardColors(containerColor = CardSurface),
+        border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.4f))
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Forum,
+                    contentDescription = "მეორე აზრი",
+                    tint = ElectricCyan,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = "მეორე აზრი (ჩაეკითხე Gemini-ს)",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            if (detectedCodes.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    detectedCodes.take(6).forEach { code ->
+                        FilterChip(
+                            selected = false,
+                            onClick = {
+                                questionText = "რას ნიშნავს ზუსტად $code და როგორ შევამოწმო სახლის პირობებში?"
+                            },
+                            label = { Text(code, style = MaterialTheme.typography.labelSmall) }
+                        )
+                    }
+                }
+            }
+
+            followUps.forEach { entry ->
+                val itemId = "followup_${entry.id}"
+                val isSpeakingThis = speakingItemId == itemId
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = ElevatedSurface,
+                    border = BorderStroke(1.dp, BorderSubtle)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "კითხვა: ${entry.question}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = ElectricCyan,
+                                modifier = Modifier.weight(1f)
+                            )
+                            SpeakToggleButton(
+                                isSpeaking = isSpeakingThis,
+                                isLoading = isSpeakingThis && isTtsLoading,
+                                testTagName = "speak_followup_${entry.id}",
+                                onClick = {
+                                    if (isSpeakingThis) {
+                                        onStopSpeaking()
+                                    } else {
+                                        onSpeakText(itemId, entry.answer)
+                                    }
+                                }
+                            )
+                        }
+                        Text(
+                            text = entry.answer,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextPrimary
+                        )
+                    }
+                }
+            }
+
+            OutlinedTextField(
+                value = questionText,
+                onValueChange = { questionText = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("second_opinion_input"),
+                label = { Text("დასვით დამატებითი კითხვა (ტექსტით ან მიკროფონით)...") },
+                placeholder = { Text("მაგ. უსაფრთხოა BMS_a079-ით 50 კმ-ის გავლა?") },
+                minLines = 2,
+                maxLines = 4,
+                trailingIcon = {
+                    VoiceDictationButton(
+                        onTranscribedText = { spoken ->
+                            questionText = if (questionText.isBlank()) spoken else "${questionText.trim()} $spoken"
+                        },
+                        onError = onVoiceError,
+                        testTagName = "second_opinion_mic_button",
+                        contentDescriptionText = "კითხვის ხმოვანი ჩაწერა"
+                    )
+                }
+            )
+
+            Button(
+                onClick = {
+                    val trimmed = questionText.trim()
+                    if (trimmed.isNotEmpty()) {
+                        onAsk(trimmed)
+                        questionText = ""
+                    }
+                },
+                enabled = !isLoading && questionText.isNotBlank(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("second_opinion_send_button"),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = ElectricCyan,
+                    contentColor = ObsidianBackground
+                )
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = ObsidianBackground
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("AI პასუხს ამზადებს...")
+                } else {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "გაგზავნა",
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("კითხვის გაგზავნა")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SpeakToggleButton(
+    isSpeaking: Boolean,
+    isLoading: Boolean,
+    testTagName: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.testTag(testTagName),
+        border = BorderStroke(1.dp, if (isSpeaking) CriticalRed else ElectricCyan.copy(alpha = 0.6f)),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp,
+                color = ElectricCyan
+            )
+        } else {
+            Icon(
+                imageVector = if (isSpeaking) Icons.Filled.StopCircle else Icons.AutoMirrored.Filled.VolumeUp,
+                contentDescription = if (isSpeaking) "გაჩერდი" else "მომასმენინე",
+                tint = if (isSpeaking) CriticalRed else ElectricCyan,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = if (isSpeaking) "გაჩერდი" else "მომასმენინე",
+            style = MaterialTheme.typography.labelMedium,
+            color = if (isSpeaking) CriticalRedText else ElectricCyan
+        )
+    }
+}

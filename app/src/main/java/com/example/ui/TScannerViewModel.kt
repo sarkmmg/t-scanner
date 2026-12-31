@@ -1,0 +1,644 @@
+package com.example.ui
+
+import android.Manifest
+import android.app.Application
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
+import com.example.data.TScannerRepository
+import com.example.data.local.AppSettings
+import com.example.data.local.DiagnosticScanEntity
+import com.example.data.local.VehicleEntity
+import com.example.data.model.DecodedVehicleDraft
+import com.example.data.model.DiagnosticJsonCodec
+import com.example.data.model.ScanStatus
+import com.example.data.model.UpdateCheckResult
+import com.example.data.util.TeslaVinDecoder
+import com.example.data.util.VoiceService
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+private const val TAG = "TScannerViewModel"
+
+enum class AppTab(val label: String) {
+    SCANNER("სკანერი"),
+    GARAGE("გარაჟი"),
+    HISTORY("ისტორია"),
+    SETTINGS("პარამეტრები")
+}
+
+data class ScannerDraftState(
+    val photoPaths: List<String> = emptyList(),
+    val manualCodes: String = "",
+    val userNotes: String = "",
+    val isAnalyzing: Boolean = false,
+    val errorMessage: String? = null,
+    val activeScanId: Long? = null
+)
+
+data class VehicleEditorState(
+    val isOpen: Boolean = false,
+    val editingVehicleId: Long = 0L,
+    val draft: DecodedVehicleDraft = DecodedVehicleDraft(),
+    val isDecoding: Boolean = false,
+    val errorMessage: String? = null
+)
+
+class TScannerViewModel(application: Application) : AndroidViewModel(application) {
+
+    val repository = TScannerRepository(application)
+    private val voiceService = VoiceService(application)
+
+    val speakingItemId: StateFlow<String?> = voiceService.speakingItemId
+    val isTtsLoading: StateFlow<Boolean> = voiceService.isTtsLoading
+
+    val vehicles: StateFlow<List<VehicleEntity>> = repository.vehiclesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val allScans: StateFlow<List<DiagnosticScanEntity>> = repository.allScansFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val settings: StateFlow<AppSettings> = repository.settingsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
+
+    val activeVehicle: StateFlow<VehicleEntity?> = combine(vehicles, settings) { list, prefs ->
+        list.firstOrNull { it.id == prefs.activeVehicleId } ?: list.firstOrNull()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    private val _selectedTab = MutableStateFlow(AppTab.SCANNER)
+    val selectedTab: StateFlow<AppTab> = _selectedTab.asStateFlow()
+
+    private val _scannerDraft = MutableStateFlow(ScannerDraftState())
+    val scannerDraft: StateFlow<ScannerDraftState> = _scannerDraft.asStateFlow()
+
+    private val _vehicleEditor = MutableStateFlow(VehicleEditorState())
+    val vehicleEditor: StateFlow<VehicleEditorState> = _vehicleEditor.asStateFlow()
+
+    private val _selectedHistoryScanId = MutableStateFlow<Long?>(null)
+    val selectedHistoryScanId: StateFlow<Long?> = _selectedHistoryScanId.asStateFlow()
+
+    private val _isAskingFollowUp = MutableStateFlow(false)
+    val isAskingFollowUp: StateFlow<Boolean> = _isAskingFollowUp.asStateFlow()
+
+    private val _updateState = MutableStateFlow<UpdateCheckResult?>(null)
+    val updateState: StateFlow<UpdateCheckResult?> = _updateState.asStateFlow()
+
+    private val _isCheckingUpdates = MutableStateFlow(false)
+    val isCheckingUpdates: StateFlow<Boolean> = _isCheckingUpdates.asStateFlow()
+
+    private val _showWhatsNewDialog = MutableStateFlow(false)
+    val showWhatsNewDialog: StateFlow<Boolean> = _showWhatsNewDialog.asStateFlow()
+
+    private val _showPermissionsDialog = MutableStateFlow(false)
+    val showPermissionsDialog: StateFlow<Boolean> = _showPermissionsDialog.asStateFlow()
+
+    private val _snackbarMessage = MutableStateFlow<String?>(null)
+    val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val prefs = repository.preferences.getSettingsSnapshot()
+            val appCtx = getApplication<Application>()
+            val hasCamera = ContextCompat.checkSelfPermission(appCtx, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+            val hasMic = ContextCompat.checkSelfPermission(appCtx, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+            if (!prefs.permissionsPrompted && (!hasCamera || !hasMic)) {
+                _showPermissionsDialog.value = true
+            }
+
+            val cached = repository.preferences.getCachedReleases()
+            if (cached.isNotEmpty()) {
+                val latestCached = cached.firstOrNull()
+                _updateState.value = UpdateCheckResult(
+                    currentVersion = BuildConfig.VERSION_NAME,
+                    latestRelease = latestCached,
+                    recentReleases = cached,
+                    isUpdateAvailable = latestCached != null &&
+                        com.example.data.util.ChangelogParser.isNewerVersion(
+                            latestCached.tagName,
+                            BuildConfig.VERSION_NAME
+                        ),
+                    fromCache = true
+                )
+            }
+            checkUpdatesSilently()
+        }
+    }
+
+    override fun onCleared() {
+        voiceService.release()
+        super.onCleared()
+    }
+
+    fun selectTab(tab: AppTab) {
+        _selectedTab.value = tab
+    }
+
+    fun consumeSnackbar() {
+        _snackbarMessage.value = null
+    }
+
+    fun postMessage(message: String) {
+        _snackbarMessage.value = message
+    }
+
+    fun selectActiveVehicle(vehicleId: Long) {
+        viewModelScope.launch {
+            repository.preferences.setActiveVehicleId(vehicleId)
+            _scannerDraft.update { it.copy(activeScanId = null, errorMessage = null) }
+        }
+    }
+
+    // --- Vehicle Editor & VIN Decoding ---
+
+    fun openAddVehicleSheet(prefillVin: String = "") {
+        _vehicleEditor.value = VehicleEditorState(
+            isOpen = true,
+            editingVehicleId = 0L,
+            draft = DecodedVehicleDraft(vin = TeslaVinDecoder.normalizeVin(prefillVin))
+        )
+    }
+
+    fun openEditVehicleSheet(vehicle: VehicleEntity) {
+        _vehicleEditor.value = VehicleEditorState(
+            isOpen = true,
+            editingVehicleId = vehicle.id,
+            draft = DecodedVehicleDraft(
+                vin = vehicle.vin,
+                customName = vehicle.customName,
+                model = vehicle.model,
+                year = vehicle.year,
+                trim = vehicle.trim,
+                drivetrain = vehicle.drivetrain,
+                heatPump = vehicle.heatPump,
+                hvBatteryType = vehicle.hvBatteryType,
+                lvBatteryType = vehicle.lvBatteryType,
+                factory = vehicle.factory
+            )
+        )
+    }
+
+    fun closeVehicleEditor() {
+        _vehicleEditor.update { it.copy(isOpen = false, errorMessage = null) }
+    }
+
+    fun updateVehicleDraft(transform: (DecodedVehicleDraft) -> DecodedVehicleDraft) {
+        _vehicleEditor.update { state ->
+            state.copy(draft = transform(state.draft), errorMessage = null)
+        }
+    }
+
+    fun decodeCurrentVin(explicitVin: String? = null) {
+        val rawVin = explicitVin ?: _vehicleEditor.value.draft.vin
+        val cleanVin = TeslaVinDecoder.normalizeVin(rawVin)
+        if (!TeslaVinDecoder.isValidVinFormat(cleanVin)) {
+            _vehicleEditor.update {
+                it.copy(
+                    draft = it.draft.copy(vin = cleanVin),
+                    errorMessage = "შეიყვანეთ სწორი 17-სიმბოლოიანი VIN კოდი (I, O, Q ასოების გარეშე)."
+                )
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _vehicleEditor.update {
+                it.copy(
+                    draft = it.draft.copy(vin = cleanVin),
+                    isDecoding = true,
+                    errorMessage = null
+                )
+            }
+            try {
+                val decoded = repository.decodeVinProfile(cleanVin)
+                val currentName = _vehicleEditor.value.draft.customName.trim()
+                _vehicleEditor.update {
+                    it.copy(
+                        draft = decoded.copy(
+                            customName = currentName.ifBlank { decoded.customName }
+                        ),
+                        isDecoding = false
+                    )
+                }
+                postMessage("VIN პროფილი წარმატებით გაიშიფრა (${decoded.model})")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "VIN decode failed", e)
+                _vehicleEditor.update {
+                    it.copy(
+                        isDecoding = false,
+                        errorMessage = e.localizedMessage ?: "VIN კოდის გაშიფვრა ვერ მოხერხდა."
+                    )
+                }
+            }
+        }
+    }
+
+    fun saveVehicleFromEditor() {
+        val state = _vehicleEditor.value
+        val cleanVin = TeslaVinDecoder.normalizeVin(state.draft.vin)
+        if (!TeslaVinDecoder.isValidVinFormat(cleanVin)) {
+            _vehicleEditor.update {
+                it.copy(errorMessage = "VIN კოდი უნდა შედგებოდეს 17 სიმბოლოსგან.")
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                val draftToSave = if (state.draft.model.isBlank()) {
+                    val fallback = TeslaVinDecoder.decodeLocally(cleanVin)
+                    fallback.copy(
+                        customName = state.draft.customName.ifBlank { fallback.customName }
+                    )
+                } else {
+                    state.draft.copy(vin = cleanVin)
+                }
+                repository.saveVehicle(draftToSave, existingId = state.editingVehicleId)
+                _vehicleEditor.value = VehicleEditorState()
+                postMessage("ავტომობილი შენახულია გარაჟში")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Save vehicle failed", e)
+                _vehicleEditor.update {
+                    it.copy(errorMessage = e.localizedMessage ?: "შენახვა ვერ მოხერხდა.")
+                }
+            }
+        }
+    }
+
+    fun deleteVehicle(vehicleId: Long) {
+        viewModelScope.launch {
+            repository.deleteVehicle(vehicleId)
+            postMessage("ავტომობილი წაიშალა გარაჟიდან")
+        }
+    }
+
+    fun ignoreBenignCode(vehicleId: Long, code: String) {
+        viewModelScope.launch {
+            repository.addIgnoredCode(vehicleId, code)
+            postMessage("$code დაემატა იგნორირებულ კოდებში")
+        }
+    }
+
+    fun unignoreBenignCode(vehicleId: Long, code: String) {
+        viewModelScope.launch {
+            repository.removeIgnoredCode(vehicleId, code)
+            postMessage("$code წაიშალა იგნორირებული სიიდან")
+        }
+    }
+
+    // --- Scanner Draft & Multimodal Analysis ---
+
+    fun addPhotoUris(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            val savedPaths = mutableListOf<String>()
+            for (uri in uris) {
+                val path = repository.imageHelper.persistOptimizedPhoto(uri)
+                if (path != null) savedPaths.add(path)
+            }
+            if (savedPaths.isNotEmpty()) {
+                _scannerDraft.update { state ->
+                    state.copy(
+                        photoPaths = (state.photoPaths + savedPaths).distinct().take(10),
+                        errorMessage = null
+                    )
+                }
+            } else {
+                postMessage("ფოტოს დამუშავება ვერ მოხერხდა")
+            }
+        }
+    }
+
+    fun removeDraftPhoto(path: String) {
+        repository.imageHelper.deletePhotoFile(path)
+        _scannerDraft.update { state ->
+            state.copy(photoPaths = state.photoPaths.filterNot { it == path })
+        }
+    }
+
+    fun updateManualCodes(text: String) {
+        _scannerDraft.update { it.copy(manualCodes = text, errorMessage = null) }
+    }
+
+    fun appendQuickCode(code: String) {
+        _scannerDraft.update { state ->
+            val current = state.manualCodes.trim()
+            val updated = when {
+                current.isEmpty() -> code
+                current.contains(code, ignoreCase = true) -> current
+                else -> "$current, $code"
+            }
+            state.copy(manualCodes = updated, errorMessage = null)
+        }
+    }
+
+    fun updateUserNotes(notes: String) {
+        _scannerDraft.update { it.copy(userNotes = notes, errorMessage = null) }
+    }
+
+    fun appendSpokenNote(spoken: String) {
+        val clean = spoken.trim()
+        if (clean.isEmpty()) return
+        _scannerDraft.update { state ->
+            val current = state.userNotes.trim()
+            val updated = if (current.isEmpty()) clean else "$current $clean"
+            state.copy(userNotes = updated, errorMessage = null)
+        }
+    }
+
+    fun clearScannerDraft() {
+        val current = _scannerDraft.value
+        if (current.activeScanId == null) {
+            current.photoPaths.forEach { repository.imageHelper.deletePhotoFile(it) }
+        }
+        _scannerDraft.value = ScannerDraftState()
+    }
+
+    fun runDiagnosticAnalysis() {
+        val vehicle = activeVehicle.value
+        if (vehicle == null) {
+            _scannerDraft.update {
+                it.copy(errorMessage = "სკანირებამდე დაამატეთ Tesla გარაჟში.")
+            }
+            return
+        }
+
+        val draft = _scannerDraft.value
+        if (draft.isAnalyzing) return
+
+        viewModelScope.launch {
+            _scannerDraft.update { it.copy(isAnalyzing = true, errorMessage = null) }
+            try {
+                val savedScan = repository.runMultimodalDiagnostic(
+                    vehicle = vehicle,
+                    photoPaths = draft.photoPaths,
+                    manualCodes = draft.manualCodes,
+                    userNotes = draft.userNotes
+                )
+                _scannerDraft.value = ScannerDraftState(
+                    activeScanId = savedScan.id
+                )
+                postMessage("AI დიაგნოსტიკა დასრულდა და შეინახა ისტორიაში")
+                val prefs = repository.preferences.getSettingsSnapshot()
+                if (prefs.autoReadResponses) {
+                    val parsed = runCatching { DiagnosticJsonCodec.decodeAnalysis(savedScan.analysisJson) }.getOrNull()
+                    if (parsed != null) {
+                        speakText(
+                            itemId = "scan_${savedScan.id}",
+                            text = VoiceService.buildDiagnosisSpeechText(parsed)
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Diagnostic analysis failed", e)
+                _scannerDraft.update {
+                    it.copy(
+                        isAnalyzing = false,
+                        errorMessage = e.localizedMessage ?: "ანალიზის შესრულება ვერ მოხერხდა."
+                    )
+                }
+            }
+        }
+    }
+
+    // --- History, Statuses & Second Opinion ---
+
+    fun openHistoryScan(scanId: Long) {
+        _selectedHistoryScanId.value = scanId
+    }
+
+    fun closeHistoryScan() {
+        _selectedHistoryScanId.value = null
+    }
+
+    fun updateScanStatus(scanId: Long, status: ScanStatus) {
+        viewModelScope.launch {
+            repository.updateScanStatus(scanId, status)
+            postMessage("სტატუსი განახლდა: ${status.georgianLabel}")
+        }
+    }
+
+    fun deleteScan(scanId: Long) {
+        viewModelScope.launch {
+            repository.deleteScan(scanId)
+            if (_selectedHistoryScanId.value == scanId) {
+                _selectedHistoryScanId.value = null
+            }
+            if (_scannerDraft.value.activeScanId == scanId) {
+                _scannerDraft.update { it.copy(activeScanId = null) }
+            }
+            postMessage("სკანირება წაიშალა")
+        }
+    }
+
+    fun askSecondOpinion(scanId: Long, question: String) {
+        if (question.isBlank() || _isAskingFollowUp.value) return
+        viewModelScope.launch {
+            _isAskingFollowUp.value = true
+            try {
+                val entry = repository.askSecondOpinion(scanId, question)
+                val prefs = repository.preferences.getSettingsSnapshot()
+                if (prefs.autoReadResponses) {
+                    speakText(itemId = "followup_${entry.id}", text = entry.answer)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Second opinion failed", e)
+                postMessage(e.localizedMessage ?: "„მეორე აზრის“ მიღება ვერ მოხერხდა")
+            } finally {
+                _isAskingFollowUp.value = false
+            }
+        }
+    }
+
+    // --- Settings, Backups & GitHub Releases ---
+
+    fun saveGeminiApiKey(key: String) {
+        viewModelScope.launch {
+            repository.preferences.saveGeminiApiKey(key)
+            postMessage(if (key.isBlank()) "Gemini API გასაღები წაიშალა" else "Gemini API გასაღები შენახულია")
+        }
+    }
+
+    fun saveGithubRepo(repo: String) {
+        viewModelScope.launch {
+            repository.preferences.saveGithubRepo(repo)
+            postMessage("GitHub რეპოზიტორია შენახულია")
+        }
+    }
+
+    fun saveAiModel(model: String) {
+        viewModelScope.launch {
+            repository.preferences.saveAiModel(model)
+            postMessage("AI მოდელი განახლდა: $model")
+        }
+    }
+
+    fun exportDatabaseToUri(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val bytes = repository.exportBackupToUri(uri)
+                postMessage("ბაზა ექსპორტირებულია JSON ფორმატში ($bytes ბაიტი)")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Export failed", e)
+                postMessage(e.localizedMessage ?: "ექსპორტი ვერ მოხერხდა")
+            }
+        }
+    }
+
+    fun importDatabaseFromUri(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val summary = repository.importBackupFromUri(uri)
+                postMessage("იმპორტირებულია: ${summary.vehiclesImported} მანქანა, ${summary.scansImported} სკანირება")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Import failed", e)
+                postMessage(e.localizedMessage ?: "JSON იმპორტი ვერ მოხერხდა")
+            }
+        }
+    }
+
+    private suspend fun checkUpdatesSilently() {
+        val result = repository.checkGitHubUpdates()
+        _updateState.value = result
+        val latest = result.latestRelease ?: return
+        val lastSeen = repository.preferences.getSettingsSnapshot().lastSeenVersion
+        if (lastSeen.isBlank()) {
+            if (result.isUpdateAvailable) {
+                _showWhatsNewDialog.value = true
+            } else {
+                repository.preferences.markVersionSeen(
+                    latest.version.ifBlank { BuildConfig.VERSION_NAME }
+                )
+            }
+        } else if (latest.version.isNotBlank() && lastSeen != latest.version) {
+            _showWhatsNewDialog.value = true
+        }
+    }
+
+    fun checkGitHubUpdatesManually() {
+        if (_isCheckingUpdates.value) return
+        viewModelScope.launch {
+            _isCheckingUpdates.value = true
+            try {
+                val result = repository.checkGitHubUpdates()
+                _updateState.value = result
+                when {
+                    result.isUpdateAvailable && result.latestRelease != null -> {
+                        postMessage("ხელმისაწვდომია ახალი ვერსია: ${result.latestRelease.tagName}")
+                        _showWhatsNewDialog.value = true
+                    }
+                    result.fromCache && result.errorMessage != null -> {
+                        postMessage("ოფლაინ კეში: ${result.errorMessage}")
+                    }
+                    else -> {
+                        postMessage("თქვენ იყენებთ უახლეს ვერსიას (v${result.currentVersion})")
+                    }
+                }
+            } finally {
+                _isCheckingUpdates.value = false
+            }
+        }
+    }
+
+    fun openWhatsNewDialog() {
+        _showWhatsNewDialog.value = true
+    }
+
+    fun dismissWhatsNewDialog() {
+        _showWhatsNewDialog.value = false
+        val latestVer = _updateState.value?.latestRelease?.version ?: BuildConfig.VERSION_NAME
+        viewModelScope.launch {
+            repository.preferences.markVersionSeen(latestVer)
+        }
+    }
+
+    // --- Voice (Azure Neural TTS) & Initial Permissions ---
+
+    fun speakText(itemId: String, text: String) {
+        viewModelScope.launch {
+            val prefs = repository.preferences.getSettingsSnapshot()
+            val result = voiceService.speak(
+                itemId = itemId,
+                rawText = text,
+                ttsEndpointUrl = prefs.ttsEndpointUrl
+            )
+            result.onFailure { err ->
+                postMessage(err.localizedMessage ?: "ხმოვანი წაკითხვა ვერ მოხერხდა")
+            }
+        }
+    }
+
+    fun stopSpeaking() {
+        voiceService.stopSpeaking()
+    }
+
+    fun saveAutoReadResponses(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.preferences.saveAutoReadResponses(enabled)
+            postMessage(if (enabled) "პასუხების ავტომატური წაკითხვა ჩართულია" else "ავტომატური წაკითხვა გამორთულია")
+        }
+    }
+
+    fun saveTtsEndpointUrl(url: String) {
+        viewModelScope.launch {
+            repository.preferences.saveTtsEndpointUrl(url)
+            postMessage("TTS სერვერის მისამართი შენახულია")
+        }
+    }
+
+    fun testVoiceOutput(customUrl: String) {
+        viewModelScope.launch {
+            repository.preferences.saveTtsEndpointUrl(customUrl)
+            voiceService.speak(
+                itemId = "settings_voice_test",
+                rawText = "გამარჯობა! TScanner-ის ქართული ხმოვანი ასისტენტი გამართულად მუშაობს.",
+                ttsEndpointUrl = customUrl
+            )
+        }
+    }
+
+    fun onPermissionsDialogHandled(cameraGranted: Boolean, audioGranted: Boolean) {
+        _showPermissionsDialog.value = false
+        viewModelScope.launch {
+            repository.preferences.markPermissionsPrompted()
+            val msg = when {
+                cameraGranted && audioGranted -> "კამერისა და მიკროფონის ნებართვები მინიჭებულია"
+                cameraGranted -> "კამერის ნებართვა მინიჭებულია"
+                audioGranted -> "მიკროფონის ნებართვა მინიჭებულია"
+                else -> "ნებართვების მიცემა შეგიძლიათ ნებისმიერ დროს გამოყენებისას"
+            }
+            postMessage(msg)
+        }
+    }
+
+    fun dismissPermissionsDialog() {
+        _showPermissionsDialog.value = false
+        viewModelScope.launch {
+            repository.preferences.markPermissionsPrompted()
+        }
+    }
+}
