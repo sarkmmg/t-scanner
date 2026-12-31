@@ -12,7 +12,9 @@ import com.example.BuildConfig
 import com.example.data.TScannerRepository
 import com.example.data.local.AppSettings
 import com.example.data.local.DiagnosticScanEntity
+import com.example.data.local.OfflineLookupBundle
 import com.example.data.local.VehicleEntity
+import com.example.data.local.VisualGuideEntry
 import com.example.data.model.ApkDownloadState
 import com.example.data.model.DecodedVehicleDraft
 import com.example.data.model.DiagnosticJsonCodec
@@ -28,7 +30,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -117,7 +122,35 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
 
+    private val _isAlertsDbLoaded = MutableStateFlow(false)
+    val isAlertsDbLoaded: StateFlow<Boolean> = _isAlertsDbLoaded.asStateFlow()
+
+    private val _offlineLookup = MutableStateFlow(OfflineLookupBundle())
+    val offlineLookup: StateFlow<OfflineLookupBundle> = _offlineLookup.asStateFlow()
+
     init {
+        viewModelScope.launch {
+            val loaded = repository.alertsKnowledgeBase.ensureLoaded()
+            _isAlertsDbLoaded.value = loaded
+        }
+
+        viewModelScope.launch {
+            combine(
+                _scannerDraft
+                    .map { "${it.manualCodes} ${it.userNotes}" }
+                    .distinctUntilChanged(),
+                activeVehicle,
+                _isAlertsDbLoaded
+            ) { rawInput, vehicle, _ ->
+                rawInput to vehicle
+            }.collectLatest { (rawInput, vehicle) ->
+                _offlineLookup.value = repository.alertsKnowledgeBase.lookupFromRawText(
+                    rawText = rawInput,
+                    vehicle = vehicle
+                )
+            }
+        }
+
         viewModelScope.launch {
             val prefs = repository.preferences.getSettingsSnapshot()
             val appCtx = getApplication<Application>()
@@ -146,6 +179,10 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
             }
             checkUpdatesSilently()
         }
+    }
+
+    fun resolveVisualGuideForCodes(codes: List<String>): VisualGuideEntry? {
+        return repository.alertsKnowledgeBase.resolveVisualGuideCached(codes)
     }
 
     override fun onCleared() {

@@ -104,7 +104,8 @@ class GeminiRestService(
         manualCodes: String,
         userNotes: String,
         previousScan: DiagnosticScanEntity?,
-        ignoredCodes: List<String>
+        ignoredCodes: List<String>,
+        offlineKnowledgeContext: String = ""
     ): DiagnosticAnalysisResult = withContext(Dispatchers.IO) {
         val parts = JSONArray()
 
@@ -132,6 +133,12 @@ class GeminiRestService(
             appendLine("=== ხელით შეყვანილი კოდები და მომხმარებლის შენიშვნა ===")
             appendLine("კოდები: ${manualCodes.ifBlank { "ხელით არ არის მითითებული — ამოიკითხე ატვირთული ფოტოებიდან" }}")
             appendLine("მომხმარებლის შენიშვნა: ${userNotes.ifBlank { "არ არის" }}")
+            if (offlineKnowledgeContext.isNotBlank()) {
+                appendLine()
+                appendLine("=== ოფიციალური Tesla ოფლაინ ცოდნის ბაზა (დამთხვეული კოდები და პატერნები) ===")
+                appendLine(offlineKnowledgeContext)
+                appendLine("დაეყრდენი ამ ოფიციალურ Tesla განმარტებებს, შესამოწმებელ სიგნალებს, პლატფორმის ძაბვის არქიტექტურას და ჯვარედინ პატერნებს Root Cause-ისა და Action Plan-ის მაქსიმალური სიზუსტისთვის.")
+            }
             appendLine()
             if (previousScan != null) {
                 val prevParsed = runCatching { DiagnosticJsonCodec.decodeAnalysis(previousScan.analysisJson) }.getOrNull()
@@ -193,7 +200,8 @@ class GeminiRestService(
         vehicle: VehicleEntity,
         scan: DiagnosticScanEntity,
         existingFollowUps: List<FollowUpEntry>,
-        userQuestion: String
+        userQuestion: String,
+        offlineKnowledgeContext: String = ""
     ): String = withContext(Dispatchers.IO) {
         val prompt = buildString {
             appendLine("შენ ხარ Tesla-ს დიაგნოსტიკის AI კონსულტანტი („მეორე აზრი“).")
@@ -203,6 +211,11 @@ class GeminiRestService(
             appendLine("მანქანა: ${vehicle.customName} | VIN: ${vehicle.vin} | ${vehicle.model} ${vehicle.year} ${vehicle.trim} (${vehicle.drivetrain}, ${vehicle.heatPump}, ${vehicle.hvBatteryType}, ${vehicle.lvBatteryType})")
             appendLine("სკანირების სტატუსი: ${scan.scanStatus().georgianLabel}")
             appendLine("სკანირების JSON შედეგი: ${scan.analysisJson}")
+            if (offlineKnowledgeContext.isNotBlank()) {
+                appendLine()
+                appendLine("ოფიციალური Tesla ბაზის კონტექსტი (მხოლოდ შესაბამისი კოდები):")
+                appendLine(offlineKnowledgeContext)
+            }
             if (existingFollowUps.isNotEmpty()) {
                 appendLine()
                 appendLine("წინა კითხვა-პასუხები:")

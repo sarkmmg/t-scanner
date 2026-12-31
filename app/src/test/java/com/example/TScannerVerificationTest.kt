@@ -229,20 +229,19 @@ class TScannerVerificationTest {
     }
 
     @Test
-    fun `voice service strips markdown and tesla codes for clean Georgian TTS and supports mute toggle`() {
+    fun `voice service strips markdown keeps English diagnostic codes with spaces and supports mute toggle`() {
         assertEquals("https://ekonails-app.onrender.com/tts", AppConfig.DEFAULT_TTS_ENDPOINT_URL)
         assertFalse(com.example.data.local.AppSettings().autoReadResponses)
 
-        val dirty = "### **შეჯამება** (Root Cause)\n• შეამოწმეთ `GTW_w038_RCMVersionMismatch`, `VCSEC_a222` და `BMS_a079` [სერვისი](https://example.com)!\n* მნიშვნელოვანია"
+        val dirty = "### **შეჯამება**\n• შეამოწმეთ **`GTW_w072_updateFailure`**, `RCM` და `TPMS` [სერვისი](https://example.com)!\n* მნიშვნელოვანია"
         val clean = VoiceService.cleanTextForSpeech(dirty)
         assertFalse(clean.contains("*"))
         assertFalse(clean.contains("#"))
         assertFalse(clean.contains("`"))
         assertFalse(clean.contains("_"))
-        assertFalse(clean.contains("GTW_w038_RCMVersionMismatch"))
-        assertFalse(clean.contains("VCSEC_a222"))
-        assertFalse(clean.contains("BMS_a079"))
-        assertFalse(clean.contains("Root Cause"))
+        assertTrue(clean.contains("GTW w072 updateFailure"))
+        assertTrue(clean.contains("RCM"))
+        assertTrue(clean.contains("TPMS"))
         assertTrue(clean.contains("შეჯამება"))
         assertTrue(clean.contains("შეამოწმეთ"))
         assertTrue(clean.contains("სერვისი"))
@@ -254,6 +253,19 @@ class TScannerVerificationTest {
         assertTrue(voiceService.isMuted.value)
         assertFalse(voiceService.toggleMuteOrStop())
         assertFalse(voiceService.isMuted.value)
+    }
+
+    @Test
+    fun `markdown parser formats bold and code pills without leaving raw markdown symbols`() {
+        val raw = "### **დიაგნოზი**\n- კოდი **`GTW_w072_updateFailure`** და `RCM` საჭიროებს შემოწმებას.\n- **მთავარი:** გადაამოწმეთ TPMS."
+        val formatted = com.example.ui.components.parseFormattedMarkdown(raw)
+        assertFalse(formatted.text.contains("**"))
+        assertFalse(formatted.text.contains("`"))
+        assertFalse(formatted.text.contains("###"))
+        assertTrue(formatted.text.contains("GTW_w072_updateFailure"))
+        assertTrue(formatted.text.contains("RCM"))
+        assertTrue(formatted.text.contains("• კოდი"))
+        assertTrue(formatted.spanStyles.isNotEmpty())
     }
 
     @Test
@@ -292,17 +304,27 @@ class TScannerVerificationTest {
     }
 
     @Test
-    fun `changelog parser preserves real English and Georgian release commits`() {
+    fun `changelog parser translates English conventional commits to Georgian and preserves Georgian commits`() {
         val notes = """
             ### ცვლილებები
-            - Add in-app APK download with progress bar
-            - დაემატა ხმის გათიშვის ღილაკი და მობილური UI გასწორება
-            - Fix yellow domino card wrapping on mobile
+            - feat(tts): add support for multiple TTS providers and endpoints
+            - feat(update): add in-app APK download and installation support
+            - fix(ui): Fix yellow domino card wrapping on mobile
+            - feat(ui): დაემატა ხმის გათიშვის ღილაკი და მობილური UI გასწორება
+            - refactor(settings): simplify obscure internal cache state
+            - chore: tidy minor repository metadata
         """.trimIndent()
         val parsed = ChangelogParser.parse(notes)
-        assertTrue(parsed.added.any { it.contains("in-app APK download") })
-        assertTrue(parsed.added.any { it.contains("ხმის გათიშვის") })
-        assertTrue(parsed.fixed.any { it.contains("yellow domino card") })
+
+        assertTrue(parsed.added.any { it.contains("Eko / Giuu") })
+        assertTrue(parsed.added.any { it.contains("APK-ის პირდაპირ აპში ჩამოტვირთვა") })
+        assertTrue(parsed.added.any { it == "დაემატა ხმის გათიშვის ღილაკი და მობილური UI გასწორება" })
+        assertTrue(parsed.fixed.any { it.contains("დიაგნოსტიკის ბარათების განლაგება") })
+        assertTrue(parsed.changed.any { it.contains("პარამეტრების შიდა სტრუქტურა") })
+        assertTrue(parsed.changed.any { it.contains("ტექნიკური მხარე") })
+
+        val allItems = parsed.added + parsed.changed + parsed.fixed
+        assertTrue(allItems.none { it.contains("feat(") || it.contains("fix(") || it.contains("refactor(") || it.contains("chore:") })
     }
 
     @Test
@@ -326,5 +348,122 @@ class TScannerVerificationTest {
         val backToEko = prefs.getSettingsSnapshot()
         assertEquals(AppConfig.TTS_PROVIDER_EKO, backToEko.ttsProvider)
         assertEquals("https://ekonails-app.onrender.com/tts", backToEko.ttsEndpointUrl)
+    }
+
+    @Test
+    fun `offline tesla alerts knowledge base loads 272 codes matches patterns visual guides and builds compact context`() = runTest {
+        val kb = com.example.data.local.TeslaAlertsKnowledgeBase(context)
+        assertTrue(kb.ensureLoaded())
+        assertEquals(272, kb.totalCodesCount())
+
+        val highlandModel3 = VehicleEntity(
+            vin = "5YJ3E1EA1RF000999",
+            customName = "Highland M3",
+            model = "Tesla Model 3",
+            year = "2024",
+            trim = "Long Range",
+            drivetrain = "Dual Motor AWD",
+            heatPump = "დიახ (Octovalve)",
+            hvBatteryType = "NMC",
+            lvBatteryType = "16V Li-Ion",
+            factory = "Fremont"
+        )
+
+        val bundle = kb.lookupFromRawText(
+            rawText = "GTW_w072_updateFailure, BMS_a064, VCFRONT_a192",
+            vehicle = highlandModel3
+        )
+        assertEquals(3, bundle.matches.size)
+        assertEquals("model_3_2024_plus", bundle.platformKey)
+        assertEquals("16V Li-Ion", bundle.voltageArchitecture)
+
+        val gtwMatch = bundle.matches.first { it.entry.code == "GTW_w072" }
+        assertTrue(gtwMatch.entry.descriptionKa.contains("გეითვეი"))
+        assertNotNull(gtwMatch.ecuInfo)
+        assertTrue(gtwMatch.ecuInfo!!.nameKa.isNotBlank())
+        assertNotNull(gtwMatch.visualGuide)
+        assertTrue(gtwMatch.visualGuide!!.driveUrl.startsWith("https://drive.google.com/"))
+
+        // Patterns should match update_failure_rcm_mismatch, hv_cell_imbalance_progression, and lv_power_collapse
+        val patternIds = bundle.matchedPatterns.map { it.patternId }.toSet()
+        assertTrue("update_failure_rcm_mismatch" in patternIds)
+        assertTrue("hv_cell_imbalance_progression" in patternIds)
+        assertTrue("lv_power_collapse" in patternIds)
+
+        // Platform-specific variant test on APP_w048 for EU Model Y
+        val euModelY = highlandModel3.copy(
+            model = "Tesla Model Y",
+            year = "2023",
+            factory = "Giga Berlin"
+        )
+        val appBundle = kb.lookupFromRawText("APP_w048", euModelY)
+        assertEquals("model_y_2020_2024_eu", appBundle.platformKey)
+        assertNotNull(appBundle.matches.firstOrNull()?.matchedVariant)
+
+        // Compact Gemini context must contain matched codes & patterns, NOT dump the entire 272-code JSON
+        val compactContext = com.example.data.local.TeslaAlertsKnowledgeBase.buildCompactGeminiContext(
+            bundle = bundle,
+            vehicle = highlandModel3
+        )
+        assertTrue(compactContext.contains("GTW_w072"))
+        assertTrue(compactContext.contains("BMS_a064"))
+        assertTrue(compactContext.contains("VCFRONT_a192"))
+        assertTrue(compactContext.contains("16V Li-Ion"))
+        assertTrue(compactContext.contains("update_failure_rcm_mismatch"))
+        assertTrue("Compact context must remain small to save tokens", compactContext.length < 6000)
+
+        // Visual guide lookup by code works for DiagnosticResultView cards
+        val guide = kb.resolveVisualGuide(listOf("GTW_w072_updateFailure"))
+        assertNotNull(guide)
+        assertEquals("visual_guides/02_Software_Reinstall_GTW_Fix.png", guide!!.localAssetPath)
+        assertTrue(guide.driveUrl.startsWith("https://drive.google.com/"))
+    }
+
+    @Test
+    fun `all ten visual guide IDs map to exact local asset PNG paths and detect missing files safely`() = runTest {
+        val kbClass = com.example.data.local.TeslaAlertsKnowledgeBase
+        val expectedMappings = mapOf(
+            "service_alerts_panel" to "visual_guides/01_Service_Alerts_Panel.png",
+            "software_reinstall" to "visual_guides/02_Software_Reinstall_GTW_Fix.png",
+            "infotainment_modem" to "visual_guides/03_Infotainment_Modem_UI_a081_Fix.png",
+            "driver_assist_cameras" to "visual_guides/04_Driver_Assist_Cameras_APP_DAS_Fix.png",
+            "charging_pcs_cp" to "visual_guides/06_Charging_PCS_CP_Panel.png",
+            "thermal_heatpump" to "visual_guides/07_Thermal_HeatPump_Panel.png",
+            "ecu_update_status" to "visual_guides/08_ECU_Update_Status_GTW_w072_Fix.png",
+            "hv_battery_bms" to "visual_guides/09_HV_Battery_BMS_Panel.png",
+            "low_voltage_vcfront" to "visual_guides/10_Low_Voltage_VCFRONT_Panel.png",
+            "safety_restraints_rcm" to "visual_guides/11_Safety_Restraints_RCM_Fix.png"
+        )
+
+        expectedMappings.forEach { (id, expectedPath) ->
+            assertEquals(expectedPath, kbClass.resolveLocalAssetPath(id))
+        }
+
+        val kb = com.example.data.local.TeslaAlertsKnowledgeBase(context)
+        assertTrue(kb.ensureLoaded())
+        assertEquals(
+            "visual_guides/09_HV_Battery_BMS_Panel.png",
+            kb.resolveVisualGuide(listOf("BMS_a064"))?.localAssetPath
+        )
+        assertEquals(
+            "visual_guides/10_Low_Voltage_VCFRONT_Panel.png",
+            kb.resolveVisualGuide(listOf("VCFRONT_a192"))?.localAssetPath
+        )
+        assertEquals(
+            "visual_guides/04_Driver_Assist_Cameras_APP_DAS_Fix.png",
+            kb.resolveVisualGuide(listOf("APP_w048"))?.localAssetPath
+        )
+        assertEquals(
+            "visual_guides/03_Infotainment_Modem_UI_a081_Fix.png",
+            kb.resolveVisualGuide(listOf("UI_a081"))?.localAssetPath
+        )
+        assertEquals(
+            "visual_guides/11_Safety_Restraints_RCM_Fix.png",
+            kb.resolveVisualGuide(listOf("RCM_a001"))?.localAssetPath
+        )
+
+        // Existing bundled JSON asset returns true, while a missing PNG safely returns false for Drive fallback
+        assertTrue(kbClass.hasLocalAsset(context, "tesla_master_alerts_ka.json"))
+        assertFalse(kbClass.hasLocalAsset(context, "visual_guides/non_existent_panel.png"))
     }
 }

@@ -25,20 +25,163 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Compute version and real commit changelog
+      - name: Compute version and Georgian commit changelog
         id: version
         shell: bash
         run: |
           TAG="v1.0.${{ github.run_number }}"
           PREV_TAG="$(git describe --tags --abbrev=0 2>/dev/null || true)"
           if [ -n "$PREV_TAG" ]; then
-            CHANGELOG="$(git log "${PREV_TAG}..HEAD" --no-merges --pretty=format:"- %s")"
+            RAW_COMMITS="$(git log "${PREV_TAG}..HEAD" --no-merges --pretty=format:"%s")"
           else
-            CHANGELOG="$(git log -n 10 --no-merges --pretty=format:"- %s")"
+            RAW_COMMITS="$(git log -n 10 --no-merges --pretty=format:"%s")"
           fi
-          if [ -z "$CHANGELOG" ]; then
-            CHANGELOG="- $(git log -1 --pretty=%s)"
+          if [ -z "$RAW_COMMITS" ]; then
+            RAW_COMMITS="$(git log -1 --pretty=%s)"
           fi
+
+          CHANGELOG="$(RAW_COMMITS="$RAW_COMMITS" python3 - <<'PY'
+          import os, re
+
+          raw_lines = [line.strip() for line in os.environ.get("RAW_COMMITS", "").splitlines() if line.strip()]
+          prefix_re = re.compile(
+              r"^(feat|feature|fix|bugfix|hotfix|ui|style|refactor|perf|chore|ci|build|docs|test|revert|update|improve)(?:\(([^)]+)\))?!?:\s*(.+)$",
+              re.IGNORECASE,
+          )
+          merge_re = re.compile(r"^merge\s+(pull request|branch|remote-tracking branch)\b", re.IGNORECASE)
+          issue_re = re.compile(r"\s*\(#\d+\)\s*$")
+
+          def has_georgian(text: str) -> bool:
+              return any(("\u10A0" <= ch <= "\u10FF") or ("\u1C90" <= ch <= "\u1CBF") for ch in text)
+
+          def has_any(text: str, *needles: str) -> bool:
+              return any(n in text for n in needles)
+
+          def scope_labels(scope: str, lower: str):
+              text = f"{scope} {lower}"
+              if has_any(text, "tts", "voice", "audio", "speech"):
+                  return ("ხმოვანი სისტემა", "ხმოვანი სისტემის")
+              if has_any(text, "update", "ota", "release"):
+                  return ("განახლების სისტემა", "განახლების სისტემის")
+              if has_any(text, "scan", "scanner", "camera"):
+                  return ("სკანერი", "სკანერის")
+              if has_any(text, "setting", "config", "pref"):
+                  return ("პარამეტრები", "პარამეტრების")
+              if has_any(text, "gemini", "ai", "model"):
+                  return ("AI დიაგნოსტიკა", "AI დიაგნოსტიკის")
+              if has_any(text, "garage", "vin", "vehicle"):
+                  return ("გარაჟი", "გარაჟის")
+              if has_any(text, "history", "chat"):
+                  return ("ისტორია და ჩათი", "ისტორიისა და ჩათის")
+              if has_any(text, "ui", "layout", "theme", "screen"):
+                  return ("ინტერფეისი", "ინტერფეისის")
+              return None
+
+          def translate_commit(ctype, scope, message, bucket):
+              if has_georgian(message):
+                  return message
+              lower = message.lower()
+              combined = f"{scope} {lower}".strip()
+
+              if has_any(combined, "tts", "voice", "speech") and has_any(combined, "multiple", "provider", "switch", "eko", "giuu") and not has_any(lower, "default url", "workers.dev"):
+                  return "დაემატა რამდენიმე ხმოვანი სერვისის (Eko / Giuu) მხარდაჭერა და არჩევა"
+              if has_any(combined, "giuu", "workers.dev", "tscanner-tts") and has_any(combined, "default", "url", "endpoint", "tts"):
+                  return "განახლდა Giuu ხმოვანი სერვისის ნაგულისხმევი მისამართი"
+              if has_any(combined, "tts", "voice", "speech", "playback") and has_any(combined, "speed", "rate", "slider", "slow"):
+                  return "დაემატა ხმის სიჩქარის რეგულირების ფუნქცია"
+              if has_any(combined, "tts", "settings") and has_any(combined, "truncat", "clip", "cut off", "overflow", "button"):
+                  return "გასწორდა ხმოვანი პარამეტრების ღილაკების მოჭრის ხარვეზი მობილურზე"
+              if has_any(combined, "mute", "silence", "stop") and has_any(combined, "voice", "tts", "audio", "speak", "sound"):
+                  return "დაემატა ხმოვანი წაკითხვის სწრაფი გათიშვის ღილაკი"
+              if has_any(combined, "azure", "neural", "stt", "microphone", "mic", "speech recognition", "voice chat"):
+                  return "დაემატა ხმოვანი საუბრისა და Azure Neural გახმოვანების მხარდაჭერა"
+              if "apk" in combined and has_any(combined, "download", "install", "in-app", "progress", "fileprovider", "package"):
+                  return "დაემატა განახლების APK-ის პირდაპირ აპში ჩამოტვირთვა და დაინსტალირება"
+              if has_any(combined, "github", "repo", "sarkmmg") and has_any(combined, "default", "change", "update", "set", "url"):
+                  return "განახლდა განახლებების ნაგულისხმევი GitHub რეპოზიტორია"
+              if has_any(combined, "ota", "updater", "update check", "release check") or (scope in {"update", "updater", "ota"} and bucket == "added"):
+                  return "დაემატა აპლიკაციის შიდა განახლებისა და ვერსიის შემოწმების სისტემა"
+              if has_any(combined, "changelog", "what's new", "release notes"):
+                  return "განახლდა ცვლილებების ისტორიის ქართულ ენაზე ჩვენება"
+              if has_any(combined, "read-only", "readonly", "locked", "double-tap", "double tap", "long-press", "keyboard"):
+                  return "დაემატა ტექსტური ველების შემთხვევითი კლავიატურისგან დაცვა"
+              if has_any(combined, "fallback", "auto mode", "model list", "neon", "helium", "model switch") or (has_any(combined, "gemini", "model") and has_any(combined, "auto", "sort", "retry", "order")):
+                  return "დაემატა AI მოდელების ავტომატური გადართვის (Auto Fallback) რეჟიმი"
+              if has_any(combined, "vision", "multimodal", "photo", "screenshot", "camera") and has_any(combined, "scan", "gemini", "analy", "diagnos", "upload"):
+                  return "დაემატა მულტიმოდალური ფოტო-სკანერი და Gemini Vision ანალიზი"
+              if has_any(combined, "domino", "yellow", "red card", "green card", "badge", "wrap", "wrapping"):
+                  return "გასწორდა დიაგნოსტიკის ბარათების განლაგება მობილურ ეკრანზე"
+              if has_any(combined, "copy", "clipboard"):
+                  return "დაემატა დიაგნოსტიკის შედეგების კოპირების ღილაკი"
+              if has_any(combined, "bottom bar", "navigation bar", "navbar", "nav bar", "bottom nav"):
+                  return "გასწორდა ქვედა ნავიგაციის პანელის განლაგება"
+              if has_any(combined, "georgian", "prompt", "localization", "translate"):
+                  return "გაუმჯობესდა დიაგნოსტიკის ქართულენოვანი პასუხები და ინტერფეისი"
+              if scope in {"ci", "build", "release", "workflow"} or has_any(combined, "workflow", "github actions", "keystore", "signing", "version_code", "version_name", "gradle"):
+                  return "გაუმჯობესდა აპლიკაციის ავტომატური აწყობისა და რელიზის პროცესი"
+
+              labels = scope_labels(scope, lower)
+              if ctype == "perf" or has_any(lower, "performance", "faster", "optimize", "latency"):
+                  return f"გაუმჯობესდა {labels[1]} წარმადობა და სისწრაფე" if labels else "გაუმჯობესდა აპლიკაციის წარმადობა და სისწრაფე"
+              if ctype in {"ui", "style"} or has_any(lower, "ui", "layout", "mobile", "screen", "theme", "icon"):
+                  if bucket == "fixed":
+                      return "გასწორდა მობილური ინტერფეისის განლაგების ხარვეზი"
+                  if bucket == "added":
+                      return "დაემატა ვიზუალური და ინტერფეისის გაუმჯობესებები"
+                  return "გაუმჯობესდა მობილური ინტერფეისი და დიზაინი"
+              if ctype == "refactor":
+                  return f"გაუმჯობესდა {labels[1]} შიდა სტრუქტურა და სტაბილურობა" if labels else "გაუმჯობესდა აპლიკაციის კოდის სტრუქტურა და სტაბილურობა"
+              if ctype == "test":
+                  return "დაემატა და განახლდა ავტომატური ტესტები"
+              if ctype == "docs":
+                  return "განახლდა აპლიკაციის დოკუმენტაცია"
+              if ctype == "chore":
+                  return f"განახლდა {labels[1]} ტექნიკური პარამეტრები" if labels else "გაუმჯობესდა აპლიკაციის სტაბილურობა და ტექნიკური მხარე"
+              if bucket == "added":
+                  return f"დაემატა ახალი ფუნქციონალი ({labels[0]})" if labels else "დაემატა ახალი ფუნქციონალი აპლიკაციაში"
+              if bucket == "fixed":
+                  return f"გასწორდა {labels[1]} ხარვეზი" if labels else "გასწორდა აპლიკაციის ხარვეზი და გაუმჯობესდა სტაბილურობა"
+              return f"გაუმჯობესდა {labels[1]} მუშაობა" if labels else "აპლიკაციის გაუმჯობესება და მცირე განახლებები"
+
+          added, changed, fixed = [], [], []
+          for line in raw_lines:
+              cleaned = issue_re.sub("", line).strip()
+              if not cleaned or merge_re.search(cleaned):
+                  continue
+              m = prefix_re.match(cleaned)
+              if m:
+                  ctype = m.group(1).lower()
+                  scope = (m.group(2) or "").strip().lower()
+                  msg = m.group(3).strip()
+              else:
+                  ctype, scope, msg = None, "", cleaned
+
+              if ctype in {"feat", "feature"} or msg.lower().startswith(("add ", "added ", "implement", "introduce", "დაემატ")):
+                  bucket = "added"
+              elif ctype in {"fix", "bugfix", "hotfix"} or msg.lower().startswith(("fix ", "fixed ", "resolve", "prevent ", "გასწორ")):
+                  bucket = "fixed"
+              else:
+                  bucket = "changed"
+
+              ka = translate_commit(ctype, scope, msg, bucket)
+              target = {"added": added, "changed": changed, "fixed": fixed}[bucket]
+              if ka and ka not in target:
+                  target.append(ka)
+
+          sections = []
+          if added:
+              sections.append("### დაემატა\n" + "\n".join(f"- {item}" for item in added))
+          if changed:
+              sections.append("### ცვლილებები\n" + "\n".join(f"- {item}" for item in changed))
+          if fixed:
+              sections.append("### გასწორდა\n" + "\n".join(f"- {item}" for item in fixed))
+          if not sections:
+              sections.append("### ცვლილებები\n- აპლიკაციის გაუმჯობესება და ხარვეზების გასწორება")
+
+          print("\n\n".join(sections))
+          PY
+          )"
+
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           {
             echo "changelog<<EOF"
@@ -86,7 +229,6 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: TScanner ${{ steps.version.outputs.tag }}
           body: |
-            ### ცვლილებები
             ${{ steps.version.outputs.changelog }}
           files: |
             TScanner-${{ steps.version.outputs.tag }}.apk

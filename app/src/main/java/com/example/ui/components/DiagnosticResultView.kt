@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.data.local.DiagnosticScanEntity
+import com.example.data.local.VisualGuideEntry
 import com.example.data.model.DiagnosticJsonCodec
 import com.example.data.model.ScanStatus
 import com.example.data.util.VoiceService
@@ -94,7 +95,8 @@ fun DiagnosticResultView(
     onSpeakText: (String, String) -> Unit,
     onStopSpeaking: () -> Unit,
     onVoiceError: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    resolveVisualGuide: (List<String>) -> VisualGuideEntry? = { null }
 ) {
     val analysis = remember(scan.analysisJson) {
         runCatching { DiagnosticJsonCodec.decodeAnalysis(scan.analysisJson) }.getOrNull()
@@ -157,7 +159,7 @@ fun DiagnosticResultView(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text(
+                FormattedMarkdownText(
                     text = analysis.summary,
                     style = MaterialTheme.typography.bodyLarge,
                     color = TextPrimary,
@@ -284,10 +286,12 @@ fun DiagnosticResultView(
                     }
                 }
 
-                Text(
+                FormattedMarkdownText(
                     text = analysis.rootCause.title,
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimary,
+                    codeColor = CriticalRedText,
+                    codeBackground = ObsidianBackground.copy(alpha = 0.65f),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -320,10 +324,12 @@ fun DiagnosticResultView(
                     }
                 }
 
-                Text(
+                FormattedMarkdownText(
                     text = analysis.rootCause.explanation,
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextPrimary,
+                    codeColor = CriticalRedText,
+                    codeBackground = ObsidianBackground.copy(alpha = 0.65f),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -345,22 +351,45 @@ fun DiagnosticResultView(
                                 style = MaterialTheme.typography.labelLarge,
                                 color = CriticalRedText
                             )
-                            Text(
+                            FormattedMarkdownText(
                                 text = analysis.rootCause.crossCorrelationReason,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextPrimary,
+                                codeColor = CriticalRedText,
+                                codeBackground = ObsidianBackground.copy(alpha = 0.65f),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
                 }
 
-                Row(
+                val rootCauseItemId = "scan_${scan.id}_root"
+                val isSpeakingRoot = speakingItemId == rootCauseItemId
+                val rootCauseText = remember(analysis) { buildRootCauseCopyText(analysis) }
+                val rootVisualGuide = remember(analysis.rootCause.primaryCodes, analysis.detectedCodes, resolveVisualGuide) {
+                    resolveVisualGuide(analysis.rootCause.primaryCodes.ifEmpty { analysis.detectedCodes })
+                }
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    rootVisualGuide?.let { guide ->
+                        ServiceGuideButton(
+                            guide = guide,
+                            testTagName = "service_guide_root_cause_button"
+                        )
+                    }
+                    SpeakToggleButton(
+                        isSpeaking = isSpeakingRoot,
+                        isLoading = isSpeakingRoot && isTtsLoading,
+                        testTagName = "speak_root_cause_button",
+                        onClick = {
+                            if (isSpeakingRoot) onStopSpeaking() else onSpeakText(rootCauseItemId, rootCauseText)
+                        }
+                    )
                     CopyTextButton(
-                        textToCopy = buildRootCauseCopyText(analysis),
+                        textToCopy = rootCauseText,
                         testTagName = "copy_root_cause_button"
                     )
                 }
@@ -426,28 +455,58 @@ fun DiagnosticResultView(
                                     containerColor = WarningAmberContainer,
                                     modifier = Modifier.wrapContentWidth()
                                 )
-                                Text(
+                                FormattedMarkdownText(
                                     text = item.title,
                                     style = MaterialTheme.typography.titleSmall,
                                     color = TextPrimary,
+                                    codeColor = WarningAmberText,
+                                    codeBackground = WarningAmberContainer,
                                     modifier = Modifier.fillMaxWidth()
                                 )
-                                Text(
+                                FormattedMarkdownText(
                                     text = item.linkedExplanation,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = TextSecondary,
+                                    codeColor = WarningAmberText,
+                                    codeBackground = WarningAmberContainer,
                                     modifier = Modifier.fillMaxWidth()
                                 )
+                                val itemGuide = remember(item.code, resolveVisualGuide) {
+                                    resolveVisualGuide(listOf(item.code))
+                                }
+                                if (itemGuide != null) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.End
+                                    ) {
+                                        ServiceGuideButton(
+                                            guide = itemGuide,
+                                            testTagName = "service_guide_domino_${item.code}"
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
 
-                    Row(
+                    val dominoItemId = "scan_${scan.id}_domino"
+                    val isSpeakingDomino = speakingItemId == dominoItemId
+                    val dominoText = remember(analysis) { buildDominoCopyText(analysis) }
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        SpeakToggleButton(
+                            isSpeaking = isSpeakingDomino,
+                            isLoading = isSpeakingDomino && isTtsLoading,
+                            testTagName = "speak_domino_button",
+                            onClick = {
+                                if (isSpeakingDomino) onStopSpeaking() else onSpeakText(dominoItemId, dominoText)
+                            }
+                        )
                         CopyTextButton(
-                            textToCopy = buildDominoCopyText(analysis),
+                            textToCopy = dominoText,
                             testTagName = "copy_domino_button"
                         )
                     }
@@ -514,22 +573,36 @@ fun DiagnosticResultView(
                                     containerColor = BenignGreenContainer,
                                     modifier = Modifier.wrapContentWidth()
                                 )
-                                Text(
+                                FormattedMarkdownText(
                                     text = item.title,
                                     style = MaterialTheme.typography.titleSmall,
                                     color = TextPrimary,
+                                    codeColor = BenignGreenText,
+                                    codeBackground = BenignGreenContainer,
                                     modifier = Modifier.fillMaxWidth()
                                 )
-                                Text(
+                                FormattedMarkdownText(
                                     text = item.explanation,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = TextSecondary,
+                                    codeColor = BenignGreenText,
+                                    codeBackground = BenignGreenContainer,
                                     modifier = Modifier.fillMaxWidth()
                                 )
-                                Row(
+                                val benignGuide = remember(item.code, resolveVisualGuide) {
+                                    resolveVisualGuide(listOf(item.code))
+                                }
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.End
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
+                                    benignGuide?.let { guide ->
+                                        ServiceGuideButton(
+                                            guide = guide,
+                                            testTagName = "service_guide_benign_${item.code}"
+                                        )
+                                    }
                                     OutlinedButton(
                                         onClick = { onIgnoreCode(item.code) },
                                         border = BorderStroke(1.dp, BenignGreenBorder),
@@ -554,12 +627,24 @@ fun DiagnosticResultView(
                         }
                     }
 
-                    Row(
+                    val benignItemId = "scan_${scan.id}_benign"
+                    val isSpeakingBenign = speakingItemId == benignItemId
+                    val benignText = remember(visibleBenign) { buildBenignCopyText(visibleBenign) }
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        SpeakToggleButton(
+                            isSpeaking = isSpeakingBenign,
+                            isLoading = isSpeakingBenign && isTtsLoading,
+                            testTagName = "speak_benign_button",
+                            onClick = {
+                                if (isSpeakingBenign) onStopSpeaking() else onSpeakText(benignItemId, benignText)
+                            }
+                        )
                         CopyTextButton(
-                            textToCopy = buildBenignCopyText(visibleBenign),
+                            textToCopy = benignText,
                             testTagName = "copy_benign_button"
                         )
                     }
@@ -643,13 +728,13 @@ fun DiagnosticResultView(
                                     )
                                 }
                             }
-                            Text(
+                            FormattedMarkdownText(
                                 text = step.title,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = TextPrimary,
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            Text(
+                            FormattedMarkdownText(
                                 text = step.detail,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextSecondary,
@@ -660,12 +745,24 @@ fun DiagnosticResultView(
                 }
 
                 if (analysis.actionPlan.isNotEmpty()) {
-                    Row(
+                    val actionPlanItemId = "scan_${scan.id}_plan"
+                    val isSpeakingPlan = speakingItemId == actionPlanItemId
+                    val actionPlanText = remember(analysis) { buildActionPlanCopyText(analysis) }
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        SpeakToggleButton(
+                            isSpeaking = isSpeakingPlan,
+                            isLoading = isSpeakingPlan && isTtsLoading,
+                            testTagName = "speak_action_plan_button",
+                            onClick = {
+                                if (isSpeakingPlan) onStopSpeaking() else onSpeakText(actionPlanItemId, actionPlanText)
+                            }
+                        )
                         CopyTextButton(
-                            textToCopy = buildActionPlanCopyText(analysis),
+                            textToCopy = actionPlanText,
                             testTagName = "copy_action_plan_button"
                         )
                     }
@@ -714,7 +811,7 @@ fun DiagnosticResultView(
                     )
                 } else {
                     if (analysis.previousComparison.summary.isNotBlank()) {
-                        Text(
+                        FormattedMarkdownText(
                             text = analysis.previousComparison.summary,
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextPrimary,
@@ -739,12 +836,24 @@ fun DiagnosticResultView(
                         accent = CriticalRedText,
                         container = CriticalRedContainer
                     )
-                    Row(
+                    val comparisonItemId = "scan_${scan.id}_comparison"
+                    val isSpeakingComparison = speakingItemId == comparisonItemId
+                    val comparisonText = remember(analysis) { buildComparisonCopyText(analysis) }
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        SpeakToggleButton(
+                            isSpeaking = isSpeakingComparison,
+                            isLoading = isSpeakingComparison && isTtsLoading,
+                            testTagName = "speak_comparison_button",
+                            onClick = {
+                                if (isSpeakingComparison) onStopSpeaking() else onSpeakText(comparisonItemId, comparisonText)
+                            }
+                        )
                         CopyTextButton(
-                            textToCopy = buildComparisonCopyText(analysis),
+                            textToCopy = comparisonText,
                             testTagName = "copy_comparison_button"
                         )
                     }
@@ -885,7 +994,7 @@ private fun SecondOpinionCard(
                             color = ElectricCyan,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        Text(
+                        FormattedMarkdownText(
                             text = entry.answer,
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextPrimary,

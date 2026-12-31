@@ -216,11 +216,8 @@ class VoiceService(
 
     companion object {
         private val MARKDOWN_LINK_REGEX = Regex("\\[([^]]+)]\\([^)]+\\)")
-        private val TESLA_UNDERSCORE_CODE_REGEX = Regex("\\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\\b")
-        private val PAREN_LATIN_ONLY_REGEX = Regex("\\([A-Za-z0-9_\\s/.,:+-]+\\)")
-        private val LATIN_WORD_OR_CODE_REGEX = Regex("[A-Za-z][A-Za-z0-9_-]*")
-        private val DANGLING_SUFFIX_REGEX = Regex("(?<=^|\\s)-[ა-ჰ]{1,4}(?=\\s|[.,!?:;]|$)")
-        private val MARKDOWN_SYMBOLS_REGEX = Regex("[*#`_~>|\\[\\]{}]+")
+        private val MARKDOWN_SYMBOLS_REGEX = Regex("[*#`~>|\\[\\]{}]+")
+        private val UNDERSCORE_REGEX = Regex("_+")
         private val EMPTY_PARENS_REGEX = Regex("\\(\\s*\\)")
         private val STRAY_HYPHEN_REGEX = Regex("(?<=^|\\s)[-–—]+(?=\\s|$)")
         private val MULTI_WHITESPACE_REGEX = Regex("\\s+")
@@ -229,29 +226,11 @@ class VoiceService(
         private val MULTI_DOT_REGEX = Regex("\\.{2,}")
         private val MIXED_PUNCT_REGEX = Regex("([!?])\\s*\\.")
 
-        private val TESLA_POSSESSIVE_REGEX = Regex("(?i)\\bTesla-ს\\b")
-        private val TESLA_ERGATIVE_REGEX = Regex("(?i)\\bTesla-მ\\b")
-        private val TESLA_PLAIN_REGEX = Regex("(?i)\\bTesla\\b")
-        private val TSCANNER_POSSESSIVE_REGEX = Regex("(?i)\\bTScanner-ის\\b")
-        private val TSCANNER_PLAIN_REGEX = Regex("(?i)\\bTScanner\\b")
-        private val VOLT_12_REGEX = Regex("(?i)\\b12V\\b")
-        private val VOLT_16_REGEX = Regex("(?i)\\b16V\\b")
-
         fun cleanTextForSpeech(raw: String): String {
             return raw
                 .replace(MARKDOWN_LINK_REGEX, "$1")
-                .replace(TESLA_UNDERSCORE_CODE_REGEX, " ")
-                .replace(PAREN_LATIN_ONLY_REGEX, " ")
-                .replace(TESLA_POSSESSIVE_REGEX, "ტესლას")
-                .replace(TESLA_ERGATIVE_REGEX, "ტესლამ")
-                .replace(TESLA_PLAIN_REGEX, "ტესლა")
-                .replace(TSCANNER_POSSESSIVE_REGEX, "ტესლა სკანერის")
-                .replace(TSCANNER_PLAIN_REGEX, "ტესლა სკანერი")
-                .replace(VOLT_12_REGEX, "12 ვოლტიანი")
-                .replace(VOLT_16_REGEX, "16 ვოლტიანი")
-                .replace(LATIN_WORD_OR_CODE_REGEX, " ")
-                .replace(DANGLING_SUFFIX_REGEX, " ")
                 .replace(MARKDOWN_SYMBOLS_REGEX, " ")
+                .replace(UNDERSCORE_REGEX, " ")
                 .replace(EMPTY_PARENS_REGEX, " ")
                 .replace("\r\n", ". ")
                 .replace("\n", ". ")
@@ -272,6 +251,10 @@ class VoiceService(
                 append(analysis.summary)
                 append(". ")
                 append("პირველადი მიზეზი: ")
+                if (analysis.rootCause.primaryCodes.isNotEmpty()) {
+                    append(analysis.rootCause.primaryCodes.joinToString(", "))
+                    append(". ")
+                }
                 append(analysis.rootCause.title)
                 append(". ")
                 append(analysis.rootCause.explanation)

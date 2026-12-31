@@ -45,9 +45,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.local.DiagnosticScanEntity
 import com.example.data.local.VehicleEntity
+import com.example.data.local.VisualGuideEntry
 import com.example.data.model.DiagnosticJsonCodec
 import com.example.data.model.ScanStatus
 import com.example.ui.components.DiagnosticResultView
+import com.example.ui.components.FormattedMarkdownText
 import com.example.ui.components.StatusPill
 import com.example.ui.components.TeslaCodeBadge
 import com.example.ui.components.formatGeorgianDateTime
@@ -79,7 +81,8 @@ fun HistoryScreen(
     onSpeakText: (String, String) -> Unit,
     onStopSpeaking: () -> Unit,
     onVoiceError: (String) -> Unit,
-    onDeleteScan: (Long) -> Unit
+    onDeleteScan: (Long) -> Unit,
+    resolveVisualGuide: (List<String>) -> VisualGuideEntry? = { null }
 ) {
     val selectedScan = remember(allScans, selectedScanId) {
         allScans.firstOrNull { it.id == selectedScanId }
@@ -103,7 +106,8 @@ fun HistoryScreen(
             onSpeakText = onSpeakText,
             onStopSpeaking = onStopSpeaking,
             onVoiceError = onVoiceError,
-            onDelete = { onDeleteScan(selectedScan.id) }
+            onDelete = { onDeleteScan(selectedScan.id) },
+            resolveVisualGuide = resolveVisualGuide
         )
         return
     }
@@ -237,14 +241,14 @@ fun HistoryScreen(
                                         }
                                     }
                                 }
-                                Text(
+                                FormattedMarkdownText(
                                     text = analysis.rootCause.title,
                                     style = MaterialTheme.typography.titleSmall,
                                     color = TextPrimary,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Text(
+                                FormattedMarkdownText(
                                     text = analysis.summary,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextSecondary,
@@ -316,7 +320,8 @@ private fun ScanDetailSubscreen(
     onSpeakText: (String, String) -> Unit,
     onStopSpeaking: () -> Unit,
     onVoiceError: (String) -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    resolveVisualGuide: (List<String>) -> VisualGuideEntry? = { null }
 ) {
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -419,7 +424,8 @@ private fun ScanDetailSubscreen(
                     onAskFollowUp = onAskFollowUp,
                     onSpeakText = onSpeakText,
                     onStopSpeaking = onStopSpeaking,
-                    onVoiceError = onVoiceError
+                    onVoiceError = onVoiceError,
+                    resolveVisualGuide = resolveVisualGuide
                 )
             }
 

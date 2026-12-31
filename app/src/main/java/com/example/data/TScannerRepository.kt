@@ -8,6 +8,7 @@ import com.example.data.local.DiagnosticScanEntity
 import com.example.data.local.PreferencesRepository
 import com.example.data.local.TScannerDao
 import com.example.data.local.TScannerDatabase
+import com.example.data.local.TeslaAlertsKnowledgeBase
 import com.example.data.local.VehicleEntity
 import com.example.data.model.DecodedVehicleDraft
 import com.example.data.model.DiagnosticJsonCodec
@@ -35,6 +36,7 @@ class TScannerRepository(context: Context) {
     private val geminiService = GeminiRestService()
     private val gitHubService = GitHubReleasesService()
     val imageHelper = ImageStorageHelper(appContext)
+    val alertsKnowledgeBase = TeslaAlertsKnowledgeBase(appContext)
     private val backupManager = BackupManager(appContext, dao)
 
     val vehiclesFlow: Flow<List<VehicleEntity>> = dao.observeAllVehicles()
@@ -135,6 +137,14 @@ class TScannerRepository(context: Context) {
         val previousScan = dao.getLatestScanForVehicle(vehicle.id)
         val photoFiles = photoPaths.map { File(it) }.filter { it.exists() }
         val ignoredCodes = vehicle.ignoredCodes()
+        val offlineBundle = alertsKnowledgeBase.lookupFromRawText(
+            rawText = "$manualCodes $userNotes",
+            vehicle = vehicle
+        )
+        val compactKnowledgeContext = TeslaAlertsKnowledgeBase.buildCompactGeminiContext(
+            bundle = offlineBundle,
+            vehicle = vehicle
+        )
 
         val result = geminiService.analyzeDiagnostics(
             apiKey = settings.geminiApiKey,
@@ -144,7 +154,8 @@ class TScannerRepository(context: Context) {
             manualCodes = manualCodes.trim(),
             userNotes = userNotes.trim(),
             previousScan = previousScan,
-            ignoredCodes = ignoredCodes
+            ignoredCodes = ignoredCodes,
+            offlineKnowledgeContext = compactKnowledgeContext
         )
 
         val scanEntity = DiagnosticScanEntity(
@@ -181,6 +192,20 @@ class TScannerRepository(context: Context) {
         val scan = dao.getScanById(scanId) ?: throw IllegalStateException("სკანირება ვერ მოიძებნა.")
         val vehicle = dao.getVehicleById(scan.vehicleId) ?: throw IllegalStateException("ავტომობილი ვერ მოიძებნა.")
         val existing = scan.followUps()
+        val parsedScanCodes = runCatching {
+            DiagnosticJsonCodec.decodeAnalysis(scan.analysisJson).detectedCodes
+        }.getOrDefault(emptyList())
+        val extractedFromText = TeslaAlertsKnowledgeBase.extractTeslaCodes(
+            "${scan.manualCodes} $question"
+        )
+        val offlineBundle = alertsKnowledgeBase.lookupCodes(
+            codes = (parsedScanCodes + extractedFromText).distinct(),
+            vehicle = vehicle
+        )
+        val compactKnowledgeContext = TeslaAlertsKnowledgeBase.buildCompactGeminiContext(
+            bundle = offlineBundle,
+            vehicle = vehicle
+        )
 
         val answer = geminiService.askSecondOpinion(
             apiKey = settings.geminiApiKey,
@@ -188,7 +213,8 @@ class TScannerRepository(context: Context) {
             vehicle = vehicle,
             scan = scan,
             existingFollowUps = existing,
-            userQuestion = question.trim()
+            userQuestion = question.trim(),
+            offlineKnowledgeContext = compactKnowledgeContext
         )
 
         val entry = FollowUpEntry(

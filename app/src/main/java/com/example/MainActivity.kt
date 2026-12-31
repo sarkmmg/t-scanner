@@ -119,7 +119,12 @@ fun TScannerRootApp(
     val isTtsLoading by viewModel.isTtsLoading.collectAsStateWithLifecycle()
     val isVoiceMuted by viewModel.isVoiceMuted.collectAsStateWithLifecycle()
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
+    val offlineLookup by viewModel.offlineLookup.collectAsStateWithLifecycle()
+    val isAlertsDbLoaded by viewModel.isAlertsDbLoaded.collectAsStateWithLifecycle()
 
+    val resolveVisualGuide = remember(isAlertsDbLoaded) {
+        { codes: List<String> -> viewModel.resolveVisualGuideForCodes(codes) }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(snackbarMessage) {
@@ -328,7 +333,9 @@ fun TScannerRootApp(
                             onAskFollowUp = viewModel::askSecondOpinion,
                             onSpeakText = { itemId, text -> viewModel.speakText(itemId, text) },
                             onStopSpeaking = viewModel::stopSpeaking,
-                            onVoiceError = viewModel::postMessage
+                            onVoiceError = viewModel::postMessage,
+                            offlineLookup = offlineLookup,
+                            resolveVisualGuide = resolveVisualGuide
                         )
 
                         AppTab.GARAGE -> GarageScreen(
@@ -363,7 +370,8 @@ fun TScannerRootApp(
                             onSpeakText = { itemId, text -> viewModel.speakText(itemId, text) },
                             onStopSpeaking = viewModel::stopSpeaking,
                             onVoiceError = viewModel::postMessage,
-                            onDeleteScan = viewModel::deleteScan
+                            onDeleteScan = viewModel::deleteScan,
+                            resolveVisualGuide = resolveVisualGuide
                         )
 
                         AppTab.SETTINGS -> SettingsScreen(

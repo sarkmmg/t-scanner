@@ -3,15 +3,19 @@ package com.example.ui.components
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -28,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.data.local.TeslaAlertsKnowledgeBase
+import com.example.data.local.VisualGuideEntry
 import com.example.data.model.DiagnosticAnalysisResult
 import com.example.ui.theme.BenignGreenBorder
 import com.example.ui.theme.BenignGreenText
@@ -61,16 +67,18 @@ fun SpeakToggleButton(
         } else {
             Icon(
                 imageVector = if (isSpeaking) Icons.Filled.StopCircle else Icons.AutoMirrored.Filled.VolumeUp,
-                contentDescription = if (isSpeaking) "გაჩერდი" else "მომასმენინე",
+                contentDescription = if (isSpeaking) "გაჩერდი" else "მოსმენა",
                 tint = if (isSpeaking) CriticalRed else ElectricCyan,
                 modifier = Modifier.size(18.dp)
             )
         }
         Spacer(Modifier.width(6.dp))
         Text(
-            text = if (isSpeaking) "გაჩერდი" else "მომასმენინე",
+            text = if (isSpeaking) "გაჩერდი" else "მოსმენა",
             style = MaterialTheme.typography.labelMedium,
-            color = if (isSpeaking) CriticalRedText else ElectricCyan
+            color = if (isSpeaking) CriticalRedText else ElectricCyan,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -111,7 +119,70 @@ fun CopyTextButton(
         Text(
             text = if (copied) "✓ დაკოპირდა" else "კოპირება",
             style = MaterialTheme.typography.labelMedium,
-            color = if (copied) BenignGreenText else TextSecondary
+            color = if (copied) BenignGreenText else TextSecondary,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+@Composable
+fun ServiceGuideButton(
+    guide: VisualGuideEntry,
+    testTagName: String,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val localAssetPath = remember(guide.localAssetPath) {
+        guide.localAssetPath?.takeIf { TeslaAlertsKnowledgeBase.hasLocalAsset(context, it) }
+    }
+    var showGuideModal by remember(guide.id, localAssetPath) { mutableStateOf(false) }
+
+    val openDriveFallback: () -> Unit = {
+        if (guide.driveUrl.isNotBlank()) {
+            runCatching {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(guide.driveUrl)).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            }
+        }
+    }
+
+    OutlinedButton(
+        onClick = {
+            if (localAssetPath != null) {
+                showGuideModal = true
+            } else {
+                openDriveFallback()
+            }
+        },
+        modifier = modifier.testTag(testTagName),
+        border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.7f)),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        Icon(
+            imageVector = if (localAssetPath != null) Icons.Filled.Image else Icons.AutoMirrored.Filled.OpenInNew,
+            contentDescription = guide.titleKa.ifBlank { "სერვისის სქემის ნახვა" },
+            tint = ElectricCyan,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = "სერვისის სქემის ნახვა",
+            style = MaterialTheme.typography.labelMedium,
+            color = ElectricCyan,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+
+    if (showGuideModal && localAssetPath != null) {
+        ServiceVisualGuideModal(
+            guide = guide,
+            assetPath = localAssetPath,
+            onDismiss = { showGuideModal = false },
+            onOpenFallbackUrl = guide.driveUrl.takeIf { it.isNotBlank() }?.let { openDriveFallback }
         )
     }
 }

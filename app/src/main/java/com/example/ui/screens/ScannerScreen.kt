@@ -76,11 +76,14 @@ import coil.compose.AsyncImage
 import com.example.config.AppConfig
 import com.example.data.local.AppSettings
 import com.example.data.local.DiagnosticScanEntity
+import com.example.data.local.OfflineLookupBundle
 import com.example.data.local.VehicleEntity
+import com.example.data.local.VisualGuideEntry
 import com.example.data.model.ScanStatus
 import com.example.ui.ScannerDraftState
 import com.example.ui.components.DiagnosticResultView
 import com.example.ui.components.LockedTextField
+import com.example.ui.components.OfflineKnowledgeResultsSection
 import com.example.ui.components.TeslaCodeBadge
 import com.example.ui.components.VoiceDictationButton
 import com.example.ui.theme.BorderSubtle
@@ -130,7 +133,9 @@ fun ScannerScreen(
     onAskFollowUp: (Long, String) -> Unit,
     onSpeakText: (String, String) -> Unit,
     onStopSpeaking: () -> Unit,
-    onVoiceError: (String) -> Unit
+    onVoiceError: (String) -> Unit,
+    offlineLookup: OfflineLookupBundle = OfflineLookupBundle(),
+    resolveVisualGuide: (List<String>) -> VisualGuideEntry? = { null }
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -494,6 +499,19 @@ fun ScannerScreen(
                 }
             }
 
+            // Instant Offline Tesla Alerts Lookup (Works 100% Offline)
+            if (!offlineLookup.isEmpty) {
+                item {
+                    OfflineKnowledgeResultsSection(
+                        bundle = offlineLookup,
+                        speakingItemId = speakingItemId,
+                        isTtsLoading = isTtsLoading,
+                        onSpeakText = onSpeakText,
+                        onStopSpeaking = onStopSpeaking
+                    )
+                }
+            }
+
             // Live Diagnostic Result Section
             if (activeScan != null && activeVehicle != null) {
                 item {
@@ -516,7 +534,8 @@ fun ScannerScreen(
                         onAskFollowUp = { q -> onAskFollowUp(activeScan.id, q) },
                         onSpeakText = onSpeakText,
                         onStopSpeaking = onStopSpeaking,
-                        onVoiceError = onVoiceError
+                        onVoiceError = onVoiceError,
+                        resolveVisualGuide = resolveVisualGuide
                     )
                 }
             }
