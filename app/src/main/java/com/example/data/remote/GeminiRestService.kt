@@ -234,16 +234,7 @@ class GeminiRestService(
         val cleanKey = apiKey.trim()
         require(cleanKey.isNotBlank()) { "Gemini API გასაღები არ არის შეყვანილი." }
 
-        val modelsToTry = buildList {
-            val primary = preferredModel.trim().ifBlank { AppConfig.DEFAULT_AI_MODEL }
-            add(primary)
-            if (primary != AppConfig.FALLBACK_AI_MODEL) {
-                add(AppConfig.FALLBACK_AI_MODEL)
-            }
-            if ("gemini-3-flash-preview" !in this) {
-                add("gemini-3-flash-preview")
-            }
-        }
+        val modelsToTry = resolveModelFallbackOrder(preferredModel)
 
         var lastError: Exception? = null
         for (modelName in modelsToTry) {
@@ -257,15 +248,32 @@ class GeminiRestService(
                 )
             } catch (e: GeminiHttpException) {
                 lastError = e
-                val retryable = e.statusCode in setOf(404, 429, 500, 503, 504)
+                val authFailure = e.statusCode == 401 || e.statusCode == 403
                 Log.w(TAG, "Model $modelName failed with HTTP ${e.statusCode}: ${e.message}")
-                if (!retryable) throw e
+                if (authFailure) throw e
             } catch (e: Exception) {
                 lastError = e
                 Log.w(TAG, "Model $modelName failed: ${e.message}")
             }
         }
         throw lastError ?: IllegalStateException("Gemini API-სთან დაკავშირება ვერ მოხერხდა.")
+    }
+
+    companion object {
+        fun resolveModelFallbackOrder(preferredModel: String): List<String> {
+            val clean = preferredModel.trim().removePrefix("models/")
+            if (clean.isBlank() || clean.equals(AppConfig.AI_MODEL_AUTO, ignoreCase = true)) {
+                return AppConfig.SORTED_GEMINI_MODELS
+            }
+            return buildList {
+                add(clean)
+                AppConfig.SORTED_GEMINI_MODELS.forEach { candidate ->
+                    if (!candidate.equals(clean, ignoreCase = true)) {
+                        add(candidate)
+                    }
+                }
+            }
+        }
     }
 
     private fun callGenerateContent(

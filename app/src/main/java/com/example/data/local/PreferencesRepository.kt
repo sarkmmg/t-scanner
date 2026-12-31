@@ -47,7 +47,9 @@ class PreferencesRepository(private val context: Context) {
     val settingsFlow: Flow<AppSettings> = context.tScannerDataStore.data.map { prefs ->
         AppSettings(
             geminiApiKey = prefs[Keys.GEMINI_API_KEY].orEmpty(),
-            githubRepo = prefs[Keys.GITHUB_REPO]?.takeIf { it.isNotBlank() } ?: AppConfig.GITHUB_REPO,
+            githubRepo = prefs[Keys.GITHUB_REPO]
+                ?.takeIf { it.isNotBlank() && !it.equals("owner/t-scanner", ignoreCase = true) }
+                ?: AppConfig.GITHUB_REPO,
             aiModel = prefs[Keys.AI_MODEL]?.takeIf { it.isNotBlank() } ?: AppConfig.DEFAULT_AI_MODEL,
             activeVehicleId = prefs[Keys.ACTIVE_VEHICLE_ID] ?: -1L,
             lastSeenVersion = prefs[Keys.LAST_SEEN_VERSION].orEmpty(),

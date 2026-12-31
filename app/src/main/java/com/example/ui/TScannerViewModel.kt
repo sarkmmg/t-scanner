@@ -13,13 +13,17 @@ import com.example.data.TScannerRepository
 import com.example.data.local.AppSettings
 import com.example.data.local.DiagnosticScanEntity
 import com.example.data.local.VehicleEntity
+import com.example.data.model.ApkDownloadState
 import com.example.data.model.DecodedVehicleDraft
 import com.example.data.model.DiagnosticJsonCodec
 import com.example.data.model.ScanStatus
 import com.example.data.model.UpdateCheckResult
+import com.example.data.util.ApkInstallLaunchResult
+import com.example.data.util.ApkInstaller
 import com.example.data.util.TeslaVinDecoder
 import com.example.data.util.VoiceService
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +32,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 
 private const val TAG = "TScannerViewModel"
 
@@ -97,6 +102,11 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
 
     private val _isCheckingUpdates = MutableStateFlow(false)
     val isCheckingUpdates: StateFlow<Boolean> = _isCheckingUpdates.asStateFlow()
+
+    private val _apkDownloadState = MutableStateFlow(ApkDownloadState())
+    val apkDownloadState: StateFlow<ApkDownloadState> = _apkDownloadState.asStateFlow()
+
+    private var apkDownloadJob: Job? = null
 
     private val _showWhatsNewDialog = MutableStateFlow(false)
     val showWhatsNewDialog: StateFlow<Boolean> = _showWhatsNewDialog.asStateFlow()
@@ -495,7 +505,9 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     fun saveAiModel(model: String) {
         viewModelScope.launch {
             repository.preferences.saveAiModel(model)
-            postMessage("AI მოდელი განახლდა: $model")
+            val label = com.example.config.AppConfig.AI_MODEL_OPTIONS
+                .firstOrNull { it.id.equals(model, ignoreCase = true) }?.label ?: model
+            postMessage("AI მოდელი განახლდა: $label")
         }
     }
 
@@ -579,6 +591,88 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         val latestVer = _updateState.value?.latestRelease?.version ?: BuildConfig.VERSION_NAME
         viewModelScope.launch {
             repository.preferences.markVersionSeen(latestVer)
+        }
+    }
+
+    fun downloadAndInstallLatestApk() {
+        if (_apkDownloadState.value.isDownloading) return
+        val apkUrl = _updateState.value?.latestRelease?.apkDownloadUrl
+        if (apkUrl.isNullOrBlank()) {
+            val msg = "ამ რელიზში APK ფაილი არ მოიძებნა."
+            _apkDownloadState.value = ApkDownloadState(errorMessage = msg)
+            postMessage(msg)
+            return
+        }
+
+        apkDownloadJob?.cancel()
+        apkDownloadJob = viewModelScope.launch {
+            _apkDownloadState.value = ApkDownloadState(
+                isDownloading = true,
+                downloadedBytes = 0L,
+                totalBytes = -1L,
+                progressPercent = 0
+            )
+            try {
+                val apkFile = repository.downloadLatestApk(apkUrl) { downloaded, total, percent ->
+                    _apkDownloadState.update {
+                        it.copy(
+                            isDownloading = true,
+                            downloadedBytes = downloaded,
+                            totalBytes = total,
+                            progressPercent = percent,
+                            errorMessage = null
+                        )
+                    }
+                }
+                _apkDownloadState.update {
+                    it.copy(
+                        isDownloading = false,
+                        progressPercent = 100,
+                        downloadedApkPath = apkFile.absolutePath,
+                        errorMessage = null
+                    )
+                }
+                installDownloadedApk(apkFile)
+            } catch (e: CancellationException) {
+                _apkDownloadState.value = ApkDownloadState()
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "APK download failed", e)
+                val msg = e.localizedMessage ?: "APK გადმოწერა ვერ მოხერხდა."
+                _apkDownloadState.update {
+                    it.copy(
+                        isDownloading = false,
+                        errorMessage = msg
+                    )
+                }
+                postMessage(msg)
+            }
+        }
+    }
+
+    fun cancelApkDownload() {
+        apkDownloadJob?.cancel()
+        apkDownloadJob = null
+        _apkDownloadState.value = ApkDownloadState()
+        postMessage("APK გადმოწერა გაუქმდა")
+    }
+
+    fun installDownloadedApk(explicitFile: File? = null) {
+        val targetFile = explicitFile
+            ?: _apkDownloadState.value.downloadedApkPath?.let(::File)
+            ?: ApkInstaller.getTargetApkFile(getApplication())
+
+        when (val result = ApkInstaller.launchInstaller(getApplication(), targetFile)) {
+            ApkInstallLaunchResult.LaunchedInstaller -> {
+                postMessage("ინსტალატორი გაიშვა")
+            }
+            ApkInstallLaunchResult.RequestedUnknownSourcesPermission -> {
+                postMessage("დაუშვით TScanner-იდან აპების დაყენება და შემდეგ დააჭირეთ „ინსტალაცია“")
+            }
+            is ApkInstallLaunchResult.Failed -> {
+                _apkDownloadState.update { it.copy(errorMessage = result.message) }
+                postMessage(result.message)
+            }
         }
     }
 

@@ -3,13 +3,18 @@ package com.example.data.remote
 import com.example.config.AppConfig
 import com.example.data.model.GitHubReleaseInfo
 import com.example.data.util.ChangelogParser
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.coroutineContext
 
 class GitHubReleasesService(
     private val client: OkHttpClient = OkHttpClient.Builder()
@@ -20,7 +25,7 @@ class GitHubReleasesService(
 
     suspend fun fetchRecentReleases(repoPath: String): List<GitHubReleaseInfo> = withContext(Dispatchers.IO) {
         val cleanRepo = repoPath.trim().removePrefix("https://github.com/").trim('/')
-        require(cleanRepo.contains("/")) { "GitHub რეპოზიტორიის ფორმატი უნდა იყოს owner/t-scanner" }
+        require(cleanRepo.contains("/")) { "GitHub რეპოზიტორიის ფორმატი უნდა იყოს sarkmmg/t-scanner" }
 
         val latestUrl = "${AppConfig.GITHUB_API_BASE_URL}repos/$cleanRepo/releases/latest"
         val releasesUrl = "${AppConfig.GITHUB_API_BASE_URL}repos/$cleanRepo/releases?per_page=10"
@@ -47,6 +52,94 @@ class GitHubReleasesService(
             throw IllegalStateException("GitHub Releases ვერ მოიძებნა ($cleanRepo)")
         }
         merged.values.toList()
+    }
+
+    suspend fun downloadApk(
+        apkUrl: String,
+        targetFile: File,
+        onProgress: (downloadedBytes: Long, totalBytes: Long, percent: Int) -> Unit
+    ): File = withContext(Dispatchers.IO) {
+        require(apkUrl.isNotBlank()) { "APK გადმოწერის ბმული ცარიელია." }
+
+        targetFile.parentFile?.mkdirs()
+        val tempFile = File(targetFile.parentFile, "${targetFile.name}.part")
+        if (tempFile.exists()) tempFile.delete()
+
+        val downloadClient = client.newBuilder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(120, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .build()
+
+        val request = Request.Builder()
+            .url(apkUrl)
+            .header("Accept", "application/octet-stream")
+            .header("User-Agent", "TScanner-Android")
+            .get()
+            .build()
+
+        try {
+            downloadClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IllegalStateException("APK გადმოწერის შეცდომა (HTTP ${response.code})")
+                }
+                val body = response.body
+                    ?: throw IllegalStateException("სერვერმა ცარიელი APK პასუხი დააბრუნა")
+
+                val totalBytes = body.contentLength()
+                var downloadedBytes = 0L
+                var lastReportedPercent = -1
+                var lastReportedBytes = 0L
+
+                onProgress(0L, totalBytes, 0)
+
+                body.byteStream().use { input ->
+                    FileOutputStream(tempFile).use { output ->
+                        val buffer = ByteArray(8 * 1024)
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val bytesRead = input.read(buffer)
+                            if (bytesRead == -1) break
+                            output.write(buffer, 0, bytesRead)
+                            downloadedBytes += bytesRead
+
+                            val percent = if (totalBytes > 0L) {
+                                ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                            } else {
+                                0
+                            }
+                            if (percent != lastReportedPercent || downloadedBytes - lastReportedBytes >= 64 * 1024) {
+                                lastReportedPercent = percent
+                                lastReportedBytes = downloadedBytes
+                                onProgress(downloadedBytes, totalBytes, percent)
+                            }
+                        }
+                        output.flush()
+                    }
+                }
+
+                if (downloadedBytes <= 0L) {
+                    throw IllegalStateException("გადმოწერილი APK ფაილი ცარიელია")
+                }
+
+                if (targetFile.exists()) targetFile.delete()
+                if (!tempFile.renameTo(targetFile)) {
+                    tempFile.copyTo(targetFile, overwrite = true)
+                    tempFile.delete()
+                }
+
+                val finalTotal = if (totalBytes > 0L) totalBytes else downloadedBytes
+                onProgress(downloadedBytes, finalTotal, 100)
+                targetFile
+            }
+        } catch (e: CancellationException) {
+            tempFile.delete()
+            throw e
+        } catch (e: Exception) {
+            tempFile.delete()
+            throw e
+        }
     }
 
     private fun fetchJsonArray(url: String): JSONArray? {

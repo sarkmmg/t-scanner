@@ -7,16 +7,15 @@ object ChangelogParser {
     private val TECHNICAL_FILTER_PATTERNS = listOf(
         "dist.zip",
         ".apk",
+        "release apk signed",
         "sha-256",
         "sha256",
         "full changelog",
         "checksum",
-        "workflow",
         "github.com/",
         "compare/v"
     )
 
-    private val STANDALONE_APK_REGEX = Regex("\\bapk\\b", RegexOption.IGNORE_CASE)
     private val SHA256_REGEX = Regex("(?i)sha-?256[:\\s`]*([a-f0-9]{64})")
 
     fun extractSha256(body: String): String? =
@@ -103,7 +102,6 @@ object ChangelogParser {
 
     private fun isTechnicalNoise(lower: String): Boolean {
         if (TECHNICAL_FILTER_PATTERNS.any { lower.contains(it) }) return true
-        if (STANDALONE_APK_REGEX.containsMatchIn(lower)) return true
         if (lower.startsWith("http://") || lower.startsWith("https://")) return true
         if (lower.startsWith("---")) return true
         return false

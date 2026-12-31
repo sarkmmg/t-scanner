@@ -123,6 +123,22 @@ data class UpdateCheckResult(
     val errorMessage: String? = null
 )
 
+data class ApkDownloadState(
+    val isDownloading: Boolean = false,
+    val downloadedBytes: Long = 0L,
+    val totalBytes: Long = -1L,
+    val progressPercent: Int = 0,
+    val downloadedApkPath: String? = null,
+    val errorMessage: String? = null
+) {
+    val progressFraction: Float
+        get() = if (totalBytes > 0L) {
+            (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+}
+
 object DiagnosticJsonCodec {
 
     fun encodeAnalysis(result: DiagnosticAnalysisResult): String {

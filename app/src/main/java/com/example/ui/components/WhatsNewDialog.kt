@@ -1,7 +1,5 @@
 package com.example.ui.components
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,13 +18,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BuildCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,16 +37,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.data.model.ApkDownloadState
 import com.example.data.model.GitHubReleaseInfo
 import com.example.data.model.UpdateCheckResult
+import com.example.data.util.ApkInstaller
 import com.example.ui.theme.BenignGreen
+import com.example.ui.theme.BenignGreenContainer
 import com.example.ui.theme.BenignGreenText
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CardSurface
+import com.example.ui.theme.CriticalRed
+import com.example.ui.theme.CriticalRedText
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.ElevatedSurface
 import com.example.ui.theme.MonoFontFamily
@@ -58,14 +63,21 @@ import com.example.ui.theme.WarningAmberText
 @Composable
 fun WhatsNewDialog(
     updateState: UpdateCheckResult?,
+    apkDownloadState: ApkDownloadState,
+    onDownloadApk: () -> Unit,
+    onCancelDownload: () -> Unit,
+    onInstallDownloadedApk: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
     val releases = updateState?.recentReleases.orEmpty()
     val latest = updateState?.latestRelease
+    val hasDirectApk = !latest?.apkDownloadUrl.isNullOrBlank()
+    val isApkReady = !apkDownloadState.isDownloading && !apkDownloadState.downloadedApkPath.isNullOrBlank()
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (!apkDownloadState.isDownloading) onDismiss()
+        },
         containerColor = CardSurface,
         titleContentColor = TextPrimary,
         textContentColor = TextPrimary,
@@ -101,9 +113,13 @@ fun WhatsNewDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                if (apkDownloadState.isDownloading || isApkReady || !apkDownloadState.errorMessage.isNullOrBlank()) {
+                    ApkDownloadProgressCard(state = apkDownloadState)
+                }
+
                 if (releases.isEmpty()) {
                     Text(
-                        text = "რელიზების ისტორია ჯერ არ არის ჩატვირთული. შეამოწმეთ GitHub რეპოზიტორია პარამეტრებში და დააჭირეთ „განახლების შემოწმება“.",
+                        text = "რელიზების ისტორია ჯერ არ არის ჩატვირთული. შეამოწმეთ GitHub რეპოზიტორია პარამეტრებში და დააჭირეთ „შემოწმება“.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
@@ -125,50 +141,211 @@ fun WhatsNewDialog(
             }
         },
         confirmButton = {
-            val downloadUrl = latest?.apkDownloadUrl ?: latest?.htmlUrl
-            if (updateState?.isUpdateAvailable == true && !downloadUrl.isNullOrBlank()) {
-                Button(
-                    onClick = {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)))
-                        }
-                        onDismiss()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ElectricCyan,
-                        contentColor = ObsidianBackground
-                    ),
-                    modifier = Modifier.testTag("download_apk_release_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Download,
-                        contentDescription = "APK გადმოწერა",
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text("APK გადმოწერა")
+            when {
+                apkDownloadState.isDownloading -> {
+                    Button(
+                        onClick = onCancelDownload,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CriticalRed,
+                            contentColor = TextPrimary
+                        ),
+                        modifier = Modifier.testTag("cancel_apk_download_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "გაუქმება",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("გაუქმება")
+                    }
                 }
-            } else {
-                Button(
-                    onClick = onDismiss,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ElectricCyan,
-                        contentColor = ObsidianBackground
-                    ),
-                    modifier = Modifier.testTag("close_whats_new_button")
-                ) {
-                    Text("გასაგებია")
+                isApkReady -> {
+                    Button(
+                        onClick = onInstallDownloadedApk,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = BenignGreenContainer,
+                            contentColor = BenignGreenText
+                        ),
+                        modifier = Modifier.testTag("install_downloaded_apk_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.InstallMobile,
+                            contentDescription = "ინსტალაცია",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("ინსტალაცია")
+                    }
+                }
+                updateState?.isUpdateAvailable == true && hasDirectApk -> {
+                    Button(
+                        onClick = onDownloadApk,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ElectricCyan,
+                            contentColor = ObsidianBackground
+                        ),
+                        modifier = Modifier.testTag("download_apk_release_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Download,
+                            contentDescription = "APK გადმოწერა",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("APK გადმოწერა")
+                    }
+                }
+                else -> {
+                    Button(
+                        onClick = onDismiss,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ElectricCyan,
+                            contentColor = ObsidianBackground
+                        ),
+                        modifier = Modifier.testTag("close_whats_new_button")
+                    ) {
+                        Text("გასაგებია")
+                    }
                 }
             }
         },
         dismissButton = {
-            if (updateState?.isUpdateAvailable == true) {
+            if (!apkDownloadState.isDownloading && (updateState?.isUpdateAvailable == true || isApkReady)) {
                 TextButton(onClick = onDismiss) {
                     Text("მოგვიანებით", color = TextSecondary)
                 }
             }
         }
     )
+}
+
+@Composable
+fun ApkDownloadProgressCard(
+    state: ApkDownloadState,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("apk_download_progress_card"),
+        shape = RoundedCornerShape(12.dp),
+        color = ElevatedSurface,
+        border = BorderStroke(
+            1.dp,
+            when {
+                !state.errorMessage.isNullOrBlank() -> CriticalRed
+                !state.isDownloading && !state.downloadedApkPath.isNullOrBlank() -> BenignGreen
+                else -> ElectricCyan.copy(alpha = 0.6f)
+            }
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val statusTitle = when {
+                state.isDownloading -> "მიმდინარეობს APK განახლების გადმოწერა..."
+                !state.errorMessage.isNullOrBlank() -> "გადმოწერის შეცდომა"
+                !state.downloadedApkPath.isNullOrBlank() -> "APK გადმოწერილია და მზადაა ინსტალაციისთვის"
+                else -> ""
+            }
+            if (statusTitle.isNotBlank()) {
+                Text(
+                    text = statusTitle,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = when {
+                        !state.errorMessage.isNullOrBlank() -> CriticalRedText
+                        !state.isDownloading && !state.downloadedApkPath.isNullOrBlank() -> BenignGreenText
+                        else -> ElectricCyan
+                    },
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            if (state.isDownloading) {
+                if (state.totalBytes > 0L) {
+                    LinearProgressIndicator(
+                        progress = { state.progressFraction },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .testTag("apk_download_linear_progress"),
+                        color = ElectricCyan,
+                        trackColor = ObsidianBackground
+                    )
+                } else {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .testTag("apk_download_linear_progress"),
+                        color = ElectricCyan,
+                        trackColor = ObsidianBackground
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${state.progressPercent}%",
+                        fontFamily = MonoFontFamily,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = ElectricCyan,
+                        modifier = Modifier.testTag("apk_download_percent_text")
+                    )
+                    Text(
+                        text = ApkInstaller.formatProgressMb(state.downloadedBytes, state.totalBytes),
+                        fontFamily = MonoFontFamily,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextSecondary,
+                        modifier = Modifier.testTag("apk_download_mb_text")
+                    )
+                }
+            } else if (!state.downloadedApkPath.isNullOrBlank() && state.errorMessage.isNullOrBlank()) {
+                LinearProgressIndicator(
+                    progress = { 1f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp),
+                    color = BenignGreen,
+                    trackColor = ObsidianBackground
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "100%",
+                        fontFamily = MonoFontFamily,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = BenignGreenText
+                    )
+                    Text(
+                        text = ApkInstaller.formatProgressMb(state.downloadedBytes, state.totalBytes),
+                        fontFamily = MonoFontFamily,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextSecondary
+                    )
+                }
+            }
+
+            if (!state.errorMessage.isNullOrBlank()) {
+                Text(
+                    text = state.errorMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CriticalRedText
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -215,22 +392,6 @@ private fun ReleaseChangelogBlock(release: GitHubReleaseInfo) {
                 icon = Icons.Filled.BuildCircle,
                 iconTint = WarningAmber
             )
-        }
-
-        if (!release.sha256Checksum.isNullOrBlank()) {
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = ElevatedSurface,
-                border = BorderStroke(1.dp, BorderSubtle)
-            ) {
-                Text(
-                    text = "SHA-256: ${release.sha256Checksum.take(18)}...",
-                    fontFamily = MonoFontFamily,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-            }
         }
     }
 }

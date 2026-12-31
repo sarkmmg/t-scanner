@@ -112,6 +112,7 @@ fun TScannerRootApp(
     val isAskingFollowUp by viewModel.isAskingFollowUp.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val isCheckingUpdates by viewModel.isCheckingUpdates.collectAsStateWithLifecycle()
+    val apkDownloadState by viewModel.apkDownloadState.collectAsStateWithLifecycle()
     val showWhatsNew by viewModel.showWhatsNewDialog.collectAsStateWithLifecycle()
     val showPermissionsDialog by viewModel.showPermissionsDialog.collectAsStateWithLifecycle()
     val speakingItemId by viewModel.speakingItemId.collectAsStateWithLifecycle()
@@ -371,6 +372,7 @@ fun TScannerRootApp(
                             scanCount = allScans.size,
                             updateState = updateState,
                             isCheckingUpdates = isCheckingUpdates,
+                            apkDownloadState = apkDownloadState,
                             speakingItemId = speakingItemId,
                             isTtsLoading = isTtsLoading,
                             onSaveApiKey = viewModel::saveGeminiApiKey,
@@ -383,7 +385,10 @@ fun TScannerRootApp(
                             onExportBackup = viewModel::exportDatabaseToUri,
                             onImportBackup = viewModel::importDatabaseFromUri,
                             onCheckUpdates = viewModel::checkGitHubUpdatesManually,
-                            onOpenChangelog = viewModel::openWhatsNewDialog
+                            onOpenChangelog = viewModel::openWhatsNewDialog,
+                            onDownloadApk = viewModel::downloadAndInstallLatestApk,
+                            onCancelDownload = viewModel::cancelApkDownload,
+                            onInstallDownloadedApk = { viewModel.installDownloadedApk() }
                         )
                     }
                 }
@@ -401,6 +406,10 @@ fun TScannerRootApp(
     if (showWhatsNew) {
         WhatsNewDialog(
             updateState = updateState,
+            apkDownloadState = apkDownloadState,
+            onDownloadApk = viewModel::downloadAndInstallLatestApk,
+            onCancelDownload = viewModel::cancelApkDownload,
+            onInstallDownloadedApk = { viewModel.installDownloadedApk() },
             onDismiss = viewModel::dismissWhatsNewDialog
         )
     }

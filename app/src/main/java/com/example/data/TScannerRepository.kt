@@ -234,6 +234,18 @@ class TScannerRepository(context: Context) {
         }
     }
 
+    suspend fun downloadLatestApk(
+        apkUrl: String,
+        onProgress: (downloadedBytes: Long, totalBytes: Long, percent: Int) -> Unit
+    ): File {
+        val targetFile = com.example.data.util.ApkInstaller.getTargetApkFile(appContext)
+        return gitHubService.downloadApk(
+            apkUrl = apkUrl,
+            targetFile = targetFile,
+            onProgress = onProgress
+        )
+    }
+
     suspend fun exportBackupToUri(uri: Uri): Int = backupManager.exportToUri(uri)
 
     suspend fun importBackupFromUri(uri: Uri): ImportSummary = backupManager.importFromUri(uri)

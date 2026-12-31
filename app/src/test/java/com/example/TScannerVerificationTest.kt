@@ -134,7 +134,7 @@ class TScannerVerificationTest {
             - Release APK signed successfully
             ### გასწორდა
             - გასწორდა ისტორიის ფილტრაციის ხარვეზი
-            - Full Changelog: https://github.com/owner/t-scanner/compare/v1.0.1...v1.0.2
+            - Full Changelog: https://github.com/sarkmmg/t-scanner/compare/v1.0.1...v1.0.2
             SHA-256: `$sampleSha`
         """.trimIndent()
 
@@ -254,5 +254,54 @@ class TScannerVerificationTest {
         assertTrue(voiceService.isMuted.value)
         assertFalse(voiceService.toggleMuteOrStop())
         assertFalse(voiceService.isMuted.value)
+    }
+
+    @Test
+    fun `default github repo is sarkmmg t-scanner and apk cache target uses updates directory`() {
+        assertEquals("sarkmmg/t-scanner", AppConfig.GITHUB_REPO)
+        assertEquals("sarkmmg/t-scanner", com.example.data.local.AppSettings().githubRepo)
+
+        val target = com.example.data.util.ApkInstaller.getTargetApkFile(context)
+        assertTrue(target.absolutePath.endsWith("/updates/TScanner-latest.apk"))
+        assertEquals(
+            "1.50 / 3.00 MB",
+            com.example.data.util.ApkInstaller.formatProgressMb(
+                downloadedBytes = 1572864L,
+                totalBytes = 3145728L
+            )
+        )
+    }
+
+    @Test
+    fun `gemini auto fallback defaults to auto and orders neon then helium then flash models`() {
+        assertEquals(AppConfig.AI_MODEL_AUTO, AppConfig.DEFAULT_AI_MODEL)
+        assertEquals(AppConfig.AI_MODEL_AUTO, com.example.data.local.AppSettings().aiModel)
+        assertEquals("Auto (Fallback)", AppConfig.AI_MODEL_OPTIONS.first().label)
+
+        val autoOrder = com.example.data.remote.GeminiRestService.resolveModelFallbackOrder("auto")
+        assertEquals("gemini-4-neon", autoOrder[0])
+        assertEquals("gemini-4-helium", autoOrder[1])
+        assertEquals("gemini-3.8-flash", autoOrder[2])
+        assertEquals("gemini-3.5-flash-lite", autoOrder[3])
+
+        val manualOrder = com.example.data.remote.GeminiRestService.resolveModelFallbackOrder("gemini-3.8-flash")
+        assertEquals("gemini-3.8-flash", manualOrder.first())
+        assertTrue(manualOrder.contains("gemini-4-neon"))
+        assertTrue(manualOrder.contains("gemini-4-helium"))
+        assertTrue(manualOrder.contains("gemini-3.5-flash-lite"))
+    }
+
+    @Test
+    fun `changelog parser preserves real English and Georgian release commits`() {
+        val notes = """
+            ### ცვლილებები
+            - Add in-app APK download with progress bar
+            - დაემატა ხმის გათიშვის ღილაკი და მობილური UI გასწორება
+            - Fix yellow domino card wrapping on mobile
+        """.trimIndent()
+        val parsed = ChangelogParser.parse(notes)
+        assertTrue(parsed.added.any { it.contains("in-app APK download") })
+        assertTrue(parsed.added.any { it.contains("ხმის გათიშვის") })
+        assertTrue(parsed.fixed.any { it.contains("yellow domino card") })
     }
 }
