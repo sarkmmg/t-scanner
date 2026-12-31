@@ -68,6 +68,7 @@ class VoiceService(
         itemId: String,
         rawText: String,
         ttsEndpointUrl: String = AppConfig.DEFAULT_TTS_ENDPOINT_URL,
+        speechSpeed: Float = AppConfig.DEFAULT_TTS_SPEED,
         userInitiated: Boolean = true
     ): Result<Unit> {
         if (!userInitiated && _isMuted.value) {
@@ -94,6 +95,7 @@ class VoiceService(
         _isTtsLoading.value = true
 
         val endpoint = ttsEndpointUrl.trim().ifBlank { AppConfig.DEFAULT_TTS_ENDPOINT_URL }
+        val clampedSpeed = speechSpeed.coerceIn(0.5f, 2.0f)
         return try {
             val audioFile = fetchAzureNeuralAudio(endpoint, cleaned)
             if (_speakingItemId.value != itemId || _isMuted.value) {
@@ -103,7 +105,7 @@ class VoiceService(
                 }
                 return Result.success(Unit)
             }
-            playAudioFile(itemId, audioFile)
+            playAudioFile(itemId, audioFile, clampedSpeed)
             Result.success(Unit)
         } catch (e: CancellationException) {
             stopSpeaking()
@@ -112,6 +114,16 @@ class VoiceService(
             Log.w(VOICE_TAG, "Azure Neural TTS unavailable: ${e.message}")
             stopSpeaking()
             Result.failure(IllegalStateException(VOICE_SERVER_UNAVAILABLE_MSG, e))
+        }
+    }
+
+    fun updatePlaybackSpeed(speed: Float) {
+        val clamped = speed.coerceIn(0.5f, 2.0f)
+        val player = mediaPlayer ?: return
+        runCatching {
+            if (player.isPlaying) {
+                player.playbackParams = player.playbackParams.setSpeed(clamped)
+            }
         }
     }
 
@@ -164,37 +176,43 @@ class VoiceService(
             }
         }
 
-    private suspend fun playAudioFile(itemId: String, audioFile: File) = withContext(Dispatchers.Main) {
-        activeTempFile = audioFile
-        val player = MediaPlayer().apply {
-            setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
-            setDataSource(audioFile.absolutePath)
-            setOnCompletionListener {
-                if (_speakingItemId.value == itemId) {
-                    stopSpeaking()
-                } else {
-                    runCatching { audioFile.delete() }
+    private suspend fun playAudioFile(itemId: String, audioFile: File, speechSpeed: Float) =
+        withContext(Dispatchers.Main) {
+            activeTempFile = audioFile
+            val player = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                setDataSource(audioFile.absolutePath)
+                setOnCompletionListener {
+                    if (_speakingItemId.value == itemId) {
+                        stopSpeaking()
+                    } else {
+                        runCatching { audioFile.delete() }
+                    }
+                }
+                setOnErrorListener { _, _, _ ->
+                    if (_speakingItemId.value == itemId) {
+                        stopSpeaking()
+                    } else {
+                        runCatching { audioFile.delete() }
+                    }
+                    true
+                }
+                prepare()
+                runCatching {
+                    playbackParams = playbackParams.setSpeed(speechSpeed)
+                }
+                if (!isPlaying) {
+                    start()
                 }
             }
-            setOnErrorListener { _, _, _ ->
-                if (_speakingItemId.value == itemId) {
-                    stopSpeaking()
-                } else {
-                    runCatching { audioFile.delete() }
-                }
-                true
-            }
-            prepare()
-            start()
+            mediaPlayer = player
+            _isTtsLoading.value = false
         }
-        mediaPlayer = player
-        _isTtsLoading.value = false
-    }
 
     companion object {
         private val MARKDOWN_LINK_REGEX = Regex("\\[([^]]+)]\\([^)]+\\)")

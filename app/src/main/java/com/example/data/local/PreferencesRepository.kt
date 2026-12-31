@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -30,6 +31,7 @@ data class AppSettings(
     val ekoTtsUrl: String = AppConfig.EKO_TTS_ENDPOINT_URL,
     val giuuTtsUrl: String = AppConfig.GIUU_TTS_ENDPOINT_URL,
     val ttsEndpointUrl: String = AppConfig.DEFAULT_TTS_ENDPOINT_URL,
+    val ttsSpeechSpeed: Float = AppConfig.DEFAULT_TTS_SPEED,
     val permissionsPrompted: Boolean = false
 )
 
@@ -47,6 +49,7 @@ class PreferencesRepository(private val context: Context) {
         val EKO_TTS_URL = stringPreferencesKey("tscanner_tts_url_eko")
         val GIUU_TTS_URL = stringPreferencesKey("tscanner_tts_url_giuu")
         val TTS_ENDPOINT_URL = stringPreferencesKey("tscanner_tts_endpoint_url")
+        val TTS_SPEECH_SPEED = floatPreferencesKey("tscanner_tts_speech_speed")
         val PERMISSIONS_PROMPTED = booleanPreferencesKey("tscanner_permissions_prompted")
     }
 
@@ -56,10 +59,15 @@ class PreferencesRepository(private val context: Context) {
         val ekoUrl = prefs[Keys.EKO_TTS_URL]?.takeIf { it.isNotBlank() }
             ?: legacyUrl?.takeIf { !it.contains("tscanner-tts", ignoreCase = true) }
             ?: AppConfig.EKO_TTS_ENDPOINT_URL
-        val giuuUrl = prefs[Keys.GIUU_TTS_URL]?.takeIf { it.isNotBlank() }
-            ?: legacyUrl?.takeIf { it.contains("tscanner-tts", ignoreCase = true) }
+        val giuuUrl = prefs[Keys.GIUU_TTS_URL]
+            ?.takeIf { it.isNotBlank() && !it.equals("https://tscanner-tts.onrender.com/tts", ignoreCase = true) }
+            ?: legacyUrl?.takeIf {
+                it.contains("tscanner-tts", ignoreCase = true) &&
+                    !it.equals("https://tscanner-tts.onrender.com/tts", ignoreCase = true)
+            }
             ?: AppConfig.GIUU_TTS_ENDPOINT_URL
         val activeTtsUrl = if (provider == AppConfig.TTS_PROVIDER_GIUU) giuuUrl else ekoUrl
+        val speechSpeed = (prefs[Keys.TTS_SPEECH_SPEED] ?: AppConfig.DEFAULT_TTS_SPEED).coerceIn(0.5f, 2.0f)
 
         AppSettings(
             geminiApiKey = prefs[Keys.GEMINI_API_KEY].orEmpty(),
@@ -74,6 +82,7 @@ class PreferencesRepository(private val context: Context) {
             ekoTtsUrl = ekoUrl,
             giuuTtsUrl = giuuUrl,
             ttsEndpointUrl = activeTtsUrl,
+            ttsSpeechSpeed = speechSpeed,
             permissionsPrompted = prefs[Keys.PERMISSIONS_PROMPTED] ?: false
         )
     }
@@ -133,6 +142,12 @@ class PreferencesRepository(private val context: Context) {
                 prefs[Keys.EKO_TTS_URL] = resolved
             }
             prefs[Keys.TTS_ENDPOINT_URL] = resolved
+        }
+    }
+
+    suspend fun saveTtsSpeechSpeed(speed: Float) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.TTS_SPEECH_SPEED] = speed.coerceIn(0.5f, 2.0f)
         }
     }
 

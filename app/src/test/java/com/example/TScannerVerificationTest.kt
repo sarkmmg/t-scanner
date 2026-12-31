@@ -311,11 +311,16 @@ class TScannerVerificationTest {
         val initial = prefs.getSettingsSnapshot()
         assertEquals(AppConfig.TTS_PROVIDER_EKO, initial.ttsProvider)
         assertEquals("https://ekonails-app.onrender.com/tts", initial.ttsEndpointUrl)
+        assertEquals(1.25f, AppConfig.DEFAULT_TTS_SPEED, 0.001f)
+        assertEquals(1.25f, initial.ttsSpeechSpeed, 0.001f)
 
         prefs.saveTtsProvider(AppConfig.TTS_PROVIDER_GIUU)
         val giuuSettings = prefs.getSettingsSnapshot()
         assertEquals(AppConfig.TTS_PROVIDER_GIUU, giuuSettings.ttsProvider)
-        assertEquals("https://tscanner-tts.onrender.com/tts", giuuSettings.ttsEndpointUrl)
+        assertEquals("https://tscanner-tts.sarkmmg.workers.dev/", giuuSettings.ttsEndpointUrl)
+
+        prefs.saveTtsSpeechSpeed(1.5f)
+        assertEquals(1.5f, prefs.getSettingsSnapshot().ttsSpeechSpeed, 0.001f)
 
         prefs.saveTtsProvider(AppConfig.TTS_PROVIDER_EKO)
         val backToEko = prefs.getSettingsSnapshot()

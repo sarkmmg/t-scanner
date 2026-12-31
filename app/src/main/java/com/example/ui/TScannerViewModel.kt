@@ -685,6 +685,7 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
                 itemId = itemId,
                 rawText = text,
                 ttsEndpointUrl = prefs.ttsEndpointUrl,
+                speechSpeed = prefs.ttsSpeechSpeed,
                 userInitiated = userInitiated
             )
             result.onFailure { err ->
@@ -736,13 +737,25 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun saveTtsSpeechSpeed(speed: Float) {
+        val clamped = speed.coerceIn(0.5f, 2.0f)
+        voiceService.updatePlaybackSpeed(clamped)
+        viewModelScope.launch {
+            repository.preferences.saveTtsSpeechSpeed(clamped)
+            val formatted = "${clamped.toString().trimEnd('0').trimEnd('.')}x"
+            postMessage("ხმის სიჩქარე: $formatted")
+        }
+    }
+
     fun testVoiceOutput(customUrl: String) {
         viewModelScope.launch {
             repository.preferences.saveTtsEndpointUrl(customUrl)
+            val prefs = repository.preferences.getSettingsSnapshot()
             val result = voiceService.speak(
                 itemId = "settings_voice_test",
                 rawText = "გამარჯობა! ტესლა სკანერის ქართული ხმოვანი ასისტენტი გამართულად მუშაობს.",
                 ttsEndpointUrl = customUrl,
+                speechSpeed = prefs.ttsSpeechSpeed,
                 userInitiated = true
             )
             result.onFailure { err ->

@@ -116,6 +116,7 @@ fun SettingsScreen(
     onSaveAutoRead: (Boolean) -> Unit,
     onSaveTtsProvider: (String) -> Unit,
     onSaveTtsEndpoint: (String) -> Unit,
+    onSaveTtsSpeed: (Float) -> Unit,
     onTestVoice: (String) -> Unit,
     onStopSpeaking: () -> Unit,
     onExportBackup: (Uri) -> Unit,
@@ -464,7 +465,7 @@ fun SettingsScreen(
                                         inactiveBorderColor = BorderSubtle
                                     )
                                 ) {
-                                    Text("Eko (EkoNails)", maxLines = 1)
+                                    Text("Eko", maxLines = 1, softWrap = false)
                                 }
                                 SegmentedButton(
                                     selected = isGiuuSelected,
@@ -487,7 +488,55 @@ fun SettingsScreen(
                                         inactiveBorderColor = BorderSubtle
                                     )
                                 ) {
-                                    Text("Giuu (tscanner-tts)", maxLines = 1)
+                                    Text("Giuu", maxLines = 1, softWrap = false)
+                                }
+                            }
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val activeSpeedLabel = formatSpeedLabel(settings.ttsSpeechSpeed)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "ხმის სიჩქარე",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = TextSecondary
+                                )
+                                Text(
+                                    text = activeSpeedLabel,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ElectricCyan,
+                                    modifier = Modifier.testTag("tts_active_speed_label")
+                                )
+                            }
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                AppConfig.TTS_SPEED_OPTIONS.forEach { speed ->
+                                    val isSelected = kotlin.math.abs(settings.ttsSpeechSpeed - speed) < 0.01f
+                                    val label = formatSpeedLabel(speed)
+                                    FilterChip(
+                                        selected = isSelected,
+                                        onClick = { onSaveTtsSpeed(speed) },
+                                        modifier = Modifier.testTag("tts_speed_$label"),
+                                        label = {
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = ElectricCyanContainer,
+                                            selectedLabelColor = ElectricCyan
+                                        )
+                                    )
                                 }
                             }
                         }
@@ -517,9 +566,9 @@ fun SettingsScreen(
                             testTagName = "tts_endpoint_input"
                         )
 
-                        Row(
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Button(
                                 onClick = {
@@ -529,7 +578,7 @@ fun SettingsScreen(
                                     onSaveTtsEndpoint(ttsUrlInput)
                                 },
                                 modifier = Modifier
-                                    .weight(1f)
+                                    .fillMaxWidth()
                                     .height(48.dp)
                                     .testTag("save_tts_endpoint_button"),
                                 colors = ButtonDefaults.buttonColors(
@@ -538,8 +587,12 @@ fun SettingsScreen(
                                 )
                             ) {
                                 Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("შენახვა")
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = "მისამართის შენახვა",
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
 
                             val isTestingVoice = speakingItemId == "settings_voice_test"
@@ -548,7 +601,7 @@ fun SettingsScreen(
                                     if (isTestingVoice) onStopSpeaking() else onTestVoice(ttsUrlInput)
                                 },
                                 modifier = Modifier
-                                    .weight(1f)
+                                    .fillMaxWidth()
                                     .height(48.dp)
                                     .testTag("test_tts_button"),
                                 border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.6f))
@@ -567,10 +620,12 @@ fun SettingsScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Text(
                                     text = if (isTestingVoice) "გაჩერდი" else "ხმის ტესტი",
-                                    color = ElectricCyan
+                                    color = ElectricCyan,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -875,3 +930,11 @@ fun SettingsScreen(
         }
     }
 }
+
+private fun formatSpeedLabel(speed: Float): String {
+    val text = String.format(Locale.US, "%.2f", speed)
+        .trimEnd('0')
+        .let { if (it.endsWith(".")) "${it}0" else it }
+    return "${text}x"
+}
+

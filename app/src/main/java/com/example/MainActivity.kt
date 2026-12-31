@@ -381,6 +381,7 @@ fun TScannerRootApp(
                             onSaveAutoRead = viewModel::saveAutoReadResponses,
                             onSaveTtsProvider = viewModel::saveTtsProvider,
                             onSaveTtsEndpoint = viewModel::saveTtsEndpointUrl,
+                            onSaveTtsSpeed = viewModel::saveTtsSpeechSpeed,
                             onTestVoice = viewModel::testVoiceOutput,
                             onStopSpeaking = viewModel::stopSpeaking,
                             onExportBackup = viewModel::exportDatabaseToUri,

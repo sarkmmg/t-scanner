@@ -44,8 +44,10 @@ object AppConfig {
     const val TTS_PROVIDER_EKO = "eko"
     const val TTS_PROVIDER_GIUU = "giuu"
     const val EKO_TTS_ENDPOINT_URL = "https://ekonails-app.onrender.com/tts"
-    const val GIUU_TTS_ENDPOINT_URL = "https://tscanner-tts.onrender.com/tts"
+    const val GIUU_TTS_ENDPOINT_URL = "https://tscanner-tts.sarkmmg.workers.dev/"
     const val DEFAULT_TTS_ENDPOINT_URL = EKO_TTS_ENDPOINT_URL
+    const val DEFAULT_TTS_SPEED = 1.25f
+    val TTS_SPEED_OPTIONS = listOf(0.75f, 1.0f, 1.15f, 1.25f, 1.5f, 1.75f)
     const val BACKUP_SCHEMA_VERSION = 1
 
     val QUICK_TESLA_CODES = listOf(
