@@ -304,4 +304,22 @@ class TScannerVerificationTest {
         assertTrue(parsed.added.any { it.contains("ხმის გათიშვის") })
         assertTrue(parsed.fixed.any { it.contains("yellow domino card") })
     }
+
+    @Test
+    fun `tts provider switcher persists Eko and Giuu endpoints independently`() = runTest {
+        val prefs = com.example.data.local.PreferencesRepository(context)
+        val initial = prefs.getSettingsSnapshot()
+        assertEquals(AppConfig.TTS_PROVIDER_EKO, initial.ttsProvider)
+        assertEquals("https://ekonails-app.onrender.com/tts", initial.ttsEndpointUrl)
+
+        prefs.saveTtsProvider(AppConfig.TTS_PROVIDER_GIUU)
+        val giuuSettings = prefs.getSettingsSnapshot()
+        assertEquals(AppConfig.TTS_PROVIDER_GIUU, giuuSettings.ttsProvider)
+        assertEquals("https://tscanner-tts.onrender.com/tts", giuuSettings.ttsEndpointUrl)
+
+        prefs.saveTtsProvider(AppConfig.TTS_PROVIDER_EKO)
+        val backToEko = prefs.getSettingsSnapshot()
+        assertEquals(AppConfig.TTS_PROVIDER_EKO, backToEko.ttsProvider)
+        assertEquals("https://ekonails-app.onrender.com/tts", backToEko.ttsEndpointUrl)
+    }
 }

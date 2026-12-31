@@ -41,7 +41,11 @@ object AppConfig {
     const val NHTSA_BASE_URL = "https://vpic.nhtsa.dot.gov/api/"
     const val GITHUB_API_BASE_URL = "https://api.github.com/"
     const val GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/"
-    const val DEFAULT_TTS_ENDPOINT_URL = "https://ekonails-app.onrender.com/tts"
+    const val TTS_PROVIDER_EKO = "eko"
+    const val TTS_PROVIDER_GIUU = "giuu"
+    const val EKO_TTS_ENDPOINT_URL = "https://ekonails-app.onrender.com/tts"
+    const val GIUU_TTS_ENDPOINT_URL = "https://tscanner-tts.onrender.com/tts"
+    const val DEFAULT_TTS_ENDPOINT_URL = EKO_TTS_ENDPOINT_URL
     const val BACKUP_SCHEMA_VERSION = 1
 
     val QUICK_TESLA_CODES = listOf(

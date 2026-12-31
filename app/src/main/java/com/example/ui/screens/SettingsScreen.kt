@@ -4,9 +4,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -35,8 +30,6 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
@@ -49,6 +42,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -56,8 +50,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -70,14 +65,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -87,6 +78,7 @@ import com.example.data.local.AppSettings
 import com.example.data.model.ApkDownloadState
 import com.example.data.model.UpdateCheckResult
 import com.example.ui.components.ApkDownloadProgressCard
+import com.example.ui.components.LockedTextField
 import com.example.ui.theme.BenignGreen
 import com.example.ui.theme.BenignGreenBorder
 import com.example.ui.theme.BenignGreenContainer
@@ -107,7 +99,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
@@ -122,6 +114,7 @@ fun SettingsScreen(
     onSaveGithubRepo: (String) -> Unit,
     onSaveAiModel: (String) -> Unit,
     onSaveAutoRead: (Boolean) -> Unit,
+    onSaveTtsProvider: (String) -> Unit,
     onSaveTtsEndpoint: (String) -> Unit,
     onTestVoice: (String) -> Unit,
     onStopSpeaking: () -> Unit,
@@ -234,7 +227,7 @@ fun SettingsScreen(
                             color = TextSecondary
                         )
 
-                        LockedSettingsTextField(
+                        LockedTextField(
                             value = apiKeyInput,
                             onValueChange = { apiKeyInput = it },
                             isEditable = isApiKeyEditable,
@@ -438,7 +431,68 @@ fun SettingsScreen(
                             )
                         }
 
-                        LockedSettingsTextField(
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "ხმოვანი სერვისი (TTS პროვაიდერი)",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = TextSecondary
+                            )
+                            val isGiuuSelected = settings.ttsProvider.equals(AppConfig.TTS_PROVIDER_GIUU, ignoreCase = true)
+                            SingleChoiceSegmentedButtonRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("tts_provider_switcher")
+                            ) {
+                                SegmentedButton(
+                                    selected = !isGiuuSelected,
+                                    onClick = {
+                                        isTtsUrlEditable = false
+                                        focusManager.clearFocus()
+                                        keyboardController?.hide()
+                                        onSaveTtsProvider(AppConfig.TTS_PROVIDER_EKO)
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("tts_provider_eko"),
+                                    colors = SegmentedButtonDefaults.colors(
+                                        activeContainerColor = ElectricCyanContainer,
+                                        activeContentColor = ElectricCyan,
+                                        inactiveContainerColor = ElevatedSurface,
+                                        inactiveContentColor = TextSecondary,
+                                        activeBorderColor = ElectricCyan,
+                                        inactiveBorderColor = BorderSubtle
+                                    )
+                                ) {
+                                    Text("Eko (EkoNails)", maxLines = 1)
+                                }
+                                SegmentedButton(
+                                    selected = isGiuuSelected,
+                                    onClick = {
+                                        isTtsUrlEditable = false
+                                        focusManager.clearFocus()
+                                        keyboardController?.hide()
+                                        onSaveTtsProvider(AppConfig.TTS_PROVIDER_GIUU)
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("tts_provider_giuu"),
+                                    colors = SegmentedButtonDefaults.colors(
+                                        activeContainerColor = ElectricCyanContainer,
+                                        activeContentColor = ElectricCyan,
+                                        inactiveContainerColor = ElevatedSurface,
+                                        inactiveContentColor = TextSecondary,
+                                        activeBorderColor = ElectricCyan,
+                                        inactiveBorderColor = BorderSubtle
+                                    )
+                                ) {
+                                    Text("Giuu (tscanner-tts)", maxLines = 1)
+                                }
+                            }
+                        }
+
+                        LockedTextField(
                             value = ttsUrlInput,
                             onValueChange = { ttsUrlInput = it },
                             isEditable = isTtsUrlEditable,
@@ -450,8 +504,16 @@ fun SettingsScreen(
                             onLock = {
                                 isTtsUrlEditable = false
                             },
-                            label = "TTS Endpoint URL (ka-GE-EkaNeural)",
-                            placeholder = AppConfig.DEFAULT_TTS_ENDPOINT_URL,
+                            label = if (settings.ttsProvider.equals(AppConfig.TTS_PROVIDER_GIUU, ignoreCase = true)) {
+                                "Giuu TTS Endpoint URL (tscanner-tts)"
+                            } else {
+                                "Eko TTS Endpoint URL (ekonails-app)"
+                            },
+                            placeholder = if (settings.ttsProvider.equals(AppConfig.TTS_PROVIDER_GIUU, ignoreCase = true)) {
+                                AppConfig.GIUU_TTS_ENDPOINT_URL
+                            } else {
+                                AppConfig.EKO_TTS_ENDPOINT_URL
+                            },
                             testTagName = "tts_endpoint_input"
                         )
 
@@ -544,7 +606,7 @@ fun SettingsScreen(
                             )
                         }
 
-                        LockedSettingsTextField(
+                        LockedTextField(
                             value = repoInput,
                             onValueChange = { repoInput = it },
                             isEditable = isRepoEditable,
@@ -810,118 +872,6 @@ fun SettingsScreen(
             }
 
             item { Spacer(Modifier.height(24.dp)) }
-        }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun LockedSettingsTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    isEditable: Boolean,
-    onUnlock: () -> Unit,
-    onLock: () -> Unit,
-    label: String,
-    placeholder: String,
-    testTagName: String,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    trailingAction: (@Composable () -> Unit)? = null
-) {
-    val focusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    var hadFocus by remember { mutableStateOf(false) }
-
-    LaunchedEffect(isEditable) {
-        if (isEditable) {
-            hadFocus = false
-            focusRequester.requestFocus()
-            keyboardController?.show()
-        } else {
-            hadFocus = false
-        }
-    }
-
-    Box(modifier = Modifier.fillMaxWidth()) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = { if (isEditable) onValueChange(it) },
-            enabled = isEditable,
-            readOnly = !isEditable,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester)
-                .onFocusChanged { focusState ->
-                    if (focusState.isFocused) {
-                        hadFocus = true
-                    } else if (hadFocus && isEditable) {
-                        hadFocus = false
-                        onLock()
-                    }
-                }
-                .testTag(testTagName),
-            label = { Text(label) },
-            placeholder = { Text(placeholder) },
-            singleLine = true,
-            visualTransformation = visualTransformation,
-            leadingIcon = {
-                Icon(
-                    imageVector = if (isEditable) Icons.Filled.LockOpen else Icons.Filled.Lock,
-                    contentDescription = if (isEditable) "ველის რედაქტირება ჩართულია" else "ველი დაბლოკილია",
-                    tint = if (isEditable) ElectricCyan else TextSecondary,
-                    modifier = Modifier.size(18.dp)
-                )
-            },
-            trailingIcon = trailingAction,
-            supportingText = {
-                Text(
-                    text = if (isEditable) {
-                        "რედაქტირება ჩართულია — დასრულებისთვის დააჭირეთ Done ან შენახვას"
-                    } else {
-                        "დაბლოკილია — შესაცვლელად ორჯერ შეეხეთ ან დააჭირეთ დიდხანს"
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (isEditable) ElectricCyan else TextSecondary
-                )
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(
-                onDone = {
-                    focusManager.clearFocus()
-                    keyboardController?.hide()
-                    onLock()
-                }
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = ElectricCyan,
-                unfocusedBorderColor = BorderSubtle,
-                disabledTextColor = TextPrimary,
-                disabledBorderColor = BorderSubtle,
-                disabledLabelColor = TextSecondary,
-                disabledPlaceholderColor = TextSecondary,
-                disabledLeadingIconColor = TextSecondary,
-                disabledTrailingIconColor = TextSecondary,
-                disabledSupportingTextColor = TextSecondary
-            )
-        )
-
-        if (!isEditable) {
-            // Transparent lock overlay captures double-tap / long-press without opening keyboard on scroll
-            // Leaves end 48.dp uncovered when a trailing action (e.g. eye icon) is present.
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .padding(end = if (trailingAction != null) 48.dp else 0.dp)
-                    .combinedClickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {},
-                        onDoubleClick = onUnlock,
-                        onLongClick = onUnlock
-                    )
-                    .testTag("${testTagName}_unlock_overlay")
-            )
         }
     }
 }

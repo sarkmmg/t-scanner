@@ -716,6 +716,19 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun saveTtsProvider(provider: String) {
+        voiceService.stopSpeaking()
+        viewModelScope.launch {
+            repository.preferences.saveTtsProvider(provider)
+            val label = if (provider.equals(com.example.config.AppConfig.TTS_PROVIDER_GIUU, ignoreCase = true)) {
+                "Giuu (tscanner-tts)"
+            } else {
+                "Eko (EkoNails)"
+            }
+            postMessage("ხმოვანი სერვისი არჩეულია: $label")
+        }
+    }
+
     fun saveTtsEndpointUrl(url: String) {
         viewModelScope.launch {
             repository.preferences.saveTtsEndpointUrl(url)

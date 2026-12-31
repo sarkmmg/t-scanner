@@ -98,7 +98,7 @@ fun WhatsNewDialog(
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
-                        text = "მიმდინარე ვერსია: v${updateState?.currentVersion ?: "1.0"}",
+                        text = "მიმდინარე ვერსია: v${updateState?.currentVersion ?: com.example.BuildConfig.VERSION_NAME}",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )

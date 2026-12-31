@@ -379,6 +379,7 @@ fun TScannerRootApp(
                             onSaveGithubRepo = viewModel::saveGithubRepo,
                             onSaveAiModel = viewModel::saveAiModel,
                             onSaveAutoRead = viewModel::saveAutoReadResponses,
+                            onSaveTtsProvider = viewModel::saveTtsProvider,
                             onSaveTtsEndpoint = viewModel::saveTtsEndpointUrl,
                             onTestVoice = viewModel::testVoiceOutput,
                             onStopSpeaking = viewModel::stopSpeaking,

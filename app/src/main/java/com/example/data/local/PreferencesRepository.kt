@@ -26,6 +26,9 @@ data class AppSettings(
     val activeVehicleId: Long = -1L,
     val lastSeenVersion: String = "",
     val autoReadResponses: Boolean = false,
+    val ttsProvider: String = AppConfig.TTS_PROVIDER_EKO,
+    val ekoTtsUrl: String = AppConfig.EKO_TTS_ENDPOINT_URL,
+    val giuuTtsUrl: String = AppConfig.GIUU_TTS_ENDPOINT_URL,
     val ttsEndpointUrl: String = AppConfig.DEFAULT_TTS_ENDPOINT_URL,
     val permissionsPrompted: Boolean = false
 )
@@ -40,11 +43,24 @@ class PreferencesRepository(private val context: Context) {
         val CACHED_RELEASES = stringPreferencesKey("tscanner_cached_releases_v1")
         val LAST_SEEN_VERSION = stringPreferencesKey("tscanner_last_seen_version")
         val AUTO_READ_RESPONSES = booleanPreferencesKey("tscanner_auto_read_responses")
+        val TTS_PROVIDER = stringPreferencesKey("tscanner_tts_provider")
+        val EKO_TTS_URL = stringPreferencesKey("tscanner_tts_url_eko")
+        val GIUU_TTS_URL = stringPreferencesKey("tscanner_tts_url_giuu")
         val TTS_ENDPOINT_URL = stringPreferencesKey("tscanner_tts_endpoint_url")
         val PERMISSIONS_PROMPTED = booleanPreferencesKey("tscanner_permissions_prompted")
     }
 
     val settingsFlow: Flow<AppSettings> = context.tScannerDataStore.data.map { prefs ->
+        val provider = normalizeTtsProvider(prefs[Keys.TTS_PROVIDER])
+        val legacyUrl = prefs[Keys.TTS_ENDPOINT_URL]?.takeIf { it.isNotBlank() }
+        val ekoUrl = prefs[Keys.EKO_TTS_URL]?.takeIf { it.isNotBlank() }
+            ?: legacyUrl?.takeIf { !it.contains("tscanner-tts", ignoreCase = true) }
+            ?: AppConfig.EKO_TTS_ENDPOINT_URL
+        val giuuUrl = prefs[Keys.GIUU_TTS_URL]?.takeIf { it.isNotBlank() }
+            ?: legacyUrl?.takeIf { it.contains("tscanner-tts", ignoreCase = true) }
+            ?: AppConfig.GIUU_TTS_ENDPOINT_URL
+        val activeTtsUrl = if (provider == AppConfig.TTS_PROVIDER_GIUU) giuuUrl else ekoUrl
+
         AppSettings(
             geminiApiKey = prefs[Keys.GEMINI_API_KEY].orEmpty(),
             githubRepo = prefs[Keys.GITHUB_REPO]
@@ -54,8 +70,10 @@ class PreferencesRepository(private val context: Context) {
             activeVehicleId = prefs[Keys.ACTIVE_VEHICLE_ID] ?: -1L,
             lastSeenVersion = prefs[Keys.LAST_SEEN_VERSION].orEmpty(),
             autoReadResponses = prefs[Keys.AUTO_READ_RESPONSES] ?: false,
-            ttsEndpointUrl = prefs[Keys.TTS_ENDPOINT_URL]?.takeIf { it.isNotBlank() }
-                ?: AppConfig.DEFAULT_TTS_ENDPOINT_URL,
+            ttsProvider = provider,
+            ekoTtsUrl = ekoUrl,
+            giuuTtsUrl = giuuUrl,
+            ttsEndpointUrl = activeTtsUrl,
             permissionsPrompted = prefs[Keys.PERMISSIONS_PROMPTED] ?: false
         )
     }
@@ -87,9 +105,34 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun saveTtsProvider(provider: String) {
+        val normalized = normalizeTtsProvider(provider)
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.TTS_PROVIDER] = normalized
+            val activeUrl = if (normalized == AppConfig.TTS_PROVIDER_GIUU) {
+                prefs[Keys.GIUU_TTS_URL]?.takeIf { it.isNotBlank() } ?: AppConfig.GIUU_TTS_ENDPOINT_URL
+            } else {
+                prefs[Keys.EKO_TTS_URL]?.takeIf { it.isNotBlank() } ?: AppConfig.EKO_TTS_ENDPOINT_URL
+            }
+            prefs[Keys.TTS_ENDPOINT_URL] = activeUrl
+        }
+    }
+
     suspend fun saveTtsEndpointUrl(url: String) {
         context.tScannerDataStore.edit { prefs ->
-            prefs[Keys.TTS_ENDPOINT_URL] = url.trim().ifBlank { AppConfig.DEFAULT_TTS_ENDPOINT_URL }
+            val provider = normalizeTtsProvider(prefs[Keys.TTS_PROVIDER])
+            val fallback = if (provider == AppConfig.TTS_PROVIDER_GIUU) {
+                AppConfig.GIUU_TTS_ENDPOINT_URL
+            } else {
+                AppConfig.EKO_TTS_ENDPOINT_URL
+            }
+            val resolved = url.trim().ifBlank { fallback }
+            if (provider == AppConfig.TTS_PROVIDER_GIUU) {
+                prefs[Keys.GIUU_TTS_URL] = resolved
+            } else {
+                prefs[Keys.EKO_TTS_URL] = resolved
+            }
+            prefs[Keys.TTS_ENDPOINT_URL] = resolved
         }
     }
 
@@ -120,5 +163,14 @@ class PreferencesRepository(private val context: Context) {
         context.tScannerDataStore.edit { prefs ->
             prefs[Keys.LAST_SEEN_VERSION] = version
         }
+    }
+
+    companion object {
+        fun normalizeTtsProvider(raw: String?): String =
+            if (raw.equals(AppConfig.TTS_PROVIDER_GIUU, ignoreCase = true)) {
+                AppConfig.TTS_PROVIDER_GIUU
+            } else {
+                AppConfig.TTS_PROVIDER_EKO
+            }
     }
 }

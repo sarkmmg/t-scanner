@@ -66,6 +66,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -78,6 +80,7 @@ import com.example.data.local.VehicleEntity
 import com.example.data.model.ScanStatus
 import com.example.ui.ScannerDraftState
 import com.example.ui.components.DiagnosticResultView
+import com.example.ui.components.LockedTextField
 import com.example.ui.components.TeslaCodeBadge
 import com.example.ui.components.VoiceDictationButton
 import com.example.ui.theme.BorderSubtle
@@ -130,8 +133,11 @@ fun ScannerScreen(
     onVoiceError: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     var showVehiclePicker by remember { mutableStateOf(false) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    var isManualCodesEditable by remember { mutableStateOf(false) }
 
     val takePictureLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
@@ -367,15 +373,16 @@ fun ScannerScreen(
                             }
                         }
 
-                        // Manual Fault Codes Input
-                        OutlinedTextField(
+                        // Manual Fault Codes Input (read-only by default; double-tap or long-press to edit)
+                        LockedTextField(
                             value = draft.manualCodes,
                             onValueChange = onUpdateManualCodes,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("manual_codes_input"),
-                            label = { Text("შეცდომის კოდები (ხელით შეყვანა)") },
-                            placeholder = { Text("მაგ. BMS_a079, DI_a138, THC_a001") },
+                            isEditable = isManualCodesEditable,
+                            onUnlock = { isManualCodesEditable = true },
+                            onLock = { isManualCodesEditable = false },
+                            label = "შეცდომის კოდები (ხელით შეყვანა)",
+                            placeholder = "მაგ. BMS_a079, DI_a138, THC_a001",
+                            testTagName = "manual_codes_input",
                             singleLine = false,
                             maxLines = 3
                         )
@@ -440,7 +447,12 @@ fun ScannerScreen(
 
                         // Primary Analyze CTA Button
                         Button(
-                            onClick = onRunAnalysis,
+                            onClick = {
+                                isManualCodesEditable = false
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
+                                onRunAnalysis()
+                            },
                             enabled = !draft.isAnalyzing && activeVehicle != null,
                             modifier = Modifier
                                 .fillMaxWidth()
