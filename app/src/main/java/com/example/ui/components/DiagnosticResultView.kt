@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,9 +26,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -135,7 +134,9 @@ fun DiagnosticResultView(
             border = BorderStroke(1.dp, BorderSubtle)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
@@ -151,32 +152,16 @@ fun DiagnosticResultView(
                     StatusPill(status = currentStatus)
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    DriveabilityBanner(level = analysis.driveability)
-                    val diagItemId = "scan_${scan.id}"
-                    val isSpeakingDiag = speakingItemId == diagItemId
-                    SpeakToggleButton(
-                        isSpeaking = isSpeakingDiag,
-                        isLoading = isSpeakingDiag && isTtsLoading,
-                        testTagName = "speak_diagnosis_button",
-                        onClick = {
-                            if (isSpeakingDiag) {
-                                onStopSpeaking()
-                            } else {
-                                onSpeakText(diagItemId, VoiceService.buildDiagnosisSpeechText(analysis))
-                            }
-                        }
-                    )
-                }
+                DriveabilityBanner(
+                    level = analysis.driveability,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Text(
                     text = analysis.summary,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 if (photoPaths.isNotEmpty()) {
@@ -195,6 +180,31 @@ fun DiagnosticResultView(
                             }
                         }
                     }
+                }
+
+                val diagItemId = "scan_${scan.id}"
+                val isSpeakingDiag = speakingItemId == diagItemId
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    SpeakToggleButton(
+                        isSpeaking = isSpeakingDiag,
+                        isLoading = isSpeakingDiag && isTtsLoading,
+                        testTagName = "speak_diagnosis_button",
+                        onClick = {
+                            if (isSpeakingDiag) {
+                                onStopSpeaking()
+                            } else {
+                                onSpeakText(diagItemId, VoiceService.buildDiagnosisSpeechText(analysis))
+                            }
+                        }
+                    )
+                    CopyTextButton(
+                        textToCopy = buildFullSummaryCopyText(analysis),
+                        testTagName = "copy_summary_button"
+                    )
                 }
 
                 HorizontalDivider(color = BorderSubtle)
@@ -225,7 +235,7 @@ fun DiagnosticResultView(
             }
         }
 
-        // 1. RED BLOCK — Root Cause
+        // 1. RED BLOCK — Root Cause (tight full-width spacing, no dead vertical gaps)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -234,10 +244,13 @@ fun DiagnosticResultView(
             border = BorderStroke(1.5.dp, CriticalRed)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -257,6 +270,7 @@ fun DiagnosticResultView(
 
                 if (analysis.rootCause.primaryCodes.isNotEmpty()) {
                     FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -273,10 +287,15 @@ fun DiagnosticResultView(
                 Text(
                     text = analysis.rootCause.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = ObsidianBackground.copy(alpha = 0.55f)
@@ -304,17 +323,21 @@ fun DiagnosticResultView(
                 Text(
                     text = analysis.rootCause.explanation,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 if (analysis.rootCause.crossCorrelationReason.isNotBlank()) {
                     Surface(
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),
                         color = ObsidianBackground.copy(alpha = 0.55f),
                         border = BorderStroke(1.dp, CriticalRedBorder)
                     ) {
                         Column(
-                            modifier = Modifier.padding(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
@@ -325,15 +348,26 @@ fun DiagnosticResultView(
                             Text(
                                 text = analysis.rootCause.crossCorrelationReason,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
                 }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    CopyTextButton(
+                        textToCopy = buildRootCauseCopyText(analysis),
+                        testTagName = "copy_root_cause_button"
+                    )
+                }
             }
         }
 
-        // 2. YELLOW/AMBER BLOCK — Domino Effects
+        // 2. YELLOW/AMBER BLOCK — Domino Effects (Vertical Column: Badge -> Full-Width Title -> Description)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -342,10 +376,13 @@ fun DiagnosticResultView(
             border = BorderStroke(1.5.dp, WarningAmber)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -378,37 +415,47 @@ fun DiagnosticResultView(
                             border = BorderStroke(1.dp, WarningAmberBorder)
                         ) {
                             Column(
-                                modifier = Modifier.padding(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    TeslaCodeBadge(
-                                        code = item.code,
-                                        accentColor = WarningAmberText,
-                                        containerColor = WarningAmberContainer
-                                    )
-                                    Text(
-                                        text = item.title,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = TextPrimary
-                                    )
-                                }
+                                TeslaCodeBadge(
+                                    code = item.code,
+                                    accentColor = WarningAmberText,
+                                    containerColor = WarningAmberContainer,
+                                    modifier = Modifier.wrapContentWidth()
+                                )
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextPrimary,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                                 Text(
                                     text = item.linkedExplanation,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary
+                                    color = TextSecondary,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                         }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        CopyTextButton(
+                            textToCopy = buildDominoCopyText(analysis),
+                            testTagName = "copy_domino_button"
+                        )
                     }
                 }
             }
         }
 
-        // 3. GREEN BLOCK — Benign / Informational with Ignore button on each code
+        // 3. GREEN BLOCK — Benign / Informational with Ignore button
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -417,10 +464,13 @@ fun DiagnosticResultView(
             border = BorderStroke(1.5.dp, BenignGreen)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -453,19 +503,33 @@ fun DiagnosticResultView(
                             border = BorderStroke(1.dp, BenignGreenBorder)
                         ) {
                             Column(
-                                modifier = Modifier.padding(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
+                                TeslaCodeBadge(
+                                    code = item.code,
+                                    accentColor = BenignGreenText,
+                                    containerColor = BenignGreenContainer,
+                                    modifier = Modifier.wrapContentWidth()
+                                )
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextPrimary,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Text(
+                                    text = item.explanation,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextSecondary,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    horizontalArrangement = Arrangement.End
                                 ) {
-                                    TeslaCodeBadge(
-                                        code = item.code,
-                                        accentColor = BenignGreenText,
-                                        containerColor = BenignGreenContainer
-                                    )
                                     OutlinedButton(
                                         onClick = { onIgnoreCode(item.code) },
                                         border = BorderStroke(1.dp, BenignGreenBorder),
@@ -486,24 +550,24 @@ fun DiagnosticResultView(
                                         )
                                     }
                                 }
-                                Text(
-                                    text = item.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = TextPrimary
-                                )
-                                Text(
-                                    text = item.explanation,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary
-                                )
                             }
                         }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        CopyTextButton(
+                            textToCopy = buildBenignCopyText(visibleBenign),
+                            testTagName = "copy_benign_button"
+                        )
                     }
                 }
             }
         }
 
-        // 4. Action Plan Block
+        // 4. Action Plan Block (Priority badge stacked above full-width title)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -512,10 +576,13 @@ fun DiagnosticResultView(
             border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.45f))
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -534,6 +601,11 @@ fun DiagnosticResultView(
                 }
 
                 analysis.actionPlan.sortedBy { it.stepNumber }.forEach { step ->
+                    val (priorityBg, priorityColor) = when {
+                        step.priority.contains("სასწრაფო") -> CriticalRedContainer to CriticalRedText
+                        step.priority.contains("მაღალი") -> WarningAmberContainer to WarningAmberText
+                        else -> ElectricCyanContainer to ElectricCyan
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -554,31 +626,48 @@ fun DiagnosticResultView(
                         }
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = step.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = TextPrimary,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    text = step.priority,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = ElectricCyan
-                                )
+                            if (step.priority.isNotBlank()) {
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = priorityBg,
+                                    modifier = Modifier.wrapContentWidth()
+                                ) {
+                                    Text(
+                                        text = step.priority,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = priorityColor,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
                             }
+                            Text(
+                                text = step.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = TextPrimary,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                             Text(
                                 text = step.detail,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
+                    }
+                }
+
+                if (analysis.actionPlan.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        CopyTextButton(
+                            textToCopy = buildActionPlanCopyText(analysis),
+                            testTagName = "copy_action_plan_button"
+                        )
                     }
                 }
             }
@@ -593,10 +682,13 @@ fun DiagnosticResultView(
             border = BorderStroke(1.dp, BorderSubtle)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -625,7 +717,8 @@ fun DiagnosticResultView(
                         Text(
                             text = analysis.previousComparison.summary,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                     ComparisonRow(
@@ -646,6 +739,15 @@ fun DiagnosticResultView(
                         accent = CriticalRedText,
                         container = CriticalRedContainer
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        CopyTextButton(
+                            textToCopy = buildComparisonCopyText(analysis),
+                            testTagName = "copy_comparison_button"
+                        )
+                    }
                 }
             }
         }
@@ -721,10 +823,13 @@ private fun SecondOpinionCard(
         border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.4f))
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -769,20 +874,28 @@ private fun SecondOpinionCard(
                     border = BorderStroke(1.dp, BorderSubtle)
                 ) {
                     Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
+                        Text(
+                            text = "კითხვა: ${entry.question}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = ElectricCyan,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            text = entry.answer,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextPrimary,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(
-                                text = "კითხვა: ${entry.question}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = ElectricCyan,
-                                modifier = Modifier.weight(1f)
-                            )
                             SpeakToggleButton(
                                 isSpeaking = isSpeakingThis,
                                 isLoading = isSpeakingThis && isTtsLoading,
@@ -795,12 +908,11 @@ private fun SecondOpinionCard(
                                     }
                                 }
                             )
+                            CopyTextButton(
+                                textToCopy = entry.answer,
+                                testTagName = "copy_followup_${entry.id}"
+                            )
                         }
-                        Text(
-                            text = entry.answer,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextPrimary
-                        )
                     }
                 }
             }
@@ -864,42 +976,5 @@ private fun SecondOpinionCard(
                 }
             }
         }
-    }
-}
-
-@Composable
-fun SpeakToggleButton(
-    isSpeaking: Boolean,
-    isLoading: Boolean,
-    testTagName: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier.testTag(testTagName),
-        border = BorderStroke(1.dp, if (isSpeaking) CriticalRed else ElectricCyan.copy(alpha = 0.6f)),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-    ) {
-        if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
-                strokeWidth = 2.dp,
-                color = ElectricCyan
-            )
-        } else {
-            Icon(
-                imageVector = if (isSpeaking) Icons.Filled.StopCircle else Icons.AutoMirrored.Filled.VolumeUp,
-                contentDescription = if (isSpeaking) "გაჩერდი" else "მომასმენინე",
-                tint = if (isSpeaking) CriticalRed else ElectricCyan,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        Spacer(Modifier.width(6.dp))
-        Text(
-            text = if (isSpeaking) "გაჩერდი" else "მომასმენინე",
-            style = MaterialTheme.typography.labelMedium,
-            color = if (isSpeaking) CriticalRedText else ElectricCyan
-        )
     }
 }

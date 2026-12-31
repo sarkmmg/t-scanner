@@ -229,16 +229,30 @@ class TScannerVerificationTest {
     }
 
     @Test
-    fun `voice service cleans markdown for natural Georgian TTS and exposes default Azure endpoint`() {
+    fun `voice service strips markdown and tesla codes for clean Georgian TTS and supports mute toggle`() {
         assertEquals("https://ekonails-app.onrender.com/tts", AppConfig.DEFAULT_TTS_ENDPOINT_URL)
+        assertFalse(com.example.data.local.AppSettings().autoReadResponses)
 
-        val dirty = "### **შეჯამება**\n• შეამოწმეთ `BMS_a079` და [სერვისი](https://example.com)!\n* მნიშვნელოვანია"
+        val dirty = "### **შეჯამება** (Root Cause)\n• შეამოწმეთ `GTW_w038_RCMVersionMismatch`, `VCSEC_a222` და `BMS_a079` [სერვისი](https://example.com)!\n* მნიშვნელოვანია"
         val clean = VoiceService.cleanTextForSpeech(dirty)
         assertFalse(clean.contains("*"))
         assertFalse(clean.contains("#"))
         assertFalse(clean.contains("`"))
-        assertTrue(clean.contains("BMS_a079"))
+        assertFalse(clean.contains("_"))
+        assertFalse(clean.contains("GTW_w038_RCMVersionMismatch"))
+        assertFalse(clean.contains("VCSEC_a222"))
+        assertFalse(clean.contains("BMS_a079"))
+        assertFalse(clean.contains("Root Cause"))
+        assertTrue(clean.contains("შეჯამება"))
         assertTrue(clean.contains("შეამოწმეთ"))
         assertTrue(clean.contains("სერვისი"))
+        assertTrue(clean.contains("მნიშვნელოვანია"))
+
+        val voiceService = VoiceService(context)
+        assertFalse(voiceService.isMuted.value)
+        assertTrue(voiceService.toggleMuteOrStop())
+        assertTrue(voiceService.isMuted.value)
+        assertFalse(voiceService.toggleMuteOrStop())
+        assertFalse(voiceService.isMuted.value)
     }
 }

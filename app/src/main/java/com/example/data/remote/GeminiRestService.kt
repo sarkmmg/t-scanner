@@ -22,6 +22,8 @@ import java.util.concurrent.TimeUnit
 
 private const val TAG = "GeminiRestService"
 private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+private const val STRICT_GEORGIAN_RULE =
+    "მკაცრი ენობრივი წესი: წერე მხოლოდ გამართული, სუფთა ქართული ასოებით. არასოდეს შეურიო ლათინური ასოები ქართულ სიტყვებში (მაგალითად, არასოდეს დაწერო „გაithიშეთ“ — ყოველთვის დაწერე „გათიშეთ“). ლათინური სიმბოლოები გამოიყენე მხოლოდ Tesla-ს ორიგინალი შეცდომის კოდებისთვის (მაგ. BMS_a079, DI_a138, GTW_w038) და სტანდარტული ტექნიკური აბრევიატურებისთვის (VIN, CAN, HV, 12V, 16V)."
 
 class GeminiRestService(
     private val client: OkHttpClient = OkHttpClient.Builder()
@@ -63,6 +65,7 @@ class GeminiRestService(
             appendLine("შენ ხარ Tesla-ს ავტომობილების სერტიფიცირებული ტექნიკური ექსპერტი.")
             appendLine("გაშიფრე და დააზუსტე Tesla-ს პროფილი მოცემული VIN კოდისა და NHTSA vPIC მონაცემების მიხედვით.")
             appendLine("პასუხი დააბრუნე მკაცრად JSON ფორმატში, ქართულ ენაზე (ტექნიკური ტერმინები Performance, Long Range, Dual Motor AWD, LFP, NCA, NMC, 12V, 16V Li-Ion, Octovalve შეინარჩუნე ორიგინალში).")
+            appendLine(STRICT_GEORGIAN_RULE)
             appendLine("VIN: $vin")
             appendLine("NHTSA მონაცემები: ${nhtsaSummary.ifBlank { "არ არის" }}")
             appendLine("საწყისი დეკოდირება: მოდელი=${baseDraft.model}, წელი=${baseDraft.year}, კომპლექტაცია=${baseDraft.trim}, ამძრავი=${baseDraft.drivetrain}, სითბური ტუმბო=${baseDraft.heatPump}, HV=${baseDraft.hvBatteryType}, LV=${baseDraft.lvBatteryType}, ქარხანა=${baseDraft.factory}")
@@ -109,6 +112,7 @@ class GeminiRestService(
             appendLine("შენ ხარ Tesla-ს უმაღლესი კატეგორიის დიაგნოსტიკოსი და ელექტრო-ინჟინერი (TScanner AI).")
             appendLine("ყველა ტექსტი, სათაური, ახსნა და რეკომენდაცია დაწერე გამართულ, გასაგებ **ქართულ ენაზე**.")
             appendLine("მხოლოდ Tesla-ს ორიგინალი ტექნიკური კოდები (მაგ. BMS_a079, DI_a138, THC_a001, VCFRONT_a192, CP_a051) დატოვე ორიგინალში.")
+            appendLine(STRICT_GEORGIAN_RULE)
             appendLine()
             appendLine("=== ავტომობილის VIN პროფილი ===")
             appendLine("სახელი: ${vehicle.customName}")
@@ -194,6 +198,7 @@ class GeminiRestService(
         val prompt = buildString {
             appendLine("შენ ხარ Tesla-ს დიაგნოსტიკის AI კონსულტანტი („მეორე აზრი“).")
             appendLine("უპასუხე მოკლედ, ზუსტად და პრაქტიკულად ქართულ ენაზე. Tesla-ს ტექნიკური კოდები დატოვე ორიგინალში.")
+            appendLine(STRICT_GEORGIAN_RULE)
             appendLine()
             appendLine("მანქანა: ${vehicle.customName} | VIN: ${vehicle.vin} | ${vehicle.model} ${vehicle.year} ${vehicle.trim} (${vehicle.drivetrain}, ${vehicle.heatPump}, ${vehicle.hvBatteryType}, ${vehicle.lvBatteryType})")
             appendLine("სკანირების სტატუსი: ${scan.scanStatus().georgianLabel}")

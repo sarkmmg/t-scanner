@@ -62,6 +62,7 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
 
     val speakingItemId: StateFlow<String?> = voiceService.speakingItemId
     val isTtsLoading: StateFlow<Boolean> = voiceService.isTtsLoading
+    val isVoiceMuted: StateFlow<Boolean> = voiceService.isMuted
 
     val vehicles: StateFlow<List<VehicleEntity>> = repository.vehiclesFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -396,12 +397,13 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
                 )
                 postMessage("AI დიაგნოსტიკა დასრულდა და შეინახა ისტორიაში")
                 val prefs = repository.preferences.getSettingsSnapshot()
-                if (prefs.autoReadResponses) {
+                if (prefs.autoReadResponses && !voiceService.isMuted.value) {
                     val parsed = runCatching { DiagnosticJsonCodec.decodeAnalysis(savedScan.analysisJson) }.getOrNull()
                     if (parsed != null) {
                         speakText(
                             itemId = "scan_${savedScan.id}",
-                            text = VoiceService.buildDiagnosisSpeechText(parsed)
+                            text = VoiceService.buildDiagnosisSpeechText(parsed),
+                            userInitiated = false
                         )
                     }
                 }
@@ -456,8 +458,12 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
             try {
                 val entry = repository.askSecondOpinion(scanId, question)
                 val prefs = repository.preferences.getSettingsSnapshot()
-                if (prefs.autoReadResponses) {
-                    speakText(itemId = "followup_${entry.id}", text = entry.answer)
+                if (prefs.autoReadResponses && !voiceService.isMuted.value) {
+                    speakText(
+                        itemId = "followup_${entry.id}",
+                        text = entry.answer,
+                        userInitiated = false
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -578,22 +584,35 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
 
     // --- Voice (Azure Neural TTS) & Initial Permissions ---
 
-    fun speakText(itemId: String, text: String) {
+    fun speakText(itemId: String, text: String, userInitiated: Boolean = true) {
         viewModelScope.launch {
             val prefs = repository.preferences.getSettingsSnapshot()
             val result = voiceService.speak(
                 itemId = itemId,
                 rawText = text,
-                ttsEndpointUrl = prefs.ttsEndpointUrl
+                ttsEndpointUrl = prefs.ttsEndpointUrl,
+                userInitiated = userInitiated
             )
             result.onFailure { err ->
-                postMessage(err.localizedMessage ?: "ხმოვანი წაკითხვა ვერ მოხერხდა")
+                postMessage(err.localizedMessage ?: "ხმოვანი სერვერი დროებით მიუწვდომელია")
             }
         }
     }
 
     fun stopSpeaking() {
         voiceService.stopSpeaking()
+    }
+
+    fun toggleGlobalMuteOrStop() {
+        val wasActive = voiceService.speakingItemId.value != null || voiceService.isTtsLoading.value
+        val nowMuted = voiceService.toggleMuteOrStop()
+        postMessage(
+            when {
+                wasActive -> "ხმა გაჩერდა და დაიხშო"
+                nowMuted -> "ხმა გამორთულია"
+                else -> "ხმა ჩართულია"
+            }
+        )
     }
 
     fun saveAutoReadResponses(enabled: Boolean) {
@@ -613,11 +632,15 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     fun testVoiceOutput(customUrl: String) {
         viewModelScope.launch {
             repository.preferences.saveTtsEndpointUrl(customUrl)
-            voiceService.speak(
+            val result = voiceService.speak(
                 itemId = "settings_voice_test",
-                rawText = "გამარჯობა! TScanner-ის ქართული ხმოვანი ასისტენტი გამართულად მუშაობს.",
-                ttsEndpointUrl = customUrl
+                rawText = "გამარჯობა! ტესლა სკანერის ქართული ხმოვანი ასისტენტი გამართულად მუშაობს.",
+                ttsEndpointUrl = customUrl,
+                userInitiated = true
             )
+            result.onFailure { err ->
+                postMessage(err.localizedMessage ?: "ხმოვანი სერვერი დროებით მიუწვდომელია")
+            }
         }
     }
 

@@ -18,11 +18,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.History
@@ -56,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.AppTab
@@ -112,6 +116,7 @@ fun TScannerRootApp(
     val showPermissionsDialog by viewModel.showPermissionsDialog.collectAsStateWithLifecycle()
     val speakingItemId by viewModel.speakingItemId.collectAsStateWithLifecycle()
     val isTtsLoading by viewModel.isTtsLoading.collectAsStateWithLifecycle()
+    val isVoiceMuted by viewModel.isVoiceMuted.collectAsStateWithLifecycle()
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -165,6 +170,29 @@ fun TScannerRootApp(
                             }
                         },
                         actions = {
+                            val isVoiceActive = speakingItemId != null || isTtsLoading
+                            IconButton(
+                                onClick = { viewModel.toggleGlobalMuteOrStop() },
+                                modifier = Modifier.testTag("global_mute_stop_button")
+                            ) {
+                                Icon(
+                                    imageVector = when {
+                                        isVoiceActive -> Icons.Filled.StopCircle
+                                        isVoiceMuted -> Icons.AutoMirrored.Filled.VolumeOff
+                                        else -> Icons.AutoMirrored.Filled.VolumeUp
+                                    },
+                                    contentDescription = when {
+                                        isVoiceActive -> "ხმის გაჩერება"
+                                        isVoiceMuted -> "ხმა გამორთულია — ჩართვა"
+                                        else -> "ხმის გათიშვა"
+                                    },
+                                    tint = when {
+                                        isVoiceActive -> CriticalRed
+                                        isVoiceMuted -> TextSecondary
+                                        else -> ElectricCyan
+                                    }
+                                )
+                            }
                             IconButton(
                                 onClick = { viewModel.openWhatsNewDialog() },
                                 modifier = Modifier.testTag("top_whats_new_button")
@@ -209,7 +237,15 @@ fun TScannerRootApp(
                                             modifier = Modifier.size(22.dp)
                                         )
                                     },
-                                    label = { Text(tab.label, maxLines = 1) },
+                                    label = {
+                                        Text(
+                                            text = tab.label,
+                                            fontSize = 10.sp,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            letterSpacing = (-0.2).sp
+                                        )
+                                    },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = ElectricCyan,
                                         selectedTextColor = ElectricCyan,
@@ -289,7 +325,7 @@ fun TScannerRootApp(
                             onUpdateStatus = viewModel::updateScanStatus,
                             onIgnoreCode = viewModel::ignoreBenignCode,
                             onAskFollowUp = viewModel::askSecondOpinion,
-                            onSpeakText = viewModel::speakText,
+                            onSpeakText = { itemId, text -> viewModel.speakText(itemId, text) },
                             onStopSpeaking = viewModel::stopSpeaking,
                             onVoiceError = viewModel::postMessage
                         )
@@ -323,7 +359,7 @@ fun TScannerRootApp(
                             onUpdateStatus = viewModel::updateScanStatus,
                             onIgnoreCode = viewModel::ignoreBenignCode,
                             onAskFollowUp = viewModel::askSecondOpinion,
-                            onSpeakText = viewModel::speakText,
+                            onSpeakText = { itemId, text -> viewModel.speakText(itemId, text) },
                             onStopSpeaking = viewModel::stopSpeaking,
                             onVoiceError = viewModel::postMessage,
                             onDeleteScan = viewModel::deleteScan

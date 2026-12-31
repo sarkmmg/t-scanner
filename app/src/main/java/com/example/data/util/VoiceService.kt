@@ -3,9 +3,6 @@ package com.example.data.util
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.os.Bundle
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import com.example.config.AppConfig
 import com.example.data.model.DiagnosticAnalysisResult
@@ -21,15 +18,15 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.File
-import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 private const val VOICE_TAG = "VoiceService"
 private val TTS_JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+const val VOICE_SERVER_UNAVAILABLE_MSG = "ხმოვანი სერვერი დროებით მიუწვდომელია"
 
 class VoiceService(
-    private val context: Context,
+    context: Context,
     private val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(35, TimeUnit.SECONDS)
@@ -43,32 +40,53 @@ class VoiceService(
     private val _isTtsLoading = MutableStateFlow(false)
     val isTtsLoading: StateFlow<Boolean> = _isTtsLoading.asStateFlow()
 
+    private val _isMuted = MutableStateFlow(false)
+    val isMuted: StateFlow<Boolean> = _isMuted.asStateFlow()
+
     @Volatile
     private var mediaPlayer: MediaPlayer? = null
 
     @Volatile
     private var activeTempFile: File? = null
 
-    @Volatile
-    private var fallbackTts: TextToSpeech? = null
-
-    @Volatile
-    private var fallbackTtsReady: Boolean = false
+    fun toggleMuteOrStop(): Boolean {
+        val isActive = _speakingItemId.value != null || _isTtsLoading.value
+        if (isActive) {
+            stopSpeaking()
+            _isMuted.value = true
+            return true
+        }
+        val nextMuted = !_isMuted.value
+        _isMuted.value = nextMuted
+        if (nextMuted) {
+            stopSpeaking()
+        }
+        return nextMuted
+    }
 
     suspend fun speak(
         itemId: String,
         rawText: String,
-        ttsEndpointUrl: String = AppConfig.DEFAULT_TTS_ENDPOINT_URL
+        ttsEndpointUrl: String = AppConfig.DEFAULT_TTS_ENDPOINT_URL,
+        userInitiated: Boolean = true
     ): Result<Unit> {
+        if (!userInitiated && _isMuted.value) {
+            return Result.success(Unit)
+        }
+
         val cleaned = cleanTextForSpeech(rawText)
         if (cleaned.isBlank()) {
-            return Result.failure(IllegalArgumentException("წასაკითხი ტექსტი ცარიელია."))
+            return Result.failure(IllegalArgumentException("წასაკითხი ქართული ტექსტი ცარიელია."))
         }
 
         // Toggle off if already speaking this exact item
         if (_speakingItemId.value == itemId) {
             stopSpeaking()
             return Result.success(Unit)
+        }
+
+        if (userInitiated && _isMuted.value) {
+            _isMuted.value = false
         }
 
         stopSpeaking()
@@ -78,8 +96,11 @@ class VoiceService(
         val endpoint = ttsEndpointUrl.trim().ifBlank { AppConfig.DEFAULT_TTS_ENDPOINT_URL }
         return try {
             val audioFile = fetchAzureNeuralAudio(endpoint, cleaned)
-            if (_speakingItemId.value != itemId) {
+            if (_speakingItemId.value != itemId || _isMuted.value) {
                 audioFile.delete()
+                if (_speakingItemId.value == itemId) {
+                    stopSpeaking()
+                }
                 return Result.success(Unit)
             }
             playAudioFile(itemId, audioFile)
@@ -88,13 +109,9 @@ class VoiceService(
             stopSpeaking()
             throw e
         } catch (e: Exception) {
-            Log.w(VOICE_TAG, "Azure Neural TTS failed, falling back to Android TTS: ${e.message}")
-            if (_speakingItemId.value != itemId) {
-                return Result.success(Unit)
-            }
-            _isTtsLoading.value = false
-            speakWithDeviceFallback(itemId, cleaned)
-            Result.success(Unit)
+            Log.w(VOICE_TAG, "Azure Neural TTS unavailable: ${e.message}")
+            stopSpeaking()
+            Result.failure(IllegalStateException(VOICE_SERVER_UNAVAILABLE_MSG, e))
         }
     }
 
@@ -115,16 +132,10 @@ class VoiceService(
         val tempFile = activeTempFile
         activeTempFile = null
         runCatching { tempFile?.delete() }
-
-        runCatching { fallbackTts?.stop() }
     }
 
     fun release() {
         stopSpeaking()
-        val tts = fallbackTts
-        fallbackTts = null
-        fallbackTtsReady = false
-        runCatching { tts?.shutdown() }
     }
 
     private suspend fun fetchAzureNeuralAudio(endpointUrl: String, text: String): File =
@@ -185,78 +196,56 @@ class VoiceService(
         _isTtsLoading.value = false
     }
 
-    private fun speakWithDeviceFallback(itemId: String, cleanedText: String) {
-        val utteranceId = "tscanner_$itemId"
-        val startSpeech: (TextToSpeech) -> Unit = { tts ->
-            val georgian = Locale.forLanguageTag("ka-GE")
-            val result = tts.setLanguage(georgian)
-            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                tts.language = Locale.getDefault()
-            }
-            tts.setOnUtteranceProgressListener(
-                object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) {}
-                    override fun onDone(utteranceId: String?) {
-                        if (_speakingItemId.value == itemId) {
-                            _speakingItemId.value = null
-                        }
-                    }
-
-                    @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) {
-                        if (_speakingItemId.value == itemId) {
-                            _speakingItemId.value = null
-                        }
-                    }
-
-                    override fun onError(utteranceId: String?, errorCode: Int) {
-                        if (_speakingItemId.value == itemId) {
-                            _speakingItemId.value = null
-                        }
-                    }
-                }
-            )
-            val params = Bundle()
-            val status = tts.speak(cleanedText, TextToSpeech.QUEUE_FLUSH, params, utteranceId)
-            if (status != TextToSpeech.SUCCESS) {
-                _speakingItemId.value = null
-            }
-        }
-
-        val existing = fallbackTts
-        if (existing != null && fallbackTtsReady) {
-            startSpeech(existing)
-        } else {
-            var newTts: TextToSpeech? = null
-            newTts = TextToSpeech(appContext) { initStatus ->
-                if (initStatus == TextToSpeech.SUCCESS && newTts != null) {
-                    fallbackTtsReady = true
-                    if (_speakingItemId.value == itemId) {
-                        startSpeech(newTts!!)
-                    }
-                } else {
-                    _speakingItemId.value = null
-                }
-            }
-            fallbackTts = newTts
-        }
-    }
-
     companion object {
         private val MARKDOWN_LINK_REGEX = Regex("\\[([^]]+)]\\([^)]+\\)")
-        private val MARKDOWN_SYMBOLS_REGEX = Regex("[*#`~>]+")
+        private val TESLA_UNDERSCORE_CODE_REGEX = Regex("\\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\\b")
+        private val PAREN_LATIN_ONLY_REGEX = Regex("\\([A-Za-z0-9_\\s/.,:+-]+\\)")
+        private val LATIN_WORD_OR_CODE_REGEX = Regex("[A-Za-z][A-Za-z0-9_-]*")
+        private val DANGLING_SUFFIX_REGEX = Regex("(?<=^|\\s)-[ა-ჰ]{1,4}(?=\\s|[.,!?:;]|$)")
+        private val MARKDOWN_SYMBOLS_REGEX = Regex("[*#`_~>|\\[\\]{}]+")
+        private val EMPTY_PARENS_REGEX = Regex("\\(\\s*\\)")
+        private val STRAY_HYPHEN_REGEX = Regex("(?<=^|\\s)[-–—]+(?=\\s|$)")
         private val MULTI_WHITESPACE_REGEX = Regex("\\s+")
+        private val SPACE_BEFORE_PUNCT_REGEX = Regex("\\s+([.,!?:;])")
+        private val MULTI_COMMA_REGEX = Regex(",\\s*,+")
+        private val MULTI_DOT_REGEX = Regex("\\.{2,}")
+        private val MIXED_PUNCT_REGEX = Regex("([!?])\\s*\\.")
+
+        private val TESLA_POSSESSIVE_REGEX = Regex("(?i)\\bTesla-ს\\b")
+        private val TESLA_ERGATIVE_REGEX = Regex("(?i)\\bTesla-მ\\b")
+        private val TESLA_PLAIN_REGEX = Regex("(?i)\\bTesla\\b")
+        private val TSCANNER_POSSESSIVE_REGEX = Regex("(?i)\\bTScanner-ის\\b")
+        private val TSCANNER_PLAIN_REGEX = Regex("(?i)\\bTScanner\\b")
+        private val VOLT_12_REGEX = Regex("(?i)\\b12V\\b")
+        private val VOLT_16_REGEX = Regex("(?i)\\b16V\\b")
 
         fun cleanTextForSpeech(raw: String): String {
             return raw
                 .replace(MARKDOWN_LINK_REGEX, "$1")
+                .replace(TESLA_UNDERSCORE_CODE_REGEX, " ")
+                .replace(PAREN_LATIN_ONLY_REGEX, " ")
+                .replace(TESLA_POSSESSIVE_REGEX, "ტესლას")
+                .replace(TESLA_ERGATIVE_REGEX, "ტესლამ")
+                .replace(TESLA_PLAIN_REGEX, "ტესლა")
+                .replace(TSCANNER_POSSESSIVE_REGEX, "ტესლა სკანერის")
+                .replace(TSCANNER_PLAIN_REGEX, "ტესლა სკანერი")
+                .replace(VOLT_12_REGEX, "12 ვოლტიანი")
+                .replace(VOLT_16_REGEX, "16 ვოლტიანი")
+                .replace(LATIN_WORD_OR_CODE_REGEX, " ")
+                .replace(DANGLING_SUFFIX_REGEX, " ")
                 .replace(MARKDOWN_SYMBOLS_REGEX, " ")
+                .replace(EMPTY_PARENS_REGEX, " ")
                 .replace("\r\n", ". ")
                 .replace("\n", ". ")
                 .replace("•", ", ")
+                .replace(STRAY_HYPHEN_REGEX, " ")
                 .replace(MULTI_WHITESPACE_REGEX, " ")
-                .replace(" .", ".")
-                .replace("..", ".")
+                .replace(SPACE_BEFORE_PUNCT_REGEX, "$1")
+                .replace(MULTI_COMMA_REGEX, ",")
+                .replace(MIXED_PUNCT_REGEX, "$1")
+                .replace(MULTI_DOT_REGEX, ".")
+                .replace(" ,", ",")
+                .trim(' ', ',', '.', '-', ':')
                 .trim()
         }
 
