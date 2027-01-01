@@ -1,0 +1,2347 @@
+{
+  "metadata": {
+    "name": "Generic OBD-II Master Diagnostic DB",
+    "name_ka": "უნივერსალური OBD-II კოდების სრული ქართული ბაზა (ყველა მარკა და მოდელი)",
+    "brand": "Generic OBD2",
+    "standard": "SAE J2012 / ISO 15031-6",
+    "schema_version": "2.0.0",
+    "language": "ka+en",
+    "stats": {
+      "total_unique_codes": 216,
+      "translated_to_ka": 216,
+      "powertrain_P_codes": 154,
+      "network_U_codes": 30,
+      "chassis_C_codes": 16,
+      "body_B_codes": 16,
+      "diagnostic_patterns_count": 10
+    }
+  },
+  "diagnostic_patterns": [
+    {
+      "pattern_id": "lean_code_combo",
+      "title_ka": "ღარიბი ნარევი (P0171 + P0174) — ვაკუუმის გაჟონვა ან MAF",
+      "related_codes": [
+        "P0171",
+        "P0174",
+        "P0101"
+      ],
+      "analysis_ka": "როცა ორივე ბანკზე (Bank 1 & 2) მოდის Lean შეცდომა, პრობლემა საერთოა: ვაკუუმის გაჟონვა შემშვებში, დაბინძურებული MAF სენსორი ან დაბალი საწვავის წნევა.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ Fuel Trim (STFT/LTFT) ხალასტოი სვლასა და 2500 RPM-ზე.",
+        "2. შეამოწმეთ შემშვები მილები და ვაკუუმის შლანგები (Smoke Test).",
+        "3. გაწმინდეთ MAF სენსორი და შეამოწმეთ საწვავის წნევა."
+      ]
+    },
+    {
+      "pattern_id": "misfire_and_lean",
+      "title_ka": "აალების გაცდენა + ღარიბი ნარევი (P0300 + P0171)",
+      "related_codes": [
+        "P0300",
+        "P0171",
+        "P0174",
+        "P0301",
+        "P0302"
+      ],
+      "analysis_ka": "ხშირად ძირითადი მიზეზია ვაკუუმის გაჟონვა ან სუსტი ინჟექტორი/ტუმბო, რომელიც აღარიბებს ნარევს და შემდეგ იწვევს მრავალცილინდრიან Misfire-ს.",
+      "recommended_steps_ka": [
+        "1. სანამ ბაბინებს/სანთლებს შეცვლით, გამორიცხეთ ვაკუუმის გაჟონვა და დაბალი საწვავის წნევა.",
+        "2. შეამოწმეთ, რომელიმე კონკრეტულ ცილინდრზეა თუ არა ინჟექტორი გაჭედილი."
+      ]
+    },
+    {
+      "pattern_id": "catalyst_and_o2_sensor",
+      "title_ka": "კატალიზატორი + O2 სენსორი (P0420 + P0136/P0141)",
+      "related_codes": [
+        "P0420",
+        "P0136",
+        "P0137",
+        "P0138",
+        "P0141",
+        "P0430",
+        "P0156"
+      ],
+      "analysis_ka": "თუ P0420-თან ერთად მოდის კატალიზატორის შემდგომი O2 სენსორის (B1S2) შეცდომა, ხშირად თვითონ სენსორია გაუმართავი და არა კატალიზატორი.",
+      "recommended_steps_ka": [
+        "1. პირველ რიგში გაასწორეთ O2 სენსორის/გამაცხელებლის კოდი (P0136–P0141).",
+        "2. შემდეგ გაასუფთავეთ შეცდომები და გადაამოწმეთ, ბრუნდება თუ არა P0420."
+      ]
+    },
+    {
+      "pattern_id": "low_voltage_can_storm",
+      "title_ka": "დაბალი ძაბვის „დომინოს ეფექტი“ (P0562 + U0xxx კოდები)",
+      "related_codes": [
+        "P0562",
+        "P0560",
+        "U0001",
+        "U0100",
+        "U0121",
+        "U0140",
+        "U0155"
+      ],
+      "analysis_ka": "როცა აკუმულატორი სუსტია ან გენერატორი არ ტენის, ძაბვის ვარდნა ერთდროულად იწვევს ათობით ცრუ U0xxx (Lost Communication) შეცდომას.",
+      "recommended_steps_ka": [
+        "1. არ შეცვალოთ ძვირი ბლოკები — ჯერ შეამოწმეთ 12V აკუმულატორი, გენერატორი (13.8V–14.6V) და მასის კაბელები.",
+        "2. ძაბვის აღდგენის შემდეგ გაასუფთავეთ ყველა კოდი და შეამოწმეთ, რა დაბრუნდება."
+      ]
+    },
+    {
+      "pattern_id": "abs_wheel_sensor_u0415",
+      "title_ka": "ბორბლის სენსორი + ქსელის შეცდომა (C0031–C0040 + U0415)",
+      "related_codes": [
+        "C0031",
+        "C0034",
+        "C0037",
+        "C0040",
+        "U0415",
+        "U0416"
+      ],
+      "analysis_ka": "ერთი გაუმართავი ბორბლის სიჩქარის (ABS) სენსორი აიძულებს ABS ბლოკს გააგზავნოს არასწორი მონაცემი CAN ქსელზე, რაც იწვევს U0415/U0416-ს და ESP-ს გათიშვას.",
+      "recommended_steps_ka": [
+        "1. ლაივ-მონაცემებში შეადარეთ ოთხივე ბორბლის სიჩქარე.",
+        "2. შეცვალეთ გაუმართავი C00xx სენსორი ან გაწმინდეთ ABS მაგნიტური რგოლი — U0415 ავტომატურად გაქრება."
+      ]
+    },
+    {
+      "pattern_id": "tcm_p0700_trigger",
+      "title_ka": "კოლოფის ზოგადი ალერტი + ძირითადი მიზეზი (P0700 + P07xx)",
+      "related_codes": [
+        "P0700",
+        "P0715",
+        "P0720",
+        "P0730",
+        "P0741",
+        "P0750",
+        "P0755"
+      ],
+      "analysis_ka": "P0700 არ არის დამოუკიდებელი ხარვეზი — ის მხოლოდ ნიშნავს, რომ კოლოფის კომპიუტერმა (TCM) დააფიქსირა კონკრეტული P07xx შეცდომა.",
+      "recommended_steps_ka": [
+        "1. მოძებნეთ თანმდევი P0715/P0720/P0730/P075x კოდები.",
+        "2. შეამოწმეთ ATF ზეთის დონე და მდგომარეობა (სუნი, ფერი)."
+      ]
+    },
+    {
+      "pattern_id": "coolant_thermostat_rich",
+      "title_ka": "არასაკმარისი გახურება + მომატებული ხარჯი (P0128 + P0125 + P0172)",
+      "related_codes": [
+        "P0128",
+        "P0125",
+        "P0172",
+        "P0175"
+      ],
+      "analysis_ka": "ღია პოზიციაში გაჭედილი თერმოსტატი არ აძლევს ძრავას გახურების საშუალებას, რის გამოც ECM ამდიდრებს ნარევს და ზრდის საწვავის ხარჯს.",
+      "recommended_steps_ka": [
+        "1. დააკვირდით ECT ტემპერატურას მოძრაობისას (ნორმა: ~85–95°C).",
+        "2. შეცვალეთ თერმოსტატი და შეამოწმეთ ECT სენსორი."
+      ]
+    },
+    {
+      "pattern_id": "ecm_lost_comm_abs_esp",
+      "title_ka": "ECM კავშირის დაკარგვა + ABS/ESP/TCM ჯაჭვი (U0100 + U0121 + U0101)",
+      "related_codes": [
+        "U0100",
+        "U0101",
+        "U0121",
+        "U0401",
+        "U0001"
+      ],
+      "analysis_ka": "როცა ECM იკარგება CAN ქსელიდან, ABS, ESP და TCM ავტომატურად აფიქსირებენ U0100/U0401-ს და მანქანა გადადის ავარიულ რეჟიმში ან არ იქოქება.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ ECM მთავარი რელე, დამცველები და 12V/Ground.",
+        "2. გაზომეთ CAN-H/CAN-L წინაღობა (~60 Ohm გამორთულზე)."
+      ]
+    },
+    {
+      "pattern_id": "evap_small_large_leak",
+      "title_ka": "EVAP გაჟონვების ჯაჭვი (P0442 + P0455 + P0456)",
+      "related_codes": [
+        "P0440",
+        "P0442",
+        "P0455",
+        "P0456",
+        "P0441"
+      ],
+      "analysis_ka": "საწვავის ანაორთქლის კონტურის არაჰერმეტულობა (ყველაზე ხშირად გაფუჭებული ბაკის ხუფი ან ღია Purge სარქველი) იძლევა ერთდროულად მცირე და დიდი გაჟონვის კოდებს.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ/შეცვალეთ ბაკის ხუფი.",
+        "2. შეამოწმეთ Purge სარქველი (თუ გაჭედილია ღიაზე, იწვევს P0172/P0175-საც)."
+      ]
+    },
+    {
+      "pattern_id": "srs_clockspring_combo",
+      "title_ka": "საჭის შლეიფის (Clockspring) პრობლემა (B0001 + B0002 + C0051)",
+      "related_codes": [
+        "B0001",
+        "B0002",
+        "C0051",
+        "U0126"
+      ],
+      "analysis_ka": "დაზიანებული საჭის შლეიფი ერთდროულად წყვეტს მძღოლის აირბაგის კონტაქტს (B0001/B0002) და საჭის კუთხის/ღილაკების სიგნალებს (C0051/U0126).",
+      "recommended_steps_ka": [
+        "1. გამორთეთ 12V აკუმულატორი მინიმუმ 10 წუთით SRS სამუშაოებამდე.",
+        "2. შეამოწმეთ საჭის შლეიფი (Clockspring) და სიგნალის/ღილაკების მუშაობა."
+      ]
+    }
+  ],
+  "codes": [
+    {
+      "code": "P0100",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mass or Volume Air Flow A Circuit",
+      "touchscreen_message_ka": "ჰაერის მასის სენსორის (MAF) წრედის ხარვეზი",
+      "description_ka": "ძრავის მართვის ბლოკი (ECM) ვერ იღებს სწორ სიგნალს ჰაერის მასის სენსორისგან (MAF).",
+      "fix_steps_ka": "1. შეამოწმეთ MAF სენსორის კონექტორი და გაყვანილობა. 2. გაწმინდეთ სენსორი სპეციალური MAF Cleaner-ით. 3. შეამოწმეთ ჰაერის ფილტრი და შემშვები მილი გაჟონვაზე."
+    },
+    {
+      "code": "P0101",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mass or Volume Air Flow A Circuit Range/Performance",
+      "touchscreen_message_ka": "MAF სენსორის სიგნალის დიაპაზონის/მუშაობის შეუსაბამობა",
+      "description_ka": "MAF სენსორის ჩვენება არ ემთხვევა ძრავის ბრუნებსა და დროსელის პოზიციას.",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმისა და შემშვები ტრაქტის ჰერმეტულობა MAF-ის შემდეგ. 2. გაწმინდეთ MAF სენსორი და შეცვალეთ დაბინძურებული ჰაერის ფილტრი. 3. შეამოწმეთ MAF g/s მონაცემები ლაივ-სკანერით."
+    },
+    {
+      "code": "P0102",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mass or Volume Air Flow A Circuit Low",
+      "touchscreen_message_ka": "MAF სენსორის წრედში დაბალი სიგნალი/ძაბვა",
+      "description_ka": "ECM აფიქსირებს დასაშვებზე დაბალ ძაბვას ან სიხშირეს MAF სენსორისგან.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის კვების მავთული, მასა (Ground) და დამცველი. 2. გამორიცხეთ მოკლე ჩართვა მასაზე ან გაწყვეტილი კაბელი. 3. საჭიროებისას შეცვალეთ MAF სენსორი."
+    },
+    {
+      "code": "P0103",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mass or Volume Air Flow A Circuit High",
+      "touchscreen_message_ka": "MAF სენსორის წრედში მაღალი სიგნალი/ძაბვა",
+      "description_ka": "ECM აფიქსირებს დასაშვებზე მაღალ ძაბვას ან სიხშირეს MAF სენსორისგან.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა მოკლე ჩართვაზე 5V/12V-თან. 2. შეამოწმეთ მასის კონტაქტი. 3. გამართული წრედის შემთხვევაში შეცვალეთ MAF სენსორი."
+    },
+    {
+      "code": "P0104",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mass or Volume Air Flow A Circuit Intermittent",
+      "touchscreen_message_ka": "MAF სენსორის წყვეტილი/არასტაბილური სიგნალი",
+      "description_ka": "MAF სენსორიდან მომავალი სიგნალი პერიოდულად იკარგება ან ხტის.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორის პინები კოროზიასა და სუსტ კონტაქტზე. 2. შეამოწმეთ კაბელის იზოლაცია ვიბრაციის ზონებში."
+    },
+    {
+      "code": "P0105",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Manifold Absolute Pressure/Barometric Pressure Circuit",
+      "touchscreen_message_ka": "შემშვები კოლექტორის წნევის სენსორის (MAP) წრედის ხარვეზი",
+      "description_ka": "დაფიქსირდა გაუმართაობა MAP/BARO სენსორის ელექტრულ წრედში.",
+      "fix_steps_ka": "1. შეამოწმეთ MAP სენსორის კონექტორი და ვაკუუმის შლანგი. 2. შეამოწმეთ 5V კვება და მასა მულტიმეტრით. 3. საჭიროებისას შეცვალეთ MAP სენსორი."
+    },
+    {
+      "code": "P0106",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Manifold Absolute Pressure/Barometric Pressure Circuit Range/Performance",
+      "touchscreen_message_ka": "MAP სენსორის ჩვენების შეუსაბამობა",
+      "description_ka": "MAP სენსორის წნევის მონაცემი არ შეესაბამება ძრავის დატვირთვასა და TPS-ს.",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის შლანგები გახეთქვასა და გაჭედვაზე. 2. შეადარეთ MAP ჩვენება ატმოსფერულ წნევას (გამორთულ ძრავზე ~100 kPa). 3. შეამოწმეთ EGR და PCV სისტემები."
+    },
+    {
+      "code": "P0107",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Manifold Absolute Pressure/Barometric Pressure Circuit Low",
+      "touchscreen_message_ka": "MAP სენსორის წრედში დაბალი ძაბვა",
+      "description_ka": "MAP სენსორის სიგნალი ჩამოვიდა დასაშვებ მინიმალურ ზღვარზე დაბლა.",
+      "fix_steps_ka": "1. შეამოწმეთ 5V კვების მავთული და კონექტორი. 2. გამორიცხეთ სიგნალის მავთულის მოკლე ჩართვა მასაზე. 3. შეცვალეთ MAP სენსორი."
+    },
+    {
+      "code": "P0108",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Manifold Absolute Pressure/Barometric Pressure Circuit High",
+      "touchscreen_message_ka": "MAP სენსორის წრედში მაღალი ძაბვა",
+      "description_ka": "MAP სენსორის სიგნალი აღემატება დასაშვებ მაქსიმალურ ზღვარს.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის მასის (Ground) კონტაქტი. 2. შეამოწმეთ სიგნალის მავთული მოკლე ჩართვაზე 5V/12V-თან. 3. შეცვალეთ MAP სენსორი."
+    },
+    {
+      "code": "P0110",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Intake Air Temperature Sensor 1 Circuit",
+      "touchscreen_message_ka": "შემშვები ჰაერის ტემპერატურის სენსორის (IAT) წრედის ხარვეზი",
+      "description_ka": "ECM ვერ იღებს სწორ ინფორმაციას შემავალი ჰაერის ტემპერატურაზე (IAT ხშირად MAF-შია ინტეგრირებული).",
+      "fix_steps_ka": "1. შეამოწმეთ IAT/MAF კონექტორი და მავთულები. 2. შეამოწმეთ სენსორის წინაღობა და საჭიროებისას შეცვალეთ."
+    },
+    {
+      "code": "P0111",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Intake Air Temperature Sensor 1 Circuit Range/Performance",
+      "touchscreen_message_ka": "IAT სენსორის ჩვენების დიაპაზონის ხარვეზი",
+      "description_ka": "შემშვები ჰაერის ტემპერატურა არარეალისტურად იცვლება ან არ ემთხვევა გაგრილების სითხის ტემპერატურას ცივ დაქოქვაზე.",
+      "fix_steps_ka": "1. შეადარეთ ცივ ძრავზე IAT და ECT ტემპერატურები ლაივ-მონაცემებში. 2. გაწმინდეთ ან შეცვალეთ IAT/MAF სენსორი."
+    },
+    {
+      "code": "P0112",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Intake Air Temperature Sensor 1 Circuit Low",
+      "touchscreen_message_ka": "IAT სენსორის წრედში დაბალი ძაბვა (ზედმეტად მაღალი ტემპერატურა)",
+      "description_ka": "ECM კითხულობს ძალიან დაბალ ძაბვას (რაც NTC სენსორისთვის ძალიან მაღალ ტემპერატურას ნიშნავს).",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის მავთულები მოკლე ჩართვაზე მასაზე. 2. შეცვალეთ IAT/MAF სენსორი."
+    },
+    {
+      "code": "P0113",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Intake Air Temperature Sensor 1 Circuit High",
+      "touchscreen_message_ka": "IAT სენსორის წრედში მაღალი ძაბვა (გაწყვეტილი წრედი)",
+      "description_ka": "ECM კითხულობს ~5V-ს (გახსნილი წრედი / მოხსნილი კონექტორი).",
+      "fix_steps_ka": "1. შეამოწმეთ, ჩამოცმულია თუ არა IAT/MAF კონექტორი. 2. შეამოწმეთ მავთული გაწყვეტაზე. 3. შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P0115",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Coolant Temperature Sensor 1 Circuit",
+      "touchscreen_message_ka": "გამაგრილებელი სითხის ტემპერატურის სენსორის (ECT) წრედის ხარვეზი",
+      "description_ka": "ძრავის ტემპერატურის სენსორის წრედი გაუმართავია, რაც გავლენას ახდენს საწვავის დოზირებასა და ვენტილატორის მართვაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ ECT სენსორის კონექტორი, კოროზია და ანტიფრიზის დონე. 2. შეამოწმეთ სენსორის წინაღობა. 3. შეცვალეთ ECT სენსორი."
+    },
+    {
+      "code": "P0116",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Coolant Temperature Sensor 1 Circuit Range/Performance",
+      "touchscreen_message_ka": "ECT სენსორის ჩვენების შეუსაბამობა",
+      "description_ka": "გამაგრილებელი სითხის ტემპერატურის ცვლილება არალოგიკურია ან ჩარჩენილია ერთ მნიშვნელობაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ თერმოსტატი და გაგრილების სისტემის დაჰაერება. 2. შეადარეთ ECT ჩვენება ინფრაწითელი თერმომეტრით. 3. შეცვალეთ ECT სენსორი."
+    },
+    {
+      "code": "P0117",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Coolant Temperature Sensor 1 Circuit Low",
+      "touchscreen_message_ka": "ECT სენსორის წრედში დაბალი ძაბვა (შესაძლო გადახურების სიგნალი)",
+      "description_ka": "სიგნალის მავთული დამოკლებულია მასაზე ან სენსორი გაუმართავია.",
+      "fix_steps_ka": "1. შეამოწმეთ კაბელი მოკლე ჩართვაზე. 2. რეალურად შეამოწმეთ ძრავის ტემპერატურა და ანტიფრიზი. 3. შეცვალეთ ECT სენსორი."
+    },
+    {
+      "code": "P0118",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Coolant Temperature Sensor 1 Circuit High",
+      "touchscreen_message_ka": "ECT სენსორის წრედში მაღალი ძაბვა (გაწყვეტილი წრედი)",
+      "description_ka": "ECM ხედავს გაწყვეტილ წრედს (~5V, ძალიან დაბალ ტემპერატურას), რის გამოც ვენტილატორი შეიძლება მუდმივად მუშაობდეს.",
+      "fix_steps_ka": "1. შეამოწმეთ ECT კონექტორი და მავთულები გაწყვეტაზე. 2. შეცვალეთ ECT სენსორი."
+    },
+    {
+      "code": "P0120",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Throttle/Pedal Position Sensor/Switch A Circuit",
+      "touchscreen_message_ka": "დროსელის/პედლის პოზიციის სენსორის (TPS A) წრედის ხარვეზი",
+      "description_ka": "ECM ვერ იღებს სწორ ინფორმაციას დროსელის გახსნის კუთხეზე.",
+      "fix_steps_ka": "1. შეამოწმეთ დროსელის კონექტორი და 5V კვება/მასა. 2. გაწმინდეთ დროსელის საფარი. 3. შეცვალეთ TPS სენსორი ან დროსელის ბლოკი."
+    },
+    {
+      "code": "P0121",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle/Pedal Position Sensor/Switch A Circuit Range/Performance",
+      "touchscreen_message_ka": "TPS A სენსორის დიაპაზონის/მუშაობის ხარვეზი",
+      "description_ka": "დროსელის პოზიციის სიგნალი არ ემთხვევა MAP/MAF ან TPS B ჩვენებებს.",
+      "fix_steps_ka": "1. შეამოწმეთ დროსელის პოზიციის პროცენტულობა სკანერით (გლუვი ცვლილება 0-დან 100%-მდე). 2. გაწმინდეთ დროსელი და შეამოწმეთ გაყვანილობა."
+    },
+    {
+      "code": "P0122",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Throttle/Pedal Position Sensor/Switch A Circuit Low",
+      "touchscreen_message_ka": "TPS A სენსორის დაბალი ძაბვა",
+      "description_ka": "დროსელის პოზიციის სიგნალი დასაშვებზე დაბალია — ძრავა შეიძლება გადავიდეს ავარიულ (Limp) რეჟიმში.",
+      "fix_steps_ka": "1. შეამოწმეთ 5V კვება და მოკლე ჩართვა მასაზე. 2. შეამოწმეთ TPS კონექტორი. 3. შეცვალეთ TPS/დროსელი."
+    },
+    {
+      "code": "P0123",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Throttle/Pedal Position Sensor/Switch A Circuit High",
+      "touchscreen_message_ka": "TPS A სენსორის მაღალი ძაბვა",
+      "description_ka": "დროსელის პოზიციის სიგნალი დასაშვებზე მაღალია — ძრავის რეაქცია შეიძლება შეიზღუდოს.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის მასის (Ground) კონტაქტი. 2. გამორიცხეთ მოკლე ჩართვა კვებასთან. 3. შეცვალეთ TPS/დროსელი."
+    },
+    {
+      "code": "P0125",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Insufficient Coolant Temperature for Closed Loop Fuel Control",
+      "touchscreen_message_ka": "ძრავა ვერ თბება Closed Loop რეჟიმისთვის საკმარის ტემპერატურამდე",
+      "description_ka": "საწვავის კონტროლი ვერ გადადის ოპტიმალურ რეჟიმში, იზრდება საწვავის ხარჯი.",
+      "fix_steps_ka": "1. შეამოწმეთ თერმოსტატი (ხშირად ღია მდგომარეობაშია გაჭედილი). 2. შეამოწმეთ ანტიფრიზის დონე და ECT სენსორი."
+    },
+    {
+      "code": "P0128",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Coolant Thermostat (Coolant Temperature Below Thermostat Regulating Temperature)",
+      "touchscreen_message_ka": "თერმოსტატი არ კეტავს — ძრავის ტემპერატურა ნორმაზე დაბალია",
+      "description_ka": "ძრავა დათქმულ დროში ვერ აღწევს სამუშაო ტემპერატურას.",
+      "fix_steps_ka": "1. შეცვალეთ თერმოსტატი (უმეტეს შემთხვევაში სწორედ თერმოსტატია გაჭედილი ღია პოზიციაში). 2. შეამოწმეთ ანტიფრიზის დონე და ECT სენსორი."
+    },
+    {
+      "code": "P0130",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 1 (კატალიზატორამდე)) — წრედის ხარვეზი",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (წრედის ხარვეზი).",
+      "fix_steps_ka": "შეამოწმეთ სენსორის კონექტორი, კაბელები და საჭიროებისას შეცვალეთ ჟანგბადის სენსორი."
+    },
+    {
+      "code": "P0131",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit Low Voltage (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 1 (კატალიზატორამდე)) — დაბალი ძაბვა (ღარიბი ნარევის სიგნალი)",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (დაბალი ძაბვა (ღარიბი ნარევის სიგნალი)).",
+      "fix_steps_ka": "შეამოწმეთ ვაკუუმის გაჟონვა, გამოსაბოლქვი მილის გახეთქვა, დაბალი საწვავის წნევა და სენსორის გაყვანილობა."
+    },
+    {
+      "code": "P0132",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit High Voltage (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 1 (კატალიზატორამდე)) — მაღალი ძაბვა (მდიდარი ნარევის სიგნალი)",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (მაღალი ძაბვა (მდიდარი ნარევის სიგნალი)).",
+      "fix_steps_ka": "შეამოწმეთ გაჟონვადი ინჟექტორი, საწვავის წნევის რეგულატორი, EVAP სარქველი და სენსორის მოკლე ჩართვა."
+    },
+    {
+      "code": "P0133",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit Slow Response (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 1 (კატალიზატორამდე)) — ნელი რეაქცია",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (ნელი რეაქცია).",
+      "fix_steps_ka": "სენსორი დაბინძურებულია ან დაძველებულია — შეამოწმეთ ლაივ-გრაფიკი და საჭიროებისას შეცვალეთ O2 სენსორი."
+    },
+    {
+      "code": "P0134",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit No Activity Detected (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 1 (კატალიზატორამდე)) — აქტივობა არ ფიქსირდება",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (აქტივობა არ ფიქსირდება).",
+      "fix_steps_ka": "შეამოწმეთ გამაცხელებლის დამცველი, კონექტორი და კაბელი; დიდი ალბათობით სენსორი შესაცვლელია."
+    },
+    {
+      "code": "P0135",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Heater Circuit (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 1 (კატალიზატორამდე)) — გამაცხელებლის წრედის ხარვეზი",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (გამაცხელებლის წრედის ხარვეზი).",
+      "fix_steps_ka": "შეამოწმეთ O2 გამაცხელებლის დამცველი, კვება და სენსორის შიდა წინაღობა; საჭიროებისას შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P0136",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 2 (კატალიზატორის შემდეგ)) — წრედის ხარვეზი",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (წრედის ხარვეზი).",
+      "fix_steps_ka": "შეამოწმეთ სენსორის კონექტორი, კაბელები და საჭიროებისას შეცვალეთ ჟანგბადის სენსორი."
+    },
+    {
+      "code": "P0137",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit Low Voltage (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 2 (კატალიზატორის შემდეგ)) — დაბალი ძაბვა (ღარიბი ნარევის სიგნალი)",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (დაბალი ძაბვა (ღარიბი ნარევის სიგნალი)).",
+      "fix_steps_ka": "შეამოწმეთ ვაკუუმის გაჟონვა, გამოსაბოლქვი მილის გახეთქვა, დაბალი საწვავის წნევა და სენსორის გაყვანილობა."
+    },
+    {
+      "code": "P0138",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit High Voltage (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 2 (კატალიზატორის შემდეგ)) — მაღალი ძაბვა (მდიდარი ნარევის სიგნალი)",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (მაღალი ძაბვა (მდიდარი ნარევის სიგნალი)).",
+      "fix_steps_ka": "შეამოწმეთ გაჟონვადი ინჟექტორი, საწვავის წნევის რეგულატორი, EVAP სარქველი და სენსორის მოკლე ჩართვა."
+    },
+    {
+      "code": "P0139",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit Slow Response (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 2 (კატალიზატორის შემდეგ)) — ნელი რეაქცია",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (ნელი რეაქცია).",
+      "fix_steps_ka": "სენსორი დაბინძურებულია ან დაძველებულია — შეამოწმეთ ლაივ-გრაფიკი და საჭიროებისას შეცვალეთ O2 სენსორი."
+    },
+    {
+      "code": "P0140",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit No Activity Detected (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 2 (კატალიზატორის შემდეგ)) — აქტივობა არ ფიქსირდება",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (აქტივობა არ ფიქსირდება).",
+      "fix_steps_ka": "შეამოწმეთ გამაცხელებლის დამცველი, კონექტორი და კაბელი; დიდი ალბათობით სენსორი შესაცვლელია."
+    },
+    {
+      "code": "P0141",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Heater Circuit (Bank 1, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 1, Sensor 2 (კატალიზატორის შემდეგ)) — გამაცხელებლის წრედის ხარვეზი",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 1, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (გამაცხელებლის წრედის ხარვეზი).",
+      "fix_steps_ka": "შეამოწმეთ O2 გამაცხელებლის დამცველი, კვება და სენსორის შიდა წინაღობა; საჭიროებისას შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P0150",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 1 (კატალიზატორამდე)) — წრედის ხარვეზი",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (წრედის ხარვეზი).",
+      "fix_steps_ka": "შეამოწმეთ სენსორის კონექტორი, კაბელები და საჭიროებისას შეცვალეთ ჟანგბადის სენსორი."
+    },
+    {
+      "code": "P0151",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit Low Voltage (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 1 (კატალიზატორამდე)) — დაბალი ძაბვა (ღარიბი ნარევის სიგნალი)",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (დაბალი ძაბვა (ღარიბი ნარევის სიგნალი)).",
+      "fix_steps_ka": "შეამოწმეთ ვაკუუმის გაჟონვა, გამოსაბოლქვი მილის გახეთქვა, დაბალი საწვავის წნევა და სენსორის გაყვანილობა."
+    },
+    {
+      "code": "P0152",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit High Voltage (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 1 (კატალიზატორამდე)) — მაღალი ძაბვა (მდიდარი ნარევის სიგნალი)",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (მაღალი ძაბვა (მდიდარი ნარევის სიგნალი)).",
+      "fix_steps_ka": "შეამოწმეთ გაჟონვადი ინჟექტორი, საწვავის წნევის რეგულატორი, EVAP სარქველი და სენსორის მოკლე ჩართვა."
+    },
+    {
+      "code": "P0153",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit Slow Response (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 1 (კატალიზატორამდე)) — ნელი რეაქცია",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (ნელი რეაქცია).",
+      "fix_steps_ka": "სენსორი დაბინძურებულია ან დაძველებულია — შეამოწმეთ ლაივ-გრაფიკი და საჭიროებისას შეცვალეთ O2 სენსორი."
+    },
+    {
+      "code": "P0154",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit No Activity Detected (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 1 (კატალიზატორამდე)) — აქტივობა არ ფიქსირდება",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (აქტივობა არ ფიქსირდება).",
+      "fix_steps_ka": "შეამოწმეთ გამაცხელებლის დამცველი, კონექტორი და კაბელი; დიდი ალბათობით სენსორი შესაცვლელია."
+    },
+    {
+      "code": "P0155",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Heater Circuit (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 1 (კატალიზატორამდე)) — გამაცხელებლის წრედის ხარვეზი",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 1 (კატალიზატორამდე) ჟანგბადის სენსორში (გამაცხელებლის წრედის ხარვეზი).",
+      "fix_steps_ka": "შეამოწმეთ O2 გამაცხელებლის დამცველი, კვება და სენსორის შიდა წინაღობა; საჭიროებისას შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P0156",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 2 (კატალიზატორის შემდეგ)) — წრედის ხარვეზი",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (წრედის ხარვეზი).",
+      "fix_steps_ka": "შეამოწმეთ სენსორის კონექტორი, კაბელები და საჭიროებისას შეცვალეთ ჟანგბადის სენსორი."
+    },
+    {
+      "code": "P0157",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit Low Voltage (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 2 (კატალიზატორის შემდეგ)) — დაბალი ძაბვა (ღარიბი ნარევის სიგნალი)",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (დაბალი ძაბვა (ღარიბი ნარევის სიგნალი)).",
+      "fix_steps_ka": "შეამოწმეთ ვაკუუმის გაჟონვა, გამოსაბოლქვი მილის გახეთქვა, დაბალი საწვავის წნევა და სენსორის გაყვანილობა."
+    },
+    {
+      "code": "P0158",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit High Voltage (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 2 (კატალიზატორის შემდეგ)) — მაღალი ძაბვა (მდიდარი ნარევის სიგნალი)",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (მაღალი ძაბვა (მდიდარი ნარევის სიგნალი)).",
+      "fix_steps_ka": "შეამოწმეთ გაჟონვადი ინჟექტორი, საწვავის წნევის რეგულატორი, EVAP სარქველი და სენსორის მოკლე ჩართვა."
+    },
+    {
+      "code": "P0159",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit Slow Response (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 2 (კატალიზატორის შემდეგ)) — ნელი რეაქცია",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (ნელი რეაქცია).",
+      "fix_steps_ka": "სენსორი დაბინძურებულია ან დაძველებულია — შეამოწმეთ ლაივ-გრაფიკი და საჭიროებისას შეცვალეთ O2 სენსორი."
+    },
+    {
+      "code": "P0160",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit No Activity Detected (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 2 (კატალიზატორის შემდეგ)) — აქტივობა არ ფიქსირდება",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (აქტივობა არ ფიქსირდება).",
+      "fix_steps_ka": "შეამოწმეთ გამაცხელებლის დამცველი, კონექტორი და კაბელი; დიდი ალბათობით სენსორი შესაცვლელია."
+    },
+    {
+      "code": "P0161",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Heater Circuit (Bank 2, Sensor)",
+      "touchscreen_message_ka": "ჟანგბადის სენსორი (Bank 2, Sensor 2 (კატალიზატორის შემდეგ)) — გამაცხელებლის წრედის ხარვეზი",
+      "description_ka": "ECM-მა დააფიქსირა პრობლემა Bank 2, Sensor 2 (კატალიზატორის შემდეგ) ჟანგბადის სენსორში (გამაცხელებლის წრედის ხარვეზი).",
+      "fix_steps_ka": "შეამოწმეთ O2 გამაცხელებლის დამცველი, კვება და სენსორის შიდა წინაღობა; საჭიროებისას შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P0170",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Trim (Bank 1)",
+      "touchscreen_message_ka": "საწვავის კორექციის (Fuel Trim) ხარვეზი — Bank 1",
+      "description_ka": "ECM ვერ ინარჩუნებს ოპტიმალურ საწვავ-ჰაერის პროპორციას პირველ ბანკზე.",
+      "fix_steps_ka": "1. შეამოწმეთ STFT/LTFT მნიშვნელობები. 2. შეამოწმეთ ვაკუუმის გაჟონვა, MAF სენსორი და საწვავის წნევა."
+    },
+    {
+      "code": "P0171",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Lean (Bank 1)",
+      "touchscreen_message_ka": "საწვავ-ჰაერის ნარევი ძალიან ღარიბია (Bank 1)",
+      "description_ka": "პირველ ბანკზე ზედმეტი ჰაერია ან ნაკლები საწვავი (LTFT > +20–25%).",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის შლანგები და შემშვები კოლექტორის შუასადები. 2. გაწმინდეთ MAF სენსორი. 3. შეამოწმეთ საწვავის წნევა, ფილტრი და PCV სარქველი."
+    },
+    {
+      "code": "P0172",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Rich (Bank 1)",
+      "touchscreen_message_ka": "საწვავ-ჰაერის ნარევი ძალიან მდიდარია (Bank 1)",
+      "description_ka": "პირველ ბანკზე ზედმეტი საწვავია ან ნაკლები ჰაერი (LTFT < -20–25%).",
+      "fix_steps_ka": "1. შეამოწმეთ გაჟონვადი ინჟექტორები და მაღალი საწვავის წნევა. 2. შეამოწმეთ EVAP Purge სარქველი, MAF და ჰაერის ფილტრი. 3. შეამოწმეთ ECT და O2 სენსორები."
+    },
+    {
+      "code": "P0173",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Trim (Bank 2)",
+      "touchscreen_message_ka": "საწვავის კორექციის (Fuel Trim) ხარვეზი — Bank 2",
+      "description_ka": "ECM ვერ ინარჩუნებს ოპტიმალურ საწვავ-ჰაერის პროპორციას მეორე ბანკზე.",
+      "fix_steps_ka": "1. შეამოწმეთ STFT/LTFT მონაცემები მეორე ბანკზე. 2. შეამოწმეთ ვაკუუმის გაჟონვა, ინჟექტორები და O2 სენსორი."
+    },
+    {
+      "code": "P0174",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Lean (Bank 2)",
+      "touchscreen_message_ka": "საწვავ-ჰაერის ნარევი ძალიან ღარიბია (Bank 2)",
+      "description_ka": "მეორე ბანკზე ზედმეტი ჰაერია ან ნაკლები საწვავი. თუ P0171-თან ერთად მოდის, მიზეზი საერთოა (MAF, ვაკუუმი, ტუმბო).",
+      "fix_steps_ka": "1. შეამოწმეთ შემშვები ტრაქტისა და ვაკუუმის გაჟონვა (Smoke Test). 2. გაწმინდეთ MAF სენსორი. 3. შეამოწმეთ საწვავის წნევა."
+    },
+    {
+      "code": "P0175",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Rich (Bank 2)",
+      "touchscreen_message_ka": "საწვავ-ჰაერის ნარევი ძალიან მდიდარია (Bank 2)",
+      "description_ka": "მეორე ბანკზე ზედმეტი საწვავია ან ნაკლები ჰაერი.",
+      "fix_steps_ka": "1. შეამოწმეთ ინჟექტორები, EVAP Purge სარქველი და საწვავის წნევა. 2. შეამოწმეთ ჰაერის ფილტრი და MAF სენსორი."
+    },
+    {
+      "code": "P0190",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Rail Pressure Sensor A Circuit",
+      "touchscreen_message_ka": "საწვავის რეილის წნევის სენსორის (FRP) წრედის ხარვეზი",
+      "description_ka": "ECM ვერ იღებს სწორ სიგნალს საწვავის წნევის სენსორისგან.",
+      "fix_steps_ka": "1. შეამოწმეთ FRP სენსორის კონექტორი და მავთულები. 2. შეამოწმეთ საწვავის რეალური წნევა მანომეტრით."
+    },
+    {
+      "code": "P0191",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Rail Pressure Sensor A Circuit Range/Performance",
+      "touchscreen_message_ka": "საწვავის რეილის წნევის სენსორის ჩვენების შეუსაბამობა",
+      "description_ka": "საწვავის წნევა არ ემთხვევა მოსალოდნელ დიაპაზონს.",
+      "fix_steps_ka": "1. შეამოწმეთ საწვავის ფილტრი და ტუმბო. 2. შეამოწმეთ FRP სენსორი და რეგულატორი."
+    },
+    {
+      "code": "P0200",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Injector Circuit/Open",
+      "touchscreen_message_ka": "ინჟექტორის წრედის გაწყვეტა/ხარვეზი",
+      "description_ka": "ერთ ან მეტ ინჟექტორთან ელექტრული კავშირი დარღვეულია.",
+      "fix_steps_ka": "1. შეამოწმეთ ინჟექტორების კონექტორები და წინაღობა (Ohm). 2. შეამოწმეთ გაყვანილობა და დამცველები."
+    },
+    {
+      "code": "P0217",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Engine Coolant Over Temperature Condition",
+      "touchscreen_message_ka": "ძრავის გადახურება — დაუყოვნებლივ გააჩერეთ!",
+      "description_ka": "გამაგრილებელი სითხის ტემპერატურამ მიაღწია კრიტიკულ ზღვარს. მოძრაობის გაგრძელება იწვევს ძრავის დაზიანებას.",
+      "fix_steps_ka": "1. დაუყოვნებლივ გააჩერეთ უსაფრთხო ადგილას და ჩააქრეთ ძრავა. 2. გაგრილების შემდეგ შეამოწმეთ ანტიფრიზის დონე, გაჟონვა, ვენტილატორი და თერმოსტატი."
+    },
+    {
+      "code": "P0218",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Transmission Fluid Over Temperature Condition",
+      "touchscreen_message_ka": "გადაცემათა კოლოფის ზეთის გადახურება",
+      "description_ka": "კოლოფის ზეთის ტემპერატურა კრიტიკულად მაღალია.",
+      "fix_steps_ka": "1. შეამცირეთ დატვირთვა და გააჩერეთ კოლოფის გასაგრილებლად. 2. შეამოწმეთ ATF ზეთის დონე, მდგომარეობა და რადიატორი."
+    },
+    {
+      "code": "P0230",
+      "ecu": "Powertrain / Fuel System",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Fuel Pump Primary Circuit",
+      "touchscreen_message_ka": "საწვავის ტუმბოს პირველადი წრედის ხარვეზი",
+      "description_ka": "საწვავის ტუმბოს რელესთან ან მართვის წრედთან პრობლემაა — ძრავა შეიძლება ვერ დაიქოქოს.",
+      "fix_steps_ka": "1. შეამოწმეთ საწვავის ტუმბოს დამცველი და რელე. 2. შეამოწმეთ კვება ტუმბომდე და მასა."
+    },
+    {
+      "code": "P0300",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Random/Multiple Cylinder Misfire Detected",
+      "touchscreen_message_ka": "დაფიქსირდა შემთხვევითი/მრავალცილინდრიანი გაცდენა (Misfire)",
+      "description_ka": "ძრავის სხვადასხვა ცილინდრში საწვავ-ჰაერის ნარევი სწორად არ იწვის.",
+      "fix_steps_ka": "1. შეამოწმეთ აალების სანთლები (სვეჩები) და ბაბინები. 2. შეამოწმეთ ვაკუუმის გაჟონვა, საწვავის წნევა და ინჟექტორები. 3. მოციმციმე Check Engine-ზე არ იაროთ (კატალიზატორი დაზიანდება)."
+    },
+    {
+      "code": "P0301",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 1 Misfire Detected",
+      "touchscreen_message_ka": "მე-1 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-1 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-1 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-1 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0302",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 2 Misfire Detected",
+      "touchscreen_message_ka": "მე-2 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-2 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-2 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-2 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0303",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 3 Misfire Detected",
+      "touchscreen_message_ka": "მე-3 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-3 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-3 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-3 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0304",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 4 Misfire Detected",
+      "touchscreen_message_ka": "მე-4 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-4 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-4 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-4 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0305",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 5 Misfire Detected",
+      "touchscreen_message_ka": "მე-5 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-5 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-5 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-5 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0306",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 6 Misfire Detected",
+      "touchscreen_message_ka": "მე-6 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-6 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-6 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-6 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0307",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 7 Misfire Detected",
+      "touchscreen_message_ka": "მე-7 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-7 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-7 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-7 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0308",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 8 Misfire Detected",
+      "touchscreen_message_ka": "მე-8 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-8 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-8 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-8 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0309",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 9 Misfire Detected",
+      "touchscreen_message_ka": "მე-9 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-9 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-9 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-9 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0310",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 10 Misfire Detected",
+      "touchscreen_message_ka": "მე-10 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-10 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-10 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-10 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0311",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 11 Misfire Detected",
+      "touchscreen_message_ka": "მე-11 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-11 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-11 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-11 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0312",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder 12 Misfire Detected",
+      "touchscreen_message_ka": "მე-12 ცილინდრის აალების გაცდენა (Misfire)",
+      "description_ka": "ECM-მა დააფიქსირა წვის გაცდენა კონკრეტულად მე-12 ცილინდრში.",
+      "fix_steps_ka": "1. შეცვალეთ/გადაანაცვლეთ მე-12 ცილინდრის ბაბინა და სანთელი (თუ კოდი გადავიდა, ბაბინაა). 2. შეამოწმეთ მე-12 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "P0325",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Knock Sensor 1 Circuit (Bank 1)",
+      "touchscreen_message_ka": "დეტონაციის სენსორის (Knock Sensor 1, Bank 1) წრედის ხარვეზი",
+      "description_ka": "ECM ვერ იღებს სიგნალს დეტონაციის სენსორისგან, რის გამოც ანთების კუთხე იზღუდება.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის კონექტორი, კაბელი და მოჭერის მომენტი. 2. გამოიყენეთ რეკომენდებული ოქტანობის საწვავი. 3. შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P0327",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Knock Sensor 1 Circuit Low (Bank 1)",
+      "touchscreen_message_ka": "დეტონაციის სენსორის დაბალი სიგნალი (Bank 1)",
+      "description_ka": "დეტონაციის სენსორის ძაბვა დასაშვებზე დაბალია.",
+      "fix_steps_ka": "1. შეამოწმეთ კაბელი მოკლე ჩართვაზე მასაზე. 2. შეცვალეთ Knock Sensor."
+    },
+    {
+      "code": "P0330",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Knock Sensor 2 Circuit (Bank 2)",
+      "touchscreen_message_ka": "დეტონაციის სენსორის (Knock Sensor 2, Bank 2) წრედის ხარვეზი",
+      "description_ka": "მეორე ბანკის დეტონაციის სენსორის წრედი გაუმართავია.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და მავთული. 2. შეცვალეთ Knock Sensor 2."
+    },
+    {
+      "code": "P0335",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Crankshaft Position Sensor A Circuit",
+      "touchscreen_message_ka": "მუხლა ლილვის პოზიციის სენსორის (CKP) წრედის ხარვეზი",
+      "description_ka": "ძრავამ შეიძლება ჩაქრეს მოძრაობისას ან საერთოდ ვერ დაიქოქოს.",
+      "fix_steps_ka": "1. შეამოწმეთ CKP სენსორის კონექტორი, კაბელი და კბილანა რგოლი (reluctor ring). 2. შეცვალეთ CKP სენსორი."
+    },
+    {
+      "code": "P0336",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Crankshaft Position Sensor A Circuit Range/Performance",
+      "touchscreen_message_ka": "მუხლა ლილვის სენსორის (CKP) სიგნალის შეუსაბამობა",
+      "description_ka": "CKP სიგნალი არასტაბილურია ან დამახინჯებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის ღრიჭო, მეტალის ნაფხვენები და რელუქტორის კბილები. 2. შეამოწმეთ გაყვანილობა და შეცვალეთ CKP."
+    },
+    {
+      "code": "P0340",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Camshaft Position Sensor A Circuit (Bank 1)",
+      "touchscreen_message_ka": "გამანაწილებელი ლილვის სენსორის (CMP, Bank 1) წრედის ხარვეზი",
+      "description_ka": "შესაძლებელია ძნელი დაქოქვა, სიმძლავრის ვარდნა ან ძრავის ჩაქრობა.",
+      "fix_steps_ka": "1. შეამოწმეთ CMP კონექტორი, მავთული და ძრავის ზეთის დონე. 2. შეამოწმეთ დროის მექანიზმის (Timing) მეტკები. 3. შეცვალეთ CMP სენსორი."
+    },
+    {
+      "code": "P0341",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Camshaft Position Sensor A Circuit Range/Performance (Bank 1)",
+      "touchscreen_message_ka": "CMP სენსორის (Bank 1) სიგნალის შეუსაბამობა",
+      "description_ka": "CMP და CKP სიგნალები არ ემთხვევა სინქრონიზაციაში.",
+      "fix_steps_ka": "1. შეამოწმეთ VVT სოლენოიდი და ზეთის მდგომარეობა. 2. შეამოწმეთ ჯაჭვი/ღვედი გაწელვაზე. 3. შეცვალეთ CMP სენსორი."
+    },
+    {
+      "code": "P0345",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Camshaft Position Sensor A Circuit (Bank 2)",
+      "touchscreen_message_ka": "გამანაწილებელი ლილვის სენსორის (CMP, Bank 2) წრედის ხარვეზი",
+      "description_ka": "მეორე ბანკის გამანაწილებელი ლილვის სენსორის სიგნალი არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ CMP კონექტორი, კაბელი და ზეთი. 2. შეცვალეთ CMP სენსორი (Bank 2)."
+    },
+    {
+      "code": "P0351",
+      "ecu": "Powertrain / Ignition",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Ignition Coil A Primary/Secondary Circuit",
+      "touchscreen_message_ka": "მე-1 ცილინდრის ბაბინის (Coil A) წრედის ხარვეზი",
+      "description_ka": "ბაბინა A-ს მართვის ან პირველად/მეორად წრედში ხარვეზია.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაბინის კონექტორი და მავთული. 2. გადაანაცვლეთ ბაბინა სხვა ცილინდრზე დიაგნოსტიკისთვის. 3. შეცვალეთ ბაბინა/სანთელი."
+    },
+    {
+      "code": "P0352",
+      "ecu": "Powertrain / Ignition",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Ignition Coil B Primary/Secondary Circuit",
+      "touchscreen_message_ka": "მე-2 ცილინდრის ბაბინის (Coil B) წრედის ხარვეზი",
+      "description_ka": "ბაბინა B-ს წრედში დაფიქსირდა გაუმართაობა.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაბინა B-ს კონექტორი და კაბელი. 2. შეცვალეთ ბაბინა ან შეამოწმეთ ECM დრაივერი."
+    },
+    {
+      "code": "P0353",
+      "ecu": "Powertrain / Ignition",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Ignition Coil C Primary/Secondary Circuit",
+      "touchscreen_message_ka": "მე-3 ცილინდრის ბაბინის (Coil C) წრედის ხარვეზი",
+      "description_ka": "ბაბინა C-ს წრედში დაფიქსირდა გაუმართაობა.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაბინა C-ს კონექტორი და კაბელი. 2. შეცვალეთ ბაბინა/სანთელი."
+    },
+    {
+      "code": "P0354",
+      "ecu": "Powertrain / Ignition",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Ignition Coil D Primary/Secondary Circuit",
+      "touchscreen_message_ka": "მე-4 ცილინდრის ბაბინის (Coil D) წრედის ხარვეზი",
+      "description_ka": "ბაბინა D-ს წრედში დაფიქსირდა გაუმართაობა.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაბინა D-ს კონექტორი და კაბელი. 2. შეცვალეთ ბაბინა/სანთელი."
+    },
+    {
+      "code": "P0355",
+      "ecu": "Powertrain / Ignition",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Ignition Coil E Primary/Secondary Circuit",
+      "touchscreen_message_ka": "მე-5 ცილინდრის ბაბინის (Coil E) წრედის ხარვეზი",
+      "description_ka": "ბაბინა E-ს წრედში დაფიქსირდა გაუმართაობა.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაბინა E-ს კონექტორი და კაბელი. 2. შეცვალეთ ბაბინა/სანთელი."
+    },
+    {
+      "code": "P0356",
+      "ecu": "Powertrain / Ignition",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Ignition Coil F Primary/Secondary Circuit",
+      "touchscreen_message_ka": "მე-6 ცილინდრის ბაბინის (Coil F) წრედის ხარვეზი",
+      "description_ka": "ბაბინა F-ს წრედში დაფიქსირდა გაუმართაობა.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაბინა F-ს კონექტორი და კაბელი. 2. შეცვალეთ ბაბინა/სანთელი."
+    },
+    {
+      "code": "P0400",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust Gas Recirculation Flow",
+      "touchscreen_message_ka": "EGR სისტემის ნაკადის ხარვეზი",
+      "description_ka": "გამონაბოლქვის რეცირკულაციის (EGR) ნაკადი არასაკმარისია ან არასწორია.",
+      "fix_steps_ka": "1. გაწმინდეთ EGR სარქველი და არხები ნამწვისგან. 2. შეამოწმეთ ვაკუუმის შლანგები და DPFE/EGR სენსორი."
+    },
+    {
+      "code": "P0401",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust Gas Recirculation Flow Insufficient Detected",
+      "touchscreen_message_ka": "EGR ნაკადი არასაკმარისია",
+      "description_ka": "EGR არხები გაჭედილია ან სარქველი სრულად არ იხსნება.",
+      "fix_steps_ka": "1. გაწმინდეთ EGR არხები და სარქველი. 2. შეამოწმეთ EGR სოლენოიდი/დიაფრაგმა."
+    },
+    {
+      "code": "P0402",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust Gas Recirculation Flow Excessive Detected",
+      "touchscreen_message_ka": "EGR ნაკადი ჭარბია",
+      "description_ka": "EGR სარქველი გაჭედილია ღია პოზიციაში, რაც იწვევს არასტაბილურ ხალასტოი სვლას.",
+      "fix_steps_ka": "1. შეამოწმეთ და გაწმინდეთ EGR სარქველი (ხშირად ნამწვი უშლის დახურვას). 2. შეამოწმეთ EGR სოლენოიდი."
+    },
+    {
+      "code": "P0403",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust Gas Recirculation Control Circuit",
+      "touchscreen_message_ka": "EGR მართვის წრედის ხარვეზი",
+      "description_ka": "ელექტრონულ EGR სარქველთან ან სოლენოიდთან კავშირი დარღვეულია.",
+      "fix_steps_ka": "1. შეამოწმეთ EGR კონექტორი, დამცველი და კაბელი. 2. შეამოწმეთ EGR სარქველის წინაღობა."
+    },
+    {
+      "code": "P0404",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust Gas Recirculation Control Circuit Range/Performance",
+      "touchscreen_message_ka": "EGR სარქველის პოზიციის შეუსაბამობა",
+      "description_ka": "EGR სარქველი არ რეაგირებს სწორად ECM ბრძანებებზე.",
+      "fix_steps_ka": "1. გაწმინდეთ ან შეცვალეთ EGR სარქველი. 2. შეამოწმეთ კონექტორი."
+    },
+    {
+      "code": "P0405",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust Gas Recirculation Sensor A Circuit Low",
+      "touchscreen_message_ka": "EGR პოზიციის სენსორის დაბალი ძაბვა",
+      "description_ka": "EGR პოზიციის სენსორის წრედში დაბალი სიგნალია.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა და მოკლე ჩართვა მასაზე. 2. შეცვალეთ EGR სენსორი/სარქველი."
+    },
+    {
+      "code": "P0406",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust Gas Recirculation Sensor A Circuit High",
+      "touchscreen_message_ka": "EGR პოზიციის სენსორის მაღალი ძაბვა",
+      "description_ka": "EGR პოზიციის სენსორის წრედში მაღალი სიგნალია (ხშირად გაწყვეტილი წრედი).",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და მასის მავთული. 2. შეცვალეთ EGR სენსორი/სარქველი."
+    },
+    {
+      "code": "P0410",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Secondary Air Injection System",
+      "touchscreen_message_ka": "მეორადი ჰაერის მიწოდების (SAI) სისტემის ხარვეზი",
+      "description_ka": "ცივ დაქოქვაზე გამონაბოლქვში დამატებითი ჰაერის მიწოდება არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ SAI ტუმბოს დამცველი/რელე, კლაპანი და ჰაერის შლანგები."
+    },
+    {
+      "code": "P0411",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Secondary Air Injection System Incorrect Flow Detected",
+      "touchscreen_message_ka": "SAI სისტემის არასწორი ჰაერის ნაკადი",
+      "description_ka": "მეორადი ჰაერის ტუმბო ვერ ქმნის საჭირო წნევას/ნაკადს.",
+      "fix_steps_ka": "1. შეამოწმეთ ჰაერის მილები, უკუსარქველი (check valve) და SAI ტუმბო."
+    },
+    {
+      "code": "P0420",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Catalyst System Efficiency Below Threshold (Bank 1)",
+      "touchscreen_message_ka": "კატალიზატორის ეფექტურობა ნორმაზე დაბალია (Bank 1)",
+      "description_ka": "კატალიზატორის შემდეგ O2 სენსორის (B1S2) სიგნალი ემთხვევა წინა სენსორს (B1S1) — კატალიზატორი ვეღარ წმენდს გამონაბოლქვს.",
+      "fix_steps_ka": "1. შეამოწმეთ გამოსაბოლქვი მილის გაჟონვა კატალიზატორამდე. 2. შეამოწმეთ O2 სენსორების გრაფიკი. 3. გამორიცხეთ Misfire/Rich მდგომარეობა. 4. საჭიროებისას შეცვალეთ კატალიზატორი."
+    },
+    {
+      "code": "P0421",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Warm Up Catalyst Efficiency Below Threshold (Bank 1)",
+      "touchscreen_message_ka": "წინა კატალიზატორის გახურების ეფექტურობა დაბალია (Bank 1)",
+      "description_ka": "გახურების ფაზაში Bank 1 კატალიზატორის მუშაობა არაეფექტურია.",
+      "fix_steps_ka": "1. შეამოწმეთ O2 სენსორები და გამოსაბოლქვის გაჟონვა. 2. შეამოწმეთ კატალიზატორი."
+    },
+    {
+      "code": "P0430",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Catalyst System Efficiency Below Threshold (Bank 2)",
+      "touchscreen_message_ka": "კატალიზატორის ეფექტურობა ნორმაზე დაბალია (Bank 2)",
+      "description_ka": "მეორე ბანკის კატალიზატორი ვეღარ მუშაობს ეფექტურად.",
+      "fix_steps_ka": "1. შეამოწმეთ გამოსაბოლქვის გაჟონვა და O2 სენსორები (B2S1/B2S2). 2. გამორიცხეთ Misfire. 3. საჭიროებისას შეცვალეთ Bank 2 კატალიზატორი."
+    },
+    {
+      "code": "P0440",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System",
+      "touchscreen_message_ka": "საწვავის ანაორთქლის (EVAP) სისტემის ზოგადი ხარვეზი",
+      "description_ka": "დაფიქსირდა გაჟონვა ან გაუმართაობა EVAP სისტემაში.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაკის ხუფი (მჭიდროდაა დაკეტილი თუ არა). 2. შეამოწმეთ EVAP შლანგები, Purge და Vent სარქველები."
+    },
+    {
+      "code": "P0441",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Incorrect Purge Flow",
+      "touchscreen_message_ka": "EVAP Purge ნაკადის შეუსაბამობა",
+      "description_ka": "საწვავის ანაორთქლის გამორეცხვის ნაკადი არ შეესაბამება მოსალოდნელს.",
+      "fix_steps_ka": "1. შეამოწმეთ Purge სარქველი (ხშირად იჭედება). 2. შეამოწმეთ ვაკუუმის შლანგები და MAP/FTP სენსორი."
+    },
+    {
+      "code": "P0442",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Leak Detected (small leak)",
+      "touchscreen_message_ka": "EVAP სისტემაში მცირე გაჟონვა",
+      "description_ka": "ბაკის ან ანაორთქლის კონტურში დაფიქსირდა მცირე ჰერმეტულობის დარღვევა.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაკის ხუფის რეზინის შუასადები. 2. ჩაატარეთ Smoke Test EVAP შლანგებსა და კანისტერზე."
+    },
+    {
+      "code": "P0443",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Purge Control Valve Circuit",
+      "touchscreen_message_ka": "EVAP Purge სარქველის წრედის ხარვეზი",
+      "description_ka": "Purge სარქველთან ელექტრული კავშირი დარღვეულია.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი, დამცველი და მავთული. 2. შეცვალეთ Purge სარქველი."
+    },
+    {
+      "code": "P0444",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Purge Control Valve Circuit Open",
+      "touchscreen_message_ka": "EVAP Purge სარქველის წრედი გაწყვეტილია",
+      "description_ka": "ECM ვერ ხედავს Purge სარქველის წრედს.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და კაბელი გაწყვეტაზე. 2. შეცვალეთ სარქველი."
+    },
+    {
+      "code": "P0446",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Vent Control Circuit",
+      "touchscreen_message_ka": "EVAP Vent სარქველის მართვის წრედის ხარვეზი",
+      "description_ka": "ნახშირის კანისტერის ვენტილაციის სარქველი არ მუშაობს გამართულად.",
+      "fix_steps_ka": "1. შეამოწმეთ Vent სარქველი, ფილტრი და მისი კონექტორი (ბაკთან ახლოს)."
+    },
+    {
+      "code": "P0449",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Vent Valve/Solenoid Circuit",
+      "touchscreen_message_ka": "EVAP Vent სოლენოიდის წრედის ხარვეზი",
+      "description_ka": "ელექტრული პრობლემა EVAP Vent სოლენოიდთან.",
+      "fix_steps_ka": "1. შეამოწმეთ Vent სოლენოიდის კვება, მასა და წინაღობა. 2. საჭიროებისას შეცვალეთ სოლენოიდი."
+    },
+    {
+      "code": "P0451",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Pressure Sensor/Switch Range/Performance",
+      "touchscreen_message_ka": "EVAP წნევის სენსორის დიაპაზონის ხარვეზი",
+      "description_ka": "ბაკის წნევის სენსორის (FTP) ჩვენება არასტაბილურია.",
+      "fix_steps_ka": "1. შეამოწმეთ FTP სენსორის კონექტორი და 5V კვება. 2. შეცვალეთ FTP სენსორი."
+    },
+    {
+      "code": "P0452",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Pressure Sensor/Switch Low",
+      "touchscreen_message_ka": "EVAP წნევის სენსორის დაბალი ძაბვა",
+      "description_ka": "FTP სენსორის წრედში დაბალი სიგნალია.",
+      "fix_steps_ka": "1. შეამოწმეთ მავთულები მოკლე ჩართვაზე მასაზე. 2. შეცვალეთ FTP სენსორი."
+    },
+    {
+      "code": "P0453",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Pressure Sensor/Switch High",
+      "touchscreen_message_ka": "EVAP წნევის სენსორის მაღალი ძაბვა",
+      "description_ka": "FTP სენსორის წრედში მაღალი სიგნალია.",
+      "fix_steps_ka": "1. შეამოწმეთ მასის კონტაქტი და კონექტორი. 2. შეცვალეთ FTP სენსორი."
+    },
+    {
+      "code": "P0455",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Leak Detected (large leak)",
+      "touchscreen_message_ka": "EVAP სისტემაში დიდი გაჟონვა (ხშირად ბაკის ხუფი)",
+      "description_ka": "საწვავის ანაორთქლის სისტემა არ ინარჩუნებს წნევას.",
+      "fix_steps_ka": "1. მჭიდროდ დაკეტეთ ბაკის ხუფი (წკაპამდე) და გაატარეთ მანქანა. 2. თუ არ ქრება, შეამოწმეთ Purge/Vent სარქველები და შლანგები."
+    },
+    {
+      "code": "P0456",
+      "ecu": "Powertrain / Emissions",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Evaporative Emission System Leak Detected (very small leak)",
+      "touchscreen_message_ka": "EVAP სისტემაში ძალიან მცირე გაჟონვა",
+      "description_ka": "სისტემაში მცირე მიკროგაჟონვაა (0.5 მმ-მდე).",
+      "fix_steps_ka": "1. შეამოწმეთ/შეცვალეთ ბაკის ხუფი. 2. ჩაატარეთ Smoke Test EVAP კონტურზე."
+    },
+    {
+      "code": "P0500",
+      "ecu": "Powertrain / Chassis",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Vehicle Speed Sensor A",
+      "touchscreen_message_ka": "ავტომობილის სიჩქარის სენსორის (VSS) ხარვეზი",
+      "description_ka": "ECM ვერ იღებს სიჩქარის სიგნალს, რამაც შეიძლება იმოქმედოს სპიდომეტრზე, კრუიზსა და გადაცემათა კოლოფზე.",
+      "fix_steps_ka": "1. შეამოწმეთ VSS/ABS ბორბლის სიჩქარის სენსორი და მისი კაბელი. 2. შეამოწმეთ ABS მოდულთან CAN კავშირი."
+    },
+    {
+      "code": "P0505",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Idle Air Control System",
+      "touchscreen_message_ka": "ხალასტოი სვლის (IAC) მართვის სისტემის ხარვეზი",
+      "description_ka": "ძრავის ბრუნები ხალასტოი სვლაზე არასტაბილურია.",
+      "fix_steps_ka": "1. გაწმინდეთ დროსელის ბლოკი და IAC სარქველი. 2. შეამოწმეთ ვაკუუმის გაჟონვა."
+    },
+    {
+      "code": "P0506",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Idle Air Control System RPM Lower Than Expected",
+      "touchscreen_message_ka": "ხალასტოი სვლის ბრუნები ნორმაზე დაბალია",
+      "description_ka": "ძრავის ბრუნები ჩამოვიდა დადგენილ მინიმუმზე დაბლა — შესაძლებელია ძრავის ვიბრაცია ან ჩაქრობა.",
+      "fix_steps_ka": "1. გაწმინდეთ დროსელი და გააკეთეთ Idle Relearn. 2. შეამოწმეთ ჰაერის ფილტრი და ანთება."
+    },
+    {
+      "code": "P0507",
+      "ecu": "Powertrain / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Idle Air Control System RPM Higher Than Expected",
+      "touchscreen_message_ka": "ხალასტოი სვლის ბრუნები ნორმაზე მაღალია",
+      "description_ka": "ძრავის ბრუნები მაღალია ხალასტოი სვლაზე (ხშირად ვაკუუმის გაჟონვის გამო).",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის შლანგები და შემშვები კოლექტორი. 2. გაწმინდეთ დროსელი და შეამოწმეთ PCV."
+    },
+    {
+      "code": "P0560",
+      "ecu": "Powertrain / Electrical",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Voltage",
+      "touchscreen_message_ka": "ბორტქსელის ძაბვის ზოგადი ხარვეზი",
+      "description_ka": "ECM აფიქსირებს არასტაბილურ ან არანორმალურ სისტემურ ძაბვას.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის მდგომარეობა და კლემები. 2. გაზომეთ გენერატორის დატენვის ძაბვა (ნორმა: 13.8V–14.6V)."
+    },
+    {
+      "code": "P0561",
+      "ecu": "Powertrain / Electrical",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Voltage Unstable",
+      "touchscreen_message_ka": "ბორტქსელის ძაბვა არასტაბილურია",
+      "description_ka": "სისტემის ძაბვა ხტის და არღვევს სენსორებისა და ბლოკების მუშაობას.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის კლემები, ძრავის მასა (Ground Strap) და გენერატორის რელე-რეგულატორი."
+    },
+    {
+      "code": "P0562",
+      "ecu": "Powertrain / Electrical",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "System Voltage Low",
+      "touchscreen_message_ka": "ბორტქსელის ძაბვა კრიტიკულად დაბალია",
+      "description_ka": "დაბალი ძაბვა იწვევს ბლოკებს შორის კავშირის დაკარგვას (U0xxx კოდები) და მანქანის ჩაქრობის რისკს.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის ძაბვა დატვირთვის ქვეშ. 2. შეამოწმეთ გენერატორი და მისი ღვედი. 3. შეამოწმეთ კლემები და მასის კაბელები."
+    },
+    {
+      "code": "P0563",
+      "ecu": "Powertrain / Electrical",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "System Voltage High",
+      "touchscreen_message_ka": "ბორტქსელის ძაბვა ზედმეტად მაღალია (>15.5V)",
+      "description_ka": "გადამეტებულმა ძაბვამ შეიძლება დააზიანოს აკუმულატორი და ელექტრონული ბლოკები (ECM/ABS/BCM).",
+      "fix_steps_ka": "1. დაუყოვნებლივ შეამოწმეთ გენერატორის ძაბვის რეგულატორი. 2. ნუ ივლით მაღალი ძაბვით დიდხანს."
+    },
+    {
+      "code": "P0600",
+      "ecu": "Powertrain / ECM",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Serial Communication Link",
+      "touchscreen_message_ka": "ECM შიდა სერიული კომუნიკაციის ხარვეზი",
+      "description_ka": "ძრავის მართვის ბლოკში შიდა პროცესორებს შორის კავშირი დარღვეულია.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის ძაბვა და ECM მასა. 2. განაახლეთ/გადააპროგრამეთ ECM; გამეორებისას შესაცვლელია ECM."
+    },
+    {
+      "code": "P0606",
+      "ecu": "Powertrain / ECM",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "ECM/PCM Processor",
+      "touchscreen_message_ka": "ECM/PCM მთავარი პროცესორის შიდა ხარვეზი",
+      "description_ka": "ძრავის მთავარ კომპიუტერში დაფიქსირდა შიდა პროცესორის შეცდომა.",
+      "fix_steps_ka": "1. გამორიცხეთ დაბალი ძაბვა/ცუდი მასა. 2. გადააპროგრამეთ ან შეცვალეთ ECM/PCM ბლოკი."
+    },
+    {
+      "code": "P0700",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Control System (MIL Request)",
+      "touchscreen_message_ka": "გადაცემათა კოლოფის (TCM) ზოგადი მოთხოვნა — Check Engine",
+      "description_ka": "TCM-მა დააფიქსირა შიდა კოლოფის შეცდომა და სთხოვა ECM-ს Check Engine-ის ანთება.",
+      "fix_steps_ka": "წაიკითხეთ TCM-ში შენახული კონკრეტული P07xx/P08xx კოდები; P0700 მხოლოდ ზოგადი სიგნალია."
+    },
+    {
+      "code": "P0705",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Range Sensor A Circuit (PRNDL Input)",
+      "touchscreen_message_ka": "კოლოფის სელექტორის პოზიციის სენსორის (PRNDL) ხარვეზი",
+      "description_ka": "კომპიუტერი ვერ ხედავს სწორ რეჟიმს (P/R/N/D).",
+      "fix_steps_ka": "შეამოწმეთ სელექტორის კაბელი, კონექტორი და Range სენსორი."
+    },
+    {
+      "code": "P0706",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Range Sensor A Circuit Range/Performance",
+      "touchscreen_message_ka": "PRNDL სენსორის დიაპაზონის შეუსაბამობა",
+      "description_ka": "სელექტორის პოზიცია არ ემთხვევა მოსალოდნელ სიგნალს.",
+      "fix_steps_ka": "დაარეგულირეთ ან შეცვალეთ Range სენსორი."
+    },
+    {
+      "code": "P0710",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Fluid Temperature Sensor A Circuit",
+      "touchscreen_message_ka": "კოლოფის ზეთის ტემპერატურის სენსორის (TFT) წრედის ხარვეზი",
+      "description_ka": "TCM ვერ იღებს ზუსტ ინფორმაციას ATF ზეთის ტემპერატურაზე.",
+      "fix_steps_ka": "შეამოწმეთ TFT სენსორი, შიდა კაბელი (harness) და ზეთის დონე."
+    },
+    {
+      "code": "P0711",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Fluid Temperature Sensor A Circuit Range/Performance",
+      "touchscreen_message_ka": "TFT სენსორის ჩვენების შეუსაბამობა",
+      "description_ka": "კოლოფის ზეთის ტემპერატურა არ იცვლება სწორად.",
+      "fix_steps_ka": "შეამოწმეთ ATF დონე და TFT სენსორი."
+    },
+    {
+      "code": "P0712",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Fluid Temperature Sensor A Circuit Low",
+      "touchscreen_message_ka": "TFT სენსორის დაბალი ძაბვა",
+      "description_ka": "მოკლე ჩართვა მასაზე ან დაზიანებული TFT სენსორი.",
+      "fix_steps_ka": "შეამოწმეთ გაყვანილობა და შეცვალეთ TFT სენსორი."
+    },
+    {
+      "code": "P0713",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Fluid Temperature Sensor A Circuit High",
+      "touchscreen_message_ka": "TFT სენსორის მაღალი ძაბვა",
+      "description_ka": "გაწყვეტილი წრედი TFT სენსორთან.",
+      "fix_steps_ka": "შეამოწმეთ კონექტორი და მავთულები."
+    },
+    {
+      "code": "P0715",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Input/Turbine Speed Sensor A Circuit",
+      "touchscreen_message_ka": "კოლოფის შემავალი ლილვის სიჩქარის სენსორის (ISS) ხარვეზი",
+      "description_ka": "TCM ვერ კითხულობს შემავალი ლილვის ბრუნებს — გადართვა ხდება უხეში ან ავარიული.",
+      "fix_steps_ka": "შეამოწმეთ ISS სენსორის კონექტორი, კაბელი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P0717",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Input/Turbine Speed Sensor A Circuit No Signal",
+      "touchscreen_message_ka": "შემავალი სიჩქარის სენსორის (ISS) სიგნალი არ არის",
+      "description_ka": "TCM-ს არ აქვს სიგნალი შემავალი ლილვიდან.",
+      "fix_steps_ka": "შეამოწმეთ ISS სენსორი, კაბელი და ATF ზეთი."
+    },
+    {
+      "code": "P0720",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Output Speed Sensor Circuit",
+      "touchscreen_message_ka": "კოლოფის გამომავალი ლილვის სიჩქარის სენსორის (OSS) ხარვეზი",
+      "description_ka": "TCM ვერ ითვლის გამომავალი ლილვის სიჩქარეს.",
+      "fix_steps_ka": "შეამოწმეთ OSS სენსორის კონექტორი, მავთულები და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P0722",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Output Speed Sensor Circuit No Signal",
+      "touchscreen_message_ka": "გამომავალი სიჩქარის სენსორის (OSS) სიგნალი არ არის",
+      "description_ka": "არ არის სიგნალი გამომავალი სიჩქარის სენსორისგან.",
+      "fix_steps_ka": "შეამოწმეთ კაბელი და შეცვალეთ OSS სენსორი."
+    },
+    {
+      "code": "P0725",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Speed Input Circuit",
+      "touchscreen_message_ka": "ძრავის ბრუნების (RPM) სიგნალის ხარვეზი კოლოფში",
+      "description_ka": "TCM ვერ იღებს RPM სიგნალს ECM-დან.",
+      "fix_steps_ka": "შეამოწმეთ CKP სენსორი და ECM–TCM CAN კავშირი."
+    },
+    {
+      "code": "P0730",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Incorrect Gear Ratio",
+      "touchscreen_message_ka": "არასწორი გადაცემის შეფარდება (კოლოფის ბუქსაობა)",
+      "description_ka": "შემავალი და გამომავალი ბრუნების თანაფარდობა არ ემთხვევა არჩეულ სიჩქარეს.",
+      "fix_steps_ka": "1. შეამოწმეთ ATF ზეთის დონე და ფერი (დამწვარი სუნი). 2. შეამოწმეთ სოლენოიდები და ჰიდრობლოკი."
+    },
+    {
+      "code": "P0731",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Gear 1 Incorrect Ratio",
+      "touchscreen_message_ka": "1-ლი სიჩქარის არასწორი შეფარდება",
+      "description_ka": "პირველ სიჩქარეში ფიქსირდება ბუქსაობა.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთის დონე, სოლენოიდები და 1-ლი სიჩქარის პაკეტი."
+    },
+    {
+      "code": "P0732",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Gear 2 Incorrect Ratio",
+      "touchscreen_message_ka": "მე-2 სიჩქარის არასწორი შეფარდება",
+      "description_ka": "მეორე სიჩქარეში ფიქსირდება ბუქსაობა.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი, სოლენოიდები და მე-2 სიჩქარის მექანიკა."
+    },
+    {
+      "code": "P0733",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Gear 3 Incorrect Ratio",
+      "touchscreen_message_ka": "მე-3 სიჩქარის არასწორი შეფარდება",
+      "description_ka": "მესამე სიჩქარეში ფიქსირდება ბუქსაობა.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი და სოლენოიდები."
+    },
+    {
+      "code": "P0734",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Gear 4 Incorrect Ratio",
+      "touchscreen_message_ka": "მე-4 სიჩქარის არასწორი შეფარდება",
+      "description_ka": "მეოთხე სიჩქარეში ფიქსირდება ბუქსაობა.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი და სოლენოიდები."
+    },
+    {
+      "code": "P0735",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Gear 5 Incorrect Ratio",
+      "touchscreen_message_ka": "მე-5 სიჩქარის არასწორი შეფარდება",
+      "description_ka": "მეხუთე სიჩქარეში ფიქსირდება ბუქსაობა.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი და სოლენოიდები."
+    },
+    {
+      "code": "P0740",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Clutch Circuit/Open",
+      "touchscreen_message_ka": "ჰიდროტრანსფორმატორის ბლოკირების (TCC) წრედის ხარვეზი",
+      "description_ka": "ბუბლიკის ბლოკირების სოლენოიდის წრედი გაწყვეტილია.",
+      "fix_steps_ka": "შეამოწმეთ TCC სოლენოიდის კონექტორი, კაბელი და ზეთის მდგომარეობა."
+    },
+    {
+      "code": "P0741",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Clutch Circuit Performance/Stuck Off",
+      "touchscreen_message_ka": "TCC ბლოკირება არ ირთვება / ბუქსაობს",
+      "description_ka": "ჰიდროტრანსფორმატორი არ იბლოკება მაღალ სიჩქარეზე (იზრდება ხარჯი).",
+      "fix_steps_ka": "შეამოწმეთ ATF დონე/ხარისხი, TCC სოლენოიდი და ჰიდროტრანსფორმატორი."
+    },
+    {
+      "code": "P0744",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Clutch Circuit Intermittent",
+      "touchscreen_message_ka": "TCC წრედის წყვეტილი სიგნალი",
+      "description_ka": "TCC ბლოკირების სიგნალი პერიოდულად იკარგება.",
+      "fix_steps_ka": "შეამოწმეთ კონექტორი და კაბელები."
+    },
+    {
+      "code": "P0750",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Solenoid A",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი A — ხარვეზი",
+      "description_ka": "სოლენოიდი A არ რეაგირებს სწორად.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი, შიდა გაყვანილობა და სოლენოიდი A."
+    },
+    {
+      "code": "P0751",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Solenoid A Performance/Stuck Off",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი A გაჭედილია",
+      "description_ka": "სოლენოიდი A ჩარჩა გამორთულ მდგომარეობაში.",
+      "fix_steps_ka": "შეამოწმეთ ჰიდრობლოკი, ზეთის სისუფთავე და შეცვალეთ სოლენოიდი A."
+    },
+    {
+      "code": "P0753",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Solenoid A Electrical",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი A — ელექტრული ხარვეზი",
+      "description_ka": "მოკლე ჩართვა ან გაწყვეტა სოლენოიდი A-ს წრედში.",
+      "fix_steps_ka": "შეამოწმეთ სოლენოიდის წინაღობა და კაბელი."
+    },
+    {
+      "code": "P0755",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Solenoid B",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი B — ხარვეზი",
+      "description_ka": "სოლენოიდი B გაუმართავია.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი, გაყვანილობა და სოლენოიდი B."
+    },
+    {
+      "code": "P0756",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Solenoid B Performance/Stuck Off",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი B გაჭედილია",
+      "description_ka": "სოლენოიდი B ჩარჩა გამორთულ მდგომარეობაში.",
+      "fix_steps_ka": "შეამოწმეთ ზეთი და შეცვალეთ სოლენოიდი B."
+    },
+    {
+      "code": "P0758",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Solenoid B Electrical",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი B — ელექტრული ხარვეზი",
+      "description_ka": "ელექტრული ხარვეზი სოლენოიდი B-ს წრედში.",
+      "fix_steps_ka": "შეამოწმეთ კაბელი და სოლენოიდის წინაღობა."
+    },
+    {
+      "code": "P0760",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Solenoid C",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი C — ხარვეზი",
+      "description_ka": "სოლენოიდი C გაუმართავია.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი და სოლენოიდი C."
+    },
+    {
+      "code": "P0765",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Solenoid D",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი D — ხარვეზი",
+      "description_ka": "სოლენოიდი D გაუმართავია.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი და სოლენოიდი D."
+    },
+    {
+      "code": "P0770",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Solenoid E",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი E — ხარვეზი",
+      "description_ka": "სოლენოიდი E გაუმართავია.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი და სოლენოიდი E."
+    },
+    {
+      "code": "P0775",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Pressure Control Solenoid B",
+      "touchscreen_message_ka": "წნევის კონტროლის სოლენოიდი B — ხარვეზი",
+      "description_ka": "კოლოფში ზეთის წნევის რეგულირება დარღვეულია.",
+      "fix_steps_ka": "შეამოწმეთ ATF დონე, კაბელი და სოლენოიდი B."
+    },
+    {
+      "code": "P0780",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Shift Error",
+      "touchscreen_message_ka": "გადართვის შეცდომა (Shift Error)",
+      "description_ka": "კოლოფი ვერ ასრულებს სიჩქარის გადართვას დროულად.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთი, სოლენოიდები და ჰიდრობლოკი."
+    },
+    {
+      "code": "P0796",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Pressure Control Solenoid C Performance/Stuck Off",
+      "touchscreen_message_ka": "წნევის კონტროლის სოლენოიდი C გაჭედილია",
+      "description_ka": "ზეთის წნევა არასწორად რეგულირდება — მოსალოდნელია უხეში გადართვა/ბუქსაობა.",
+      "fix_steps_ka": "შეამოწმეთ ATF ზეთის მდგომარეობა და სოლენოიდი C."
+    },
+    {
+      "code": "P0797",
+      "ecu": "Powertrain / Transmission",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Pressure Control Solenoid C Stuck On",
+      "touchscreen_message_ka": "წნევის კონტროლის სოლენოიდი C ჩარჩენილია ჩართულზე",
+      "description_ka": "ზეთის წნევა ზედმეტად მაღალია ან არ რეგულირდება.",
+      "fix_steps_ka": "შეამოწმეთ სოლენოიდი C და ჰიდრობლოკი."
+    },
+    {
+      "code": "U0001",
+      "ecu": "CAN Network",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "High Speed CAN Communication Bus",
+      "touchscreen_message_ka": "მაღალსიჩქარიანი CAN შინის გათიშვა/ხარვეზი",
+      "description_ka": "მთავარ CAN ქსელზე კავშირი დარღვეულია (ხშირად დაბალი ძაბვის ან დამოკლებული ბლოკის გამო).",
+      "fix_steps_ka": "1. შეამოწმეთ 12V აკუმულატორის ძაბვა. 2. გაზომეთ CAN-H/CAN-L წინაღობა (~60 Ohm გამორთულზე). 3. იპოვეთ დაზიანებული კაბელი ან ბლოკი."
+    },
+    {
+      "code": "U0002",
+      "ecu": "CAN Network",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "High Speed CAN Communication Bus Performance",
+      "touchscreen_message_ka": "მაღალსიჩქარიანი CAN შინის მუშაობის შეფერხება",
+      "description_ka": "CAN ქსელზე პაკეტების დაკარგვა ან შეცდომები ფიქსირდება.",
+      "fix_steps_ka": "შეამოწმეთ კონექტორები, კოროზია და დამიწებები."
+    },
+    {
+      "code": "U0010",
+      "ecu": "CAN Network",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Medium Speed CAN Communication Bus",
+      "touchscreen_message_ka": "საშუალოსიჩქარიანი CAN შინის ხარვეზი",
+      "description_ka": "კომფორტის/სალონის CAN შინა გათიშულია.",
+      "fix_steps_ka": "შეამოწმეთ BCM/ინფოტეინმენტის დამცველები და CAN გაყვანილობა."
+    },
+    {
+      "code": "U0073",
+      "ecu": "CAN Network",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Control Module Communication Bus A Off",
+      "touchscreen_message_ka": "კონტროლის მოდულის CAN Bus A გათიშულია",
+      "description_ka": "ერთ-ერთი ბლოკი მთლიანად გაითიშა ქსელიდან (Bus-Off).",
+      "fix_steps_ka": "შეამოწმეთ აკუმულატორი, მასები და CAN ტერმინაციის წინაღობა (60 Ohm)."
+    },
+    {
+      "code": "U0100",
+      "ecu": "ECM / PCM",
+      "category": "U",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Lost Communication With ECM/PCM A",
+      "touchscreen_message_ka": "დაიკარგა კავშირი ძრავის კომპიუტერთან (ECM/PCM)",
+      "description_ka": "სხვა ბლოკები ვეღარ უკავშირდებიან ძრავის მართვის ბლოკს — მანქანამ შესაძლოა არ დაიქოქოს.",
+      "fix_steps_ka": "1. შეამოწმეთ ECM დამცველები, მთავარი რელე და 12V კვება. 2. შეამოწმეთ აკუმულატორი და მასა. 3. შეამოწმეთ CAN-H/CAN-L მავთულები."
+    },
+    {
+      "code": "U0101",
+      "ecu": "TCM / Transmission",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication With TCM",
+      "touchscreen_message_ka": "დაიკარგა კავშირი გადაცემათა კოლოფის ბლოკთან (TCM)",
+      "description_ka": "ECM/IPC ვერ იღებს მონაცემებს კოლოფის კომპიუტერისგან.",
+      "fix_steps_ka": "1. შეამოწმეთ TCM დამცველი, კონექტორი და კვება/მასა. 2. შეამოწმეთ CAN ხაზი."
+    },
+    {
+      "code": "U0102",
+      "ecu": "Transfer Case",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication With Transfer Case Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი რაზდატკის ბლოკთან (AWD/4WD)",
+      "description_ka": "სრული ამძრაობის ბლოკთან კავშირი შეწყდა.",
+      "fix_steps_ka": "შეამოწმეთ დამცველი, კონექტორი წყლის შეღწევაზე და CAN ხაზი."
+    },
+    {
+      "code": "U0104",
+      "ecu": "Cruise Control",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication With Cruise Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი კრუიზ-კონტროლის ბლოკთან",
+      "description_ka": "კრუიზ-კონტროლი დროებით მიუწვდომელია.",
+      "fix_steps_ka": "შეამოწმეთ კვება, დამცველი და CAN კავშირი."
+    },
+    {
+      "code": "U0109",
+      "ecu": "Fuel Pump Module",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication With Fuel Pump Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი საწვავის ტუმბოს ბლოკთან (FPCM)",
+      "description_ka": "ძრავა შესაძლოა ვერ დაიქოქოს ან ჩაქრეს.",
+      "fix_steps_ka": "შეამოწმეთ FPCM დამცველი, რელე, კონექტორი და მასა."
+    },
+    {
+      "code": "U0110",
+      "ecu": "Drive Motor / Hybrid",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication With Drive Motor Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი ძრავის ინვერტორთან (ჰიბრიდი/EV)",
+      "description_ka": "მაღალი ძაბვის ძრავის მართვის ბლოკი არ პასუხობს CAN ქსელზე.",
+      "fix_steps_ka": "შეამოწმეთ 12V კვება, დამცველები და CAN ხაზი ინვერტორთან."
+    },
+    {
+      "code": "U0111",
+      "ecu": "BECM / Battery",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication With Battery Energy Control Module A",
+      "touchscreen_message_ka": "დაიკარგა კავშირი ბატარეის მართვის ბლოკთან (BECM/BMS)",
+      "description_ka": "ჰიბრიდული/EV ბატარეის ბლოკთან კავშირი დარღვეულია.",
+      "fix_steps_ka": "შეამოწმეთ 12V დამცველი, კონექტორი და CAN კავშირი BMS-თან."
+    },
+    {
+      "code": "U0121",
+      "ecu": "ABS / Chassis",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication With Anti-Lock Brake System (ABS) Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი ABS ბლოკთან",
+      "description_ka": "ABS, ESP/ტრაქშენი და ზოგჯერ სპიდომეტრი გათიშულია.",
+      "fix_steps_ka": "1. შეამოწმეთ ABS დამცველები და კვება/მასა. 2. შეამოწმეთ 12V აკუმულატორი. 3. შეამოწმეთ ABS კონექტორი კოროზიაზე და CAN ხაზი."
+    },
+    {
+      "code": "U0122",
+      "ecu": "ESC / VSC",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication With Vehicle Dynamics Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი სტაბილურობის (ESP/VSC) ბლოკთან",
+      "description_ka": "ESP/სტაბილიზაციის სისტემა არ მუშაობს.",
+      "fix_steps_ka": "შეამოწმეთ ABS/ESP დამცველები, მასა და CAN კავშირი."
+    },
+    {
+      "code": "U0123",
+      "ecu": "Chassis / Yaw",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication With Yaw Rate Sensor Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი მობრუნების კუთხის (Yaw Rate) სენსორთან",
+      "description_ka": "ESP სისტემა შესაძლოა შეიზღუდოს.",
+      "fix_steps_ka": "შეამოწმეთ სენსორის კონექტორი (ხშირად ცენტრალური კონსოლის ქვეშ) და CAN ხაზი."
+    },
+    {
+      "code": "U0126",
+      "ecu": "Steering / SAS",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication With Steering Angle Sensor Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი საჭის კუთხის სენსორთან (SAS)",
+      "description_ka": "ESP/ავტოპილოტი შესაძლოა გაითიშოს.",
+      "fix_steps_ka": "შეამოწმეთ საჭის სვეტის შლეიფი (Clockspring), კვება და CAN კავშირი."
+    },
+    {
+      "code": "U0128",
+      "ecu": "Parking Brake",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication With Park Brake Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი ელექტრო ხელის მუხრუჭის (EPB) ბლოკთან",
+      "description_ka": "ხელის მუხრუჭის მართვა დარღვეულია.",
+      "fix_steps_ka": "შეამოწმეთ EPB დამცველი, კონექტორი და CAN ხაზი."
+    },
+    {
+      "code": "U0131",
+      "ecu": "Power Steering",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication With Power Steering Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი საჭის გამაძლიერებლის (EPS) ბლოკთან",
+      "description_ka": "საჭე შეიძლება გახდეს მძიმე.",
+      "fix_steps_ka": "შეამოწმეთ EPS მთავარი დამცველი, აკუმულატორი და CAN ხაზი."
+    },
+    {
+      "code": "U0140",
+      "ecu": "BCM / Body",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication With Body Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი ძარის მართვის ბლოკთან (BCM)",
+      "description_ka": "განათება, საკეტები, მინის საწმენდები ან სხვა კომფორტის სისტემები შეიძლება გაითიშოს.",
+      "fix_steps_ka": "1. შეამოწმეთ BCM დამცველები და კვება. 2. შეამოწმეთ სინესტე/კოროზია BCM კონექტორებზე."
+    },
+    {
+      "code": "U0141",
+      "ecu": "BCM A / Body",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication With Body Control Module A",
+      "touchscreen_message_ka": "დაიკარგა კავშირი BCM A ბლოკთან",
+      "description_ka": "კომფორტისა და განათების ნაწილობრივი გათიშვა.",
+      "fix_steps_ka": "შეამოწმეთ დამცველები, მასა და CAN კავშირი."
+    },
+    {
+      "code": "U0151",
+      "ecu": "SRS / Airbag",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication With Restraints Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი აირბაგების ბლოკთან (RCM/SRS)",
+      "description_ka": "უსაფრთხოების ბალიშების სისტემა არ არის ხაზზე.",
+      "fix_steps_ka": "შეამოწმეთ SRS დამცველი, კონექტორი და CAN ხაზი."
+    },
+    {
+      "code": "U0154",
+      "ecu": "SRS / Occupant",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication With Restraints Occupant Sensing Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი მგზავრის სავარძლის სენსორის ბლოკთან",
+      "description_ka": "მგზავრის აირბაგის სტატუსი შეიძლება არასწორი იყოს.",
+      "fix_steps_ka": "შეამოწმეთ სავარძლის ქვეშ არსებული კონექტორები და კვება."
+    },
+    {
+      "code": "U0155",
+      "ecu": "IPC / Cluster",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication With Instrument Panel Cluster (IPC) Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი საინფორმაციო პანელთან (პრიბორების დაფა)",
+      "description_ka": "პანელის მაჩვენებლები და ლამპები შეიძლება გაითიშოს ან არასწორად აჩვენოს.",
+      "fix_steps_ka": "შეამოწმეთ IPC დამცველი, კონექტორი და CAN ხაზი."
+    },
+    {
+      "code": "U0164",
+      "ecu": "HVAC / Climate",
+      "category": "U",
+      "severity": "info",
+      "touchscreen_message": "Lost Communication With HVAC Control Module",
+      "touchscreen_message_ka": "დაიკარგა კავშირი კლიმატ-კონტროლის (HVAC) ბლოკთან",
+      "description_ka": "კონდიციონერი/გათბობა არ იმართება.",
+      "fix_steps_ka": "შეამოწმეთ HVAC დამცველი და CAN კავშირი."
+    },
+    {
+      "code": "U0184",
+      "ecu": "Radio / Audio",
+      "category": "U",
+      "severity": "info",
+      "touchscreen_message": "Lost Communication With Radio",
+      "touchscreen_message_ka": "დაიკარგა კავშირი აუდიო/მულტიმედია ბლოკთან",
+      "description_ka": "აუდიო ან ეკრანის ფუნქციები შეზღუდულია.",
+      "fix_steps_ka": "შეამოწმეთ მულტიმედიის დამცველი და გადატვირთეთ სისტემა."
+    },
+    {
+      "code": "U0401",
+      "ecu": "ECM / PCM",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Invalid Data Received From ECM/PCM A",
+      "touchscreen_message_ka": "მიღებულია არასწორი მონაცემები ECM/PCM-დან",
+      "description_ka": "სხვა ბლოკმა (მაგ. ABS ან TCM) მიიღო არაკორექტული სიგნალი ძრავის კომპიუტერიდან.",
+      "fix_steps_ka": "შეამოწმეთ ECM-ში არსებული ძირითადი P-კოდები (მაგ. P0101, P0122, P0562) და გაასწორეთ პირველადი მიზეზი."
+    },
+    {
+      "code": "U0402",
+      "ecu": "TCM / Transmission",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Invalid Data Received From TCM",
+      "touchscreen_message_ka": "მიღებულია არასწორი მონაცემები TCM-დან",
+      "description_ka": "კოლოფის ბლოკი აგზავნის არასწორ მონაცემს CAN ქსელზე.",
+      "fix_steps_ka": "წაიკითხეთ TCM-ის P07xx კოდები და შეამოწმეთ პროგრამული თავსებადობა."
+    },
+    {
+      "code": "U0415",
+      "ecu": "ABS / Chassis",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Invalid Data Received From Anti-Lock Brake System (ABS) Control Module",
+      "touchscreen_message_ka": "მიღებულია არასწორი მონაცემები ABS ბლოკიდან",
+      "description_ka": "ABS ბლოკი აგზავნის შეცდომის დროშას (ხშირად გაუმართავი ბორბლის სენსორის გამო).",
+      "fix_steps_ka": "წაიკითხეთ ABS-ის C00xx კოდები (მაგ. C0031–C0040) და შეამოწმეთ ბორბლის სენსორები."
+    },
+    {
+      "code": "U0416",
+      "ecu": "ESC / VSC",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Invalid Data Received From Vehicle Dynamics Control Module",
+      "touchscreen_message_ka": "მიღებულია არასწორი მონაცემები ESP/VSC ბლოკიდან",
+      "description_ka": "სტაბილურობის სისტემა აგზავნის შეზღუდულ მონაცემებს.",
+      "fix_steps_ka": "შეამოწმეთ ABS/ESP კოდები და საჭის კუთხის სენსორი."
+    },
+    {
+      "code": "U0420",
+      "ecu": "Power Steering",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Invalid Data Received From Power Steering Control Module",
+      "touchscreen_message_ka": "მიღებულია არასწორი მონაცემები EPS ბლოკიდან",
+      "description_ka": "საჭის გამაძლიერებლისგან მოდის არაკორექტული სიგნალი.",
+      "fix_steps_ka": "შეამოწმეთ EPS კვება და C-კოდები."
+    },
+    {
+      "code": "U0422",
+      "ecu": "BCM / Body",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Invalid Data Received From Body Control Module",
+      "touchscreen_message_ka": "მიღებულია არასწორი მონაცემები BCM-დან",
+      "description_ka": "ძარის ბლოკიდან მიღებული მონაცემი არაკორექტულია.",
+      "fix_steps_ka": "შეამოწმეთ BCM კოდები, აკუმულატორი და CAN ხაზი."
+    },
+    {
+      "code": "C0030",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Left Front Tone Wheel",
+      "touchscreen_message_ka": "წინა მარცხენა ABS მაგნიტური რგოლის ხარვეზი",
+      "description_ka": "დაზიანებული ან დაბინძურებული ABS ტონალური რგოლი (წინა მარცხენა).",
+      "fix_steps_ka": "გაწმინდეთ ან შეცვალეთ ABS რგოლი/საკისარი (სტუპიცა)."
+    },
+    {
+      "code": "C0031",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Left Front Wheel Speed Sensor",
+      "touchscreen_message_ka": "წინა მარცხენა ბორბლის სიჩქარის (ABS) სენსორის ხარვეზი",
+      "description_ka": "ABS/ESP ითიშება წინა მარცხენა სენსორის გაუმართაობის გამო.",
+      "fix_steps_ka": "შეამოწმეთ სენსორის კაბელი, კონექტორი, ჭუჭყი და წინაღობა; საჭიროებისას შეცვალეთ."
+    },
+    {
+      "code": "C0032",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Left Front Wheel Speed Sensor Supply",
+      "touchscreen_message_ka": "წინა მარცხენა ABS სენსორის კვების ხარვეზი",
+      "description_ka": "დარღვეულია წინა მარცხენა სენსორის ელექტროკვება.",
+      "fix_steps_ka": "შეამოწმეთ კაბელი გაწყვეტაზე ან მოკლე ჩართვაზე ABS ბლოკამდე."
+    },
+    {
+      "code": "C0033",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Right Front Tone Wheel",
+      "touchscreen_message_ka": "წინა მარჯვენა ABS მაგნიტური რგოლის ხარვეზი",
+      "description_ka": "დაზიანებული ან დაბინძურებული ABS რგოლი (წინა მარჯვენა).",
+      "fix_steps_ka": "გაწმინდეთ ან შეცვალეთ ABS რგოლი/სტუპიცა."
+    },
+    {
+      "code": "C0034",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Right Front Wheel Speed Sensor",
+      "touchscreen_message_ka": "წინა მარჯვენა ბორბლის სიჩქარის (ABS) სენსორის ხარვეზი",
+      "description_ka": "ABS/ESP ითიშება წინა მარჯვენა სენსორის ხარვეზის გამო.",
+      "fix_steps_ka": "შეამოწმეთ სენსორის კაბელი, კონექტორი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C0035",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Right Front Wheel Speed Sensor Supply",
+      "touchscreen_message_ka": "წინა მარჯვენა ABS სენსორის კვების ხარვეზი",
+      "description_ka": "დარღვეულია წინა მარჯვენა სენსორის კვების წრედი.",
+      "fix_steps_ka": "შეამოწმეთ გაყვანილობა ABS ბლოკამდე."
+    },
+    {
+      "code": "C0036",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Left Rear Tone Wheel",
+      "touchscreen_message_ka": "უკანა მარცხენა ABS მაგნიტური რგოლის ხარვეზი",
+      "description_ka": "დაზიანებული ან დაბინძურებული ABS რგოლი (უკანა მარცხენა).",
+      "fix_steps_ka": "გაწმინდეთ ან შეცვალეთ ABS რგოლი/სტუპიცა."
+    },
+    {
+      "code": "C0037",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Left Rear Wheel Speed Sensor",
+      "touchscreen_message_ka": "უკანა მარცხენა ბორბლის სიჩქარის (ABS) სენსორის ხარვეზი",
+      "description_ka": "ABS/ESP ითიშება უკანა მარცხენა სენსორის გაუმართაობის გამო.",
+      "fix_steps_ka": "შეამოწმეთ კაბელი, კონექტორი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C0038",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Left Rear Wheel Speed Sensor Supply",
+      "touchscreen_message_ka": "უკანა მარცხენა ABS სენსორის კვების ხარვეზი",
+      "description_ka": "დარღვეულია უკანა მარცხენა სენსორის კვება.",
+      "fix_steps_ka": "შეამოწმეთ კაბელი გაწყვეტაზე/მოკლე ჩართვაზე."
+    },
+    {
+      "code": "C0039",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Right Rear Tone Wheel",
+      "touchscreen_message_ka": "უკანა მარჯვენა ABS მაგნიტური რგოლის ხარვეზი",
+      "description_ka": "დაზიანებული ან დაბინძურებული ABS რგოლი (უკანა მარჯვენა).",
+      "fix_steps_ka": "გაწმინდეთ ან შეცვალეთ ABS რგოლი/სტუპიცა."
+    },
+    {
+      "code": "C0040",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Right Rear Wheel Speed Sensor",
+      "touchscreen_message_ka": "უკანა მარჯვენა ბორბლის სიჩქარის (ABS) სენსორის ხარვეზი",
+      "description_ka": "ABS/ESP ითიშება უკანა მარჯვენა სენსორის გაუმართაობის გამო.",
+      "fix_steps_ka": "შეამოწმეთ კაბელი, კონექტორი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C0041",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Right Rear Wheel Speed Sensor Supply",
+      "touchscreen_message_ka": "უკანა მარჯვენა ABS სენსორის კვების ხარვეზი",
+      "description_ka": "დარღვეულია უკანა მარჯვენა სენსორის კვება.",
+      "fix_steps_ka": "შეამოწმეთ გაყვანილობა ABS ბლოკამდე."
+    },
+    {
+      "code": "C0044",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Brake Pressure Sensor A",
+      "touchscreen_message_ka": "მუხრუჭის წნევის სენსორის (Brake Pressure Sensor A) ხარვეზი",
+      "description_ka": "ABS/ESP ვერ კითხულობს სამუხრუჭე სისტემის წნევას.",
+      "fix_steps_ka": "შეამოწმეთ ABS ბლოკის წნევის სენსორი, კონექტორი და სამუხრუჭე სითხის დონე."
+    },
+    {
+      "code": "C0045",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Brake Pressure Sensor B",
+      "touchscreen_message_ka": "მუხრუჭის წნევის სენსორის (Brake Pressure Sensor B) ხარვეზი",
+      "description_ka": "სამუხრუჭე წნევის მეორადი სენსორი გაუმართავია.",
+      "fix_steps_ka": "შეამოწმეთ ABS ჰიდრობლოკის სენსორი და კაბელები."
+    },
+    {
+      "code": "C0051",
+      "ecu": "Steering / ESP",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Steering Wheel Position Sensor",
+      "touchscreen_message_ka": "საჭის კუთხის სენსორის (SAS) ხარვეზი",
+      "description_ka": "ESP და მძღოლის დამხმარე სისტემები ვერ იღებენ საჭის ზუსტ კუთხეს.",
+      "fix_steps_ka": "შეასრულეთ საჭის კუთხის კალიბრაცია (Zero-Point Calibration); შეამოწმეთ რაზვალი/სხოჟდენია და SAS სენსორი."
+    },
+    {
+      "code": "C0265",
+      "ecu": "ABS / Chassis",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "EBCM Motor Relay Circuit",
+      "touchscreen_message_ka": "ABS მოტორის რელეს (EBCM) წრედის ხარვეზი",
+      "description_ka": "ABS ტუმბოს მოტორი არ იღებს კვებას (ხშირია ცივი პაიკა ABS ბლოკში ან ცუდი მასა).",
+      "fix_steps_ka": "1. შეამოწმეთ ABS მთავარი დამცველი და მასის კაბელი. 2. შეამოწმეთ/გაარემონტეთ EBCM რელე და ბლოკის კონტაქტები."
+    },
+    {
+      "code": "B0001",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Driver Frontal Stage 1 Deployment Control",
+      "touchscreen_message_ka": "მძღოლის წინა აირბაგის (Stage 1) წრედის ხარვეზი",
+      "description_ka": "დარღვეულია მძღოლის აირბაგის წინაღობა (ხშირად საჭის შლეიფის — Clockspring-ის გამო).",
+      "fix_steps_ka": "1. უსაფრთხოებისთვის გამორთეთ 12V აკუმულატორი 10 წუთით. 2. შეამოწმეთ საჭის შლეიფი (Clockspring) და ყვითელი SRS კონექტორი."
+    },
+    {
+      "code": "B0002",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Driver Frontal Stage 2 Deployment Control",
+      "touchscreen_message_ka": "მძღოლის წინა აირბაგის (Stage 2) წრედის ხარვეზი",
+      "description_ka": "დარღვეულია მძღოლის აირბაგის მე-2 საფეხურის წრედი.",
+      "fix_steps_ka": "შეამოწმეთ საჭის შლეიფი და SRS კონექტორი (აკუმულატორის გათიშვის შემდეგ)."
+    },
+    {
+      "code": "B0010",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Passenger Frontal Stage 1 Deployment Control",
+      "touchscreen_message_ka": "მგზავრის წინა აირბაგის (Stage 1) წრედის ხარვეზი",
+      "description_ka": "მგზავრის წინა აირბაგის წრედში არასწორი წინაღობაა.",
+      "fix_steps_ka": "შეამოწმეთ ყვითელი SRS კონექტორი დაშბორდის/ბარდაჩოკის უკან და გაყვანილობა."
+    },
+    {
+      "code": "B0011",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Passenger Frontal Stage 2 Deployment Control",
+      "touchscreen_message_ka": "მგზავრის წინა აირბაგის (Stage 2) წრედის ხარვეზი",
+      "description_ka": "მგზავრის აირბაგის მე-2 საფეხურის წრედი გაუმართავია.",
+      "fix_steps_ka": "შეამოწმეთ კონექტორები და SRS ბლოკთან კავშირი."
+    },
+    {
+      "code": "B0020",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Left Side Airbag Deployment Control",
+      "touchscreen_message_ka": "მარცხენა გვერდითი აირბაგის წრედის ხარვეზი",
+      "description_ka": "მძღოლის სავარძლის გვერდითი აირბაგის წრედში ხარვეზია.",
+      "fix_steps_ka": "შეამოწმეთ მძღოლის სავარძლის ქვეშ არსებული ყვითელი კონექტორი."
+    },
+    {
+      "code": "B0028",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Right Side Airbag Deployment Control",
+      "touchscreen_message_ka": "მარჯვენა გვერდითი აირბაგის წრედის ხარვეზი",
+      "description_ka": "მგზავრის სავარძლის გვერდითი აირბაგის წრედში ხარვეზია.",
+      "fix_steps_ka": "შეამოწმეთ მგზავრის სავარძლის ქვეშ არსებული ყვითელი კონექტორი."
+    },
+    {
+      "code": "B0051",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Deployment Commanded",
+      "touchscreen_message_ka": "აირბაგები გაშლილია (Crash Data Stored)",
+      "description_ka": "SRS ბლოკში ჩაწერილია ავარიის მონაცემი (Crash Event).",
+      "fix_steps_ka": "საჭიროა SRS ბლოკის შეცვლა ან პროფესიონალური განულება (Crash Data Reset) და გაშლილი ბალიშების/ღვედების შეცვლა."
+    },
+    {
+      "code": "B0070",
+      "ecu": "SRS / Seatbelt",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Driver Seatbelt Pretensioner A Deployment Control",
+      "touchscreen_message_ka": "მძღოლის ღვედის პრეტენზიონერის წრედის ხარვეზი",
+      "description_ka": "მძღოლის ღვედის პიროპატრონის წრედი გაწყვეტილია ან დაბალი წინაღობა აქვს.",
+      "fix_steps_ka": "შეამოწმეთ ღვედის პრეტენზიონერის კონექტორი და საჭიროებისას შეცვალეთ ღვედი."
+    },
+    {
+      "code": "B0072",
+      "ecu": "SRS / Seatbelt",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Passenger Seatbelt Pretensioner A Deployment Control",
+      "touchscreen_message_ka": "მგზავრის ღვედის პრეტენზიონერის წრედის ხარვეზი",
+      "description_ka": "მგზავრის ღვედის პიროპატრონის წრედი გაუმართავია.",
+      "fix_steps_ka": "შეამოწმეთ კონექტორი და პრეტენზიონერი."
+    },
+    {
+      "code": "B0090",
+      "ecu": "SRS / Sensor",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Left Frontal Restraints Sensor",
+      "touchscreen_message_ka": "წინა მარცხენა დარტყმის (Crash) სენსორის ხარვეზი",
+      "description_ka": "SRS ბლოკი ვერ იღებს სწორ სიგნალს მარცხენა დარტყმის სენსორისგან.",
+      "fix_steps_ka": "შეამოწმეთ სენსორის კონექტორი კოროზიაზე (ხშირია წინა პანელზე/რადიატორთან)."
+    },
+    {
+      "code": "B0091",
+      "ecu": "SRS / Sensor",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Left Side Restraints Sensor 1",
+      "touchscreen_message_ka": "მარცხენა გვერდითი დარტყმის სენსორის ხარვეზი",
+      "description_ka": "მარცხენა გვერდითი შეჯახების სენსორი გაუმართავია.",
+      "fix_steps_ka": "შეამოწმეთ სენსორის კონექტორი და კაბელი კარში/საყრდენში."
+    },
+    {
+      "code": "B0095",
+      "ecu": "SRS / Sensor",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Right Frontal Restraints Sensor",
+      "touchscreen_message_ka": "წინა მარჯვენა დარტყმის (Crash) სენსორის ხარვეზი",
+      "description_ka": "SRS ბლოკი ვერ იღებს სიგნალს მარჯვენა წინა სენსორისგან.",
+      "fix_steps_ka": "შეამოწმეთ სენსორი და კონექტორი წინა მარჯვენა მხარეს."
+    },
+    {
+      "code": "B0100",
+      "ecu": "SRS / Sensor",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Electronic Frontal Sensor 1",
+      "touchscreen_message_ka": "წინა ელექტრონული დარტყმის სენსორის ხარვეზი",
+      "description_ka": "წინა დარტყმის სენსორის კავშირის ან კვების პრობლემა.",
+      "fix_steps_ka": "შეამოწმეთ კონექტორი, კაბელი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "B0103",
+      "ecu": "SRS / Sensor",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Electronic Frontal Sensor 2",
+      "touchscreen_message_ka": "მე-2 წინა ელექტრონული დარტყმის სენსორის ხარვეზი",
+      "description_ka": "წინა მე-2 დარტყმის სენსორი გაუმართავია.",
+      "fix_steps_ka": "შეამოწმეთ კონექტორი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "B0200",
+      "ecu": "HVAC / Climate",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Air Mix Actuator Circuit",
+      "touchscreen_message_ka": "კლიმატის ჰაერის ნაკადის (Blend Door) აქტუატორის ხარვეზი",
+      "description_ka": "სალონის ტემპერატურის შემრევი საფარი არ გადადის სწორ პოზიციაზე.",
+      "fix_steps_ka": "შეამოწმეთ აქტუატორის კვება და გადატვირთეთ/დააკალიბრეთ HVAC სისტემა."
+    },
+    {
+      "code": "B0260",
+      "ecu": "HVAC / Climate",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Air Temperature Sensor Circuit",
+      "touchscreen_message_ka": "სალონის ტემპერატურის სენსორის ხარვეზი",
+      "description_ka": "კლიმატ-კონტროლი ვერ კითხულობს სალონის ტემპერატურას სწორად.",
+      "fix_steps_ka": "შეამოწმეთ ტემპერატურის სენსორი და მისი კონექტორი."
+    }
+  ]
+}
