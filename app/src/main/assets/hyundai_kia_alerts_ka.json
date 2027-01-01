@@ -1,0 +1,1899 @@
+{
+  "metadata": {
+    "name": "Hyundai / Kia Manufacturer-Specific Diagnostic DB",
+    "name_ka": "Hyundai / Kia-ს სპეციფიკური კოდების ქართული ბაზა",
+    "brand": "Hyundai / Kia",
+    "standard": "Hyundai GDS / Kia KDS / OBD-II Manufacturer Specific",
+    "schema_version": "2.0.0",
+    "language": "ka+en",
+    "stats": {
+      "total_unique_codes": 170,
+      "translated_to_ka": 170,
+      "diagnostic_patterns_count": 10,
+      "categories": {
+        "B": 15,
+        "C": 39,
+        "P": 112,
+        "U": 4
+      },
+      "severities": {
+        "critical": 27,
+        "info": 9,
+        "stop_immediately": 2,
+        "warning": 132
+      }
+    }
+  },
+  "diagnostic_patterns": [
+    {
+      "pattern_id": "hyundai_p1326_ksds_warning",
+      "title_ka": "Theta II ძრავის კრიტიკული სიგნალი (P1326 — KSDS)",
+      "related_codes": [
+        "P1326",
+        "P1327",
+        "P1328"
+      ],
+      "analysis_ka": "P1326 ნიშნავს, რომ დეტონაციის სენსორის სისტემამ (KSDS) დააფიქსირა მუხლა ლილვის ვკლადიშების ცვეთისთვის დამახასიათებელი ვიბრაცია — მანქანა გადადის ავარიულ (Limp) რეჟიმში.",
+      "recommended_steps_ka": [
+        "1. დაუყოვნებლივ შეამოწმეთ ძრავის ზეთის დონე და მეტალის ნაფხვენები.",
+        "2. არ იაროთ მაღალი ბრუნებით და მიმართეთ სერვისს Bearing Clearance Test-ისთვის.",
+        "3. შეამოწმეთ Knock Sensor კონექტორი და გადაამოწმეთ ძრავის გარანტიის სტატუსი."
+      ]
+    },
+    {
+      "pattern_id": "hyundai_clockspring_sas_combo",
+      "title_ka": "საჭის შლეიფი + MDPS/SAS (B1346 + B1481 + C1260)",
+      "related_codes": [
+        "B1346",
+        "B1481",
+        "C1259",
+        "C1260",
+        "C1261",
+        "C1688"
+      ],
+      "analysis_ka": "როცა აირბაგის B1346/B1481-ს ახლავს C1260 (საჭის კუთხის სენსორი), მიზეზი ხშირად გაწყვეტილი საჭის შლეიფი (Clockspring) ან MDPS რეზინის მუფტის ცვეთაა.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ მუშაობს თუ არა საჭის ღილაკები და სიგნალი.",
+        "2. გამორთეთ აკუმულატორი 3 წუთით და შეცვალეთ საჭის შლეიფი (Clockspring OEM).",
+        "3. აწყობის შემდეგ გააკეთეთ SAS Zero Calibration სკანერით."
+      ]
+    },
+    {
+      "pattern_id": "hyundai_hv_battery_pra_combo",
+      "title_ka": "HV ბატარეა და PRA რელე (P1B70 + P1B74 + P1B77)",
+      "related_codes": [
+        "P0A80",
+        "P1B70",
+        "P1B74",
+        "P1B77",
+        "P1B96",
+        "P1AA6"
+      ],
+      "analysis_ka": "Ioniq/Niro/Sonata Hybrid-ზე P1B70+P1B74/P1B77 თითქმის ყოველთვის მიუთითებს დამჯდარ HV ბატარეაზე ან გაფუჭებულ PRA (Power Relay Assembly) რელეს ბლოკზე.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ 12V აკუმულატორი (ან დააჭირეთ 12V BATT RESET ღილაკს Ioniq/Niro-ზე).",
+        "2. შეამოწმეთ ნარინჯისფერი სერვის-პლაგის დამცველი.",
+        "3. შეამოწმეთ PRA რელე და BMS ძაბვის მაჩვენებლები."
+      ]
+    },
+    {
+      "pattern_id": "hyundai_can_timeout_cascade",
+      "title_ka": "CAN კავშირის დაკარგვის კასკადი (C1611 + C1612 + C1616)",
+      "related_codes": [
+        "C1611",
+        "C1612",
+        "C1616",
+        "U0100",
+        "U0101"
+      ],
+      "analysis_ka": "როცა ABS/ESP/MDPS ერთდროულად აგდებს CAN ტაიმაუტებს, პრობლემა საერთოა: დაბალი აკუმულატორის ძაბვა, მთავარი რელე ან დაზიანებული CAN-High/Low ხაზი.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ აკუმულატორის ძაბვა და დამცველები.",
+        "2. გაზომეთ წინაღობა OBD-II პინებს 6 და 14 შორის (ნორმა ~60Ω).",
+        "3. შეამოწმეთ ECM/TCM კვების რელეები."
+      ]
+    },
+    {
+      "pattern_id": "hyundai_p1529_tcm_domino",
+      "title_ka": "TCM MIL მოთხოვნის დომინოს ეფექტი (P1529 + P07xx)",
+      "related_codes": [
+        "P1529",
+        "P0705",
+        "P0717",
+        "P0722",
+        "P0741",
+        "P1723"
+      ],
+      "analysis_ka": "P1529 ძრავის ბლოკში ნიშნავს მხოლოდ იმას, რომ კოლოფმა (TCM) მოითხოვა Check Engine-ის ანთება. რეალური შეცდომა ყოველთვის TCM-შია.",
+      "recommended_steps_ka": [
+        "1. არ შეცვალოთ ძრავის სენსორები P1529-ის გამო.",
+        "2. წაიკითხეთ TCM ბლოკის კოდები (ხშირად P0705 inhibitor switch ან P0717/P0722 სიჩქარის სენსორი)."
+      ]
+    },
+    {
+      "pattern_id": "hyundai_7dct_overheat_actuator",
+      "title_ka": "7-DCT გადაბმულობის გადახურება/აქტუატორი (P1880 + P1830)",
+      "related_codes": [
+        "P1880",
+        "P1881",
+        "P1882",
+        "P1830",
+        "P1831"
+      ],
+      "analysis_ka": "7-საფეხურიან მშრალ DCT კოლოფზე საცობებში ხშირი დაძვრა-გაჩერება იწვევს გადაბმულობის გადახურებას და აქტუატორის შეცდომებს.",
+      "recommended_steps_ka": [
+        "1. გადახურებისას გააჩერეთ მანქანა P/N რეჟიმში გაცივებამდე.",
+        "2. ჩაატარეთ DCT Clutch Touch Point Learning.",
+        "3. შეამოწმეთ გადაბმულობის პაკეტის ცვეთა და აქტუატორები."
+      ]
+    },
+    {
+      "pattern_id": "hyundai_cvvt_timing_combo",
+      "title_ka": "CVVT და დროის ჯაჭვის სინქრონიზაცია (P0011 + P0014 + P0016 + P0017)",
+      "related_codes": [
+        "P0011",
+        "P0014",
+        "P0016",
+        "P0017"
+      ],
+      "analysis_ka": "Hyundai/Kia-ს Theta II/Nu/Gamma ძრავებზე CVVT ფაზის კოდები ხშირად ზეთის ნაკლებობის ან გაჭედილი OCV სოლენოიდის ბრალია, ხოლო P0016/P0017 — გაწელილი ჯაჭვის.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ ზეთის დონე და სისუფთავე.",
+        "2. გაწმინდეთ ან შეცვალეთ CVVT OCV სოლენოიდები.",
+        "3. P0016/P0017-ის შემთხვევაში შეამოწმეთ დროის ჯაჭვის მეტკები და დამჭიმი."
+      ]
+    },
+    {
+      "pattern_id": "hyundai_immobilizer_smartra_no_start",
+      "title_ka": "იმობილაიზერი / SMARTRA — არ იქოქება (P1690 + P1693)",
+      "related_codes": [
+        "P1690",
+        "P1693",
+        "P1694",
+        "P1696",
+        "P1609",
+        "P1610"
+      ],
+      "analysis_ka": "როცა ძრავი ბრუნავს მაგრამ არ იქოქება და პრიბორზე იმობილაიზერის ხატულა არ ინთება ან ციმციმებს, პრობლემა SMARTRA ანტენაში ან გასაღების ჩიპშია.",
+      "recommended_steps_ka": [
+        "1. სცადეთ სათადარიგო გასაღები.",
+        "2. შეამოწმეთ იმობილაიზერის ანტენის რგოლი და დამცველები.",
+        "3. საჭიროებისას გააკეთეთ გასაღების ხელახალი პროგრამირება."
+      ]
+    },
+    {
+      "pattern_id": "hyundai_abs_pump_valve_failure",
+      "title_ka": "ABS ჰიდრომოდულის ტუმბო/რელე (C2112 + C2402)",
+      "related_codes": [
+        "C2112",
+        "C2402",
+        "C1102",
+        "C1604"
+      ],
+      "analysis_ka": "C2112 და C2402 ერთად მიუთითებს ABS ბლოკის შიდა სარქველების რელეს ან ტუმბოს ძრავის ხარვეზზე (შეამოწმეთ მთავარი 40A დამცველი!).",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ 40A ABS დამცველი კაპოტის კოლოფში.",
+        "2. შეამოწმეთ ABS მრავალპინიანი კონექტორი კოროზიაზე.",
+        "3. საჭიროებისას შეცვალეთ/შეაკეთეთ ABS ბლოკი."
+      ]
+    },
+    {
+      "pattern_id": "hyundai_gdi_lean_hpfp",
+      "title_ka": "GDI ღარიბი ნარევი / HPFP წნევა (P2191 + P2096 + P2187)",
+      "related_codes": [
+        "P2191",
+        "P2187",
+        "P2096",
+        "P2192"
+      ],
+      "analysis_ka": "GDI ძრავებზე მაღალ დატვირთვაზე ღარიბი ნარევი ხშირად მაღალი წნევის ტუმბოს (HPFP) დაქვეითების ან ვაკუუმის გაჟონვის ნიშანია.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ HPFP და LPFP წნევა Live Data-ში.",
+        "2. შეამოწმეთ purge valve და ვაკუუმის შლანგები.",
+        "3. P2192-ზე აუცილებლად შეამოწმეთ ზეთი ბენზინის სუნზე."
+      ]
+    }
+  ],
+  "codes": [
+    {
+      "code": "P1326",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Glow Relay / Knock Sensor Detection System (KSDS) Vibration",
+      "touchscreen_message_ka": "KSDS ვიბრაციის აღმოჩენა — Theta II ძრავის კრიტიკული რისკი (P1326)",
+      "description_ka": "ძრავის მართვის ბლოკმა დააფიქსირა მუხლა ლილვის ვკლადიშების ცვეთისთვის დამახასიათებელი ვიბრაცია (Theta II 2.0/2.4 GDI). ძრავა გადადის ავარიულ (Limp) რეჟიმში (~2000 rpm).",
+      "fix_steps_ka": "1. დაუყოვნებლივ შეამოწმეთ ზეთის დონე და მოუსმინეთ ძრავს უცხო კაკუნზე. 2. ნუ ივლით მაღალი ბრუნებით — შეამოწმეთ ზეთში მეტალის ნაფხვენები. 3. შეამოწმეთ Knock Sensor კონექტორი და ჩაატარეთ Bearing Clearance ტესტი სერვისში."
+    },
+    {
+      "code": "P1327",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Knock Sensor Detection System (KSDS) — Circuit / Glow Relay",
+      "touchscreen_message_ka": "KSDS დეტონაციის სენსორის წრედის/ვიბრაციის ხარვეზი (P1327)",
+      "description_ka": "დეტონაციის სენსორის სისტემაში დაფიქსირდა გაზრდილი ვიბრაცია ან სენსორის სიგნალის დარღვევა.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და ძრავის მექანიკური ხმა. 2. შეამოწმეთ Knock Sensor კაბელი და შტეკერი."
+    },
+    {
+      "code": "P1328",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Knock Sensor / Ignition Retard Control Malfunction",
+      "touchscreen_message_ka": "დეტონაციის სენსორის ანთების კორექციის ხარვეზი",
+      "description_ka": "სენსორი აფიქსირებს დეტონაციის დაცვის დარღვევას.",
+      "fix_steps_ka": "1. შეამოწმეთ საწვავის ხარისხი (ოქტანობა) და Knock Sensor."
+    },
+    {
+      "code": "P1690",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "SMARTRA / Immobilizer — No Response / Malfunction",
+      "touchscreen_message_ka": "იმობილაიზერის (SMARTRA) პასუხის არარსებობა (P1690)",
+      "description_ka": "ECM ვერ იღებს ავტორიზაციას SMARTRA/იმობილაიზერის ბლოკიდან — ძრავი ბრუნავს მაგრამ არ იქოქება.",
+      "fix_steps_ka": "1. სცადეთ სათადარიგო გასაღები. 2. შეამოწმეთ იმობილაიზერის ანტენის რგოლი ზაჟიგანიის საკეტზე და დამცველები."
+    },
+    {
+      "code": "P1693",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "MIL Request / Immobilizer Transponder Error",
+      "touchscreen_message_ka": "იმობილაიზერის ტრანსპონდერის ან TCM MIL მოთხოვნა (P1693)",
+      "description_ka": "გასაღების ჩიპი ვერ იკითხება ან დაფიქსირდა კავშირის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ სხვა გასაღებით. 2. გადაამოწმეთ SMARTRA ბლოკის კონექტორი."
+    },
+    {
+      "code": "P1694",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Immobilizer — ECM Communication Fault",
+      "touchscreen_message_ka": "იმობილაიზერისა და ECM-ს შორის კავშირის ხარვეზი",
+      "description_ka": "ავტორიზაციის სიგნალი არ გადის.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის ძაბვა და გაყვანილობა."
+    },
+    {
+      "code": "P1696",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Immobilizer — Key Authentication Failed",
+      "touchscreen_message_ka": "გასაღების ავთენტიფიკაცია ვერ შედგა",
+      "description_ka": "გასაღები არ არის დაპროგრამებული ამ ავტომობილზე.",
+      "fix_steps_ka": "1. გამოიყენეთ ორიგინალი გასაღები ან გააკეთეთ GDS/KDS პროგრამირება."
+    },
+    {
+      "code": "P1159",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Variable Intake System (VIS) Actuator Malfunction",
+      "touchscreen_message_ka": "ცვლადი შემშვები კოლექტორის (VIS) აქტუატორის ხარვეზი",
+      "description_ka": "შემშვები კოლექტორის გეომეტრიის ფრთის ძრავა ან სენსორი გაუმართავია.",
+      "fix_steps_ka": "1. შეამოწმეთ VIS აქტუატორის შტეკერი და ფრთის მექანიზმი. 2. საჭიროებისას შეცვალეთ VIS აქტუატორი."
+    },
+    {
+      "code": "P1166",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor (Bank 1) Limit Exceeded / Fuel Trim Adaptation",
+      "touchscreen_message_ka": "ლამბდა-ზონდის რეგულირების ლიმიტი გადაჭარბებულია (ბანკი 1)",
+      "description_ka": "საწვავის კორექცია გავიდა დასაშვები დიაპაზონიდან (ვაკუუმის გაჟონვა ან სენსორი).",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის შლანგები და შემშვები ტრაქტი. 2. შეამოწმეთ წინა O2 სენსორი."
+    },
+    {
+      "code": "P1167",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor (Bank 2) Limit Exceeded / Fuel Trim Adaptation",
+      "touchscreen_message_ka": "ლამბდა-ზონდის რეგულირების ლიმიტი გადაჭარბებულია (ბანკი 2)",
+      "description_ka": "ბანკი 2-ზე საწვავის კორექცია გასულია ზღვარს გარეთ.",
+      "fix_steps_ka": "1. შეამოწმეთ საერთო ჰაერის გაჟონვა და ბანკი 2-ის O2 სენსორი."
+    },
+    {
+      "code": "P1193",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "EGR System / Fuel Rail Pressure Regulator — Low (CRDi)",
+      "touchscreen_message_ka": "EGR / საწვავის წნევის რეგულატორის დაბალი სიგნალი",
+      "description_ka": "CRDi დიზელზე რეილის წნევის კონტროლის ხარვეზი ან EGR გადახრა.",
+      "fix_steps_ka": "1. შეამოწმეთ საწვავის ფილტრი და წნევის რეგულატორი. 2. შეამოწმეთ EGR სარქველი."
+    },
+    {
+      "code": "P1505",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Idle Speed Control Actuator (ISC) — Closing Coil Low",
+      "touchscreen_message_ka": "უქმად სვლის რეგულატორის (ISC) დახურვის ხვიის ხარვეზი",
+      "description_ka": "უქმად სვლის ბრუნვა არასტაბილურია.",
+      "fix_steps_ka": "1. გაწმინდეთ ISC სარქველი და დროსელი. 2. შეამოწმეთ შტეკერი."
+    },
+    {
+      "code": "P1507",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Idle Speed Control Actuator (ISC) — Opening Coil Low",
+      "touchscreen_message_ka": "უქმად სვლის რეგულატორის (ISC) გაღების ხვიის ხარვეზი",
+      "description_ka": "ძრავი ქრება ან უქმად სვლაზე თამაშობს.",
+      "fix_steps_ka": "1. გაწმინდეთ ან შეცვალეთ ISC სარქველი."
+    },
+    {
+      "code": "P1529",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "TCM Requested MIL On (Transmission Companion Code)",
+      "touchscreen_message_ka": "კოლოფის ბლოკმა (TCM) მოითხოვა Check Engine-ის ანთება (P1529)",
+      "description_ka": "Hyundai/Kia-ზე P1529 მხოლოდ საპასუხო კოდია! რეალური შეცდომა ჩაწერილია კოლოფის ბლოკში (TCM).",
+      "fix_steps_ka": "1. გადართეთ სკანერი TCM ბლოკზე და წაიკითხეთ P07xx/P17xx/P18xx კოდები. 2. ძრავის შეკეთება არ არის საჭირო."
+    },
+    {
+      "code": "P2096",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Post Catalyst Fuel Trim System Too Lean (Bank 1)",
+      "touchscreen_message_ka": "კატალიზატორის შემდგომი კორექცია ძალიან ღარიბია (ბანკი 1)",
+      "description_ka": "ხშირია Hyundai/Kia-ზე კატალიზატორის დაშლის ან გამონაბოლქვის გაჟონვისას.",
+      "fix_steps_ka": "1. შეამოწმეთ გამონაბოლქვის ჰერმეტულობა (flex pipe!). 2. შეამოწმეთ უკანა O2 სენსორი და კატალიზატორი."
+    },
+    {
+      "code": "P2098",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Post Catalyst Fuel Trim System Too Lean (Bank 2)",
+      "touchscreen_message_ka": "კატალიზატორის შემდგომი კორექცია ძალიან ღარიბია (ბანკი 2)",
+      "description_ka": "ბანკი 2-ის უკანა ლამბდა-ზონდი აფიქსირებს ღარიბ ნარევს.",
+      "fix_steps_ka": "1. შეამოწმეთ გამონაბოლქვის გაჟონვა და უკანა O2 სენსორი."
+    },
+    {
+      "code": "P2191",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Lean at Higher Load (Bank 1 — GDI HPFP)",
+      "touchscreen_message_ka": "ღარიბი ნარევი მაღალ დატვირთვაზე (GDI — P2191)",
+      "description_ka": "GDI ძრავებზე (Sonata/Optima/Elantra/Tucson) ხშირად HPFP ტუმბოს ან ბენზინის დაბალი წნევის ნიშანია.",
+      "fix_steps_ka": "1. შეამოწმეთ HPFP (მაღალი წნევის ტუმბო) და LPFP წნევა. 2. შეამოწმეთ purge valve და შემშვები გაჟონვა."
+    },
+    {
+      "code": "P2192",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Rich at Higher Load (Bank 1)",
+      "touchscreen_message_ka": "მდიდარი ნარევი მაღალ დატვირთვაზე (ბანკი 1)",
+      "description_ka": "შესაძლოა GDI HPFP-ში საწვავის გაჟონვა ზეთში!",
+      "fix_steps_ka": "1. დაუყოვნებლივ დასუნეთ ძრავის ზეთს (ხომ არ აქვს ბენზინის სუნი). 2. შეამოწმეთ HPFP და ინჟექტორები."
+    },
+    {
+      "code": "P2261",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Turbocharger/Supercharger Bypass Valve — Mechanical (T-GDI)",
+      "touchscreen_message_ka": "ტურბინის ბაიპას სარქვლის ხარვეზი (1.6T/2.0T GDI)",
+      "description_ka": "T-GDI ძრავებზე რეცირკულაციის სარქველის მემბრანა ან ვაკუუმის მილი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ bypass/diverter valve და ვაკუუმის შლანგები."
+    },
+    {
+      "code": "P0011",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Camshaft Position 'A' Timing Over-Advanced (Intake CVVT — Hyundai/Kia)",
+      "touchscreen_message_ka": "შემშვები CVVT ფაზა ზედმეტად წინსწრებულია (P0011)",
+      "description_ka": "Hyundai/Kia Theta II/Nu/Gamma-ზე ხშირად გამოწვეულია დაბალი ზეთის დონით ან გაჭედილი CVVT OCV სოლენოიდით.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და სისუფთავე. 2. გაწმინდეთ ან შეცვალეთ შემშვები CVVT OCV სოლენოიდი."
+    },
+    {
+      "code": "P0014",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Camshaft Position 'B' Timing Over-Advanced (Exhaust CVVT — Hyundai/Kia)",
+      "touchscreen_message_ka": "გამშვები CVVT ფაზა ზედმეტად წინსწრებულია (P0014)",
+      "description_ka": "გამშვები CVVT სოლენოიდის ან ზეთის არხის გაჭედვა.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე. 2. გაწმინდეთ/შეცვალეთ გამშვები CVVT OCV სოლენოიდი."
+    },
+    {
+      "code": "P0016",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Crankshaft — Intake Camshaft Position Correlation (Hyundai/Kia CVVT)",
+      "touchscreen_message_ka": "მუხლა და შემშვები ლილვების სინქრონიზაცია (P0016)",
+      "description_ka": "გაწელილი დროის ჯაჭვი, დამჭიმის ცვეთა ან CVVT სარქველის გაუმართაობა.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და OCV სოლენოიდი. 2. შეამოწმეთ დროის ჯაჭვის მეტკები და დამჭიმი."
+    },
+    {
+      "code": "P0017",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Crankshaft — Exhaust Camshaft Position Correlation (Hyundai/Kia CVVT)",
+      "touchscreen_message_ka": "მუხლა და გამშვები ლილვების სინქრონიზაცია (P0017)",
+      "description_ka": "გამშვები ლილვის ფაზა აცდენილია მუხლა ლილვს (ხშირად ჯაჭვის გაწელვის ნიშანია).",
+      "fix_steps_ka": "1. შეამოწმეთ გამშვები CVVT სოლენოიდი. 2. შეამოწმეთ დროის ჯაჭვის მეტკები."
+    },
+    {
+      "code": "P1115",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Coolant Temperature Signal to ECM Fault",
+      "touchscreen_message_ka": "ძრავის გაგრილების ტემპერატურის სენსორის ხარვეზი",
+      "description_ka": "ECT სენსორი არასწორად ზომავს.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის შტეკერი და შეცვალეთ ECT სენსორი."
+    },
+    {
+      "code": "P1128",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Long Term Fuel Trim Additive (Lean)",
+      "touchscreen_message_ka": "საწვავის კორექცია ღარიბი ნარევისკენ (LTFT)",
+      "description_ka": "ვაკუუმის გაჟონვა ან დაბინძურებული MAP/MAF.",
+      "fix_steps_ka": "1. ჩაატარეთ smoke test და შეამოწმეთ შლანგები."
+    },
+    {
+      "code": "P1129",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Long Term Fuel Trim Additive (Rich)",
+      "touchscreen_message_ka": "საწვავის კორექცია მდიდარი ნარევისკენ (LTFT)",
+      "description_ka": "შესაძლოა ინჟექტორის წვეთა ან purge valve.",
+      "fix_steps_ka": "1. შეამოწმეთ ინჟექტორები და purge valve."
+    },
+    {
+      "code": "P1150",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Barometric Pressure Sensor Low / Range",
+      "touchscreen_message_ka": "ბარომეტრული წნევის სენსორის ხარვეზი",
+      "description_ka": "შემშვები კოლექტორის MAP/BPS სენსორის გადახრა.",
+      "fix_steps_ka": "1. შეამოწმეთ MAP სენსორის კონექტორი."
+    },
+    {
+      "code": "P1170",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Front Heated O2 Sensor Stuck / Slow (Bank 1)",
+      "touchscreen_message_ka": "წინა ლამბდა-ზონდის ნელი რეაქცია (ბანკი 1)",
+      "description_ka": "წინა O2 სენსორი დაბერებულია.",
+      "fix_steps_ka": "1. შეცვალეთ წინა O2 სენსორი."
+    },
+    {
+      "code": "P1181",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Delivery System — Fuel Pressure Monitoring (CRDi)",
+      "touchscreen_message_ka": "დიზელის საწვავის მიწოდების წნევის ხარვეზი (CRDi)",
+      "description_ka": "გაჭედილი დიზელის ფილტრი ან რეგულატორი.",
+      "fix_steps_ka": "1. შეცვალეთ დიზელის ფილტრი. 2. შეამოწმეთ ინჟექტორების უკუსვლა."
+    },
+    {
+      "code": "P1186",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Fuel Pressure Monitoring — Rail Pressure Too Low (CRDi)",
+      "touchscreen_message_ka": "დიზელის რეილის წნევა ძალიან დაბალია (CRDi)",
+      "description_ka": "ძრავი ითიშება აჩქარებისას საწვავის წნევის ვარდნის გამო.",
+      "fix_steps_ka": "1. შეცვალეთ საწვავის ფილტრი. 2. შეამოწმეთ ინჟექტორების leak-off და IMV სარქველი."
+    },
+    {
+      "code": "P1307",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Chassis Acceleration Sensor Signal Range/Performance",
+      "touchscreen_message_ka": "ძარის აჩქარების (Rough Road) სენსორის ხარვეზი",
+      "description_ka": "გამოიყენება misfire-ის ცრუ დაფიქსირების თავიდან ასაცილებლად.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის კონექტორი."
+    },
+    {
+      "code": "P1330",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Spark Timing Adjustment / Knock Control",
+      "touchscreen_message_ka": "ანთების კუთხის რეგულირების ხარვეზი",
+      "description_ka": "შეამოწმეთ სანთლები, კოჭები და საწვავის ხარისხი.",
+      "fix_steps_ka": "1. შეამოწმეთ სანთლები და საწვავი."
+    },
+    {
+      "code": "P1405",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "EGR Temperature Sensor / DPF Differential Pressure (CRDi)",
+      "touchscreen_message_ka": "DPF დიფერენციალური წნევის / EGR ტემპერატურის ხარვეზი",
+      "description_ka": "დიზელის მოდელებზე რეგენერაციის შეფერხება.",
+      "fix_steps_ka": "1. შეამოწმეთ DPF წნევის სენსორის შლანგები და სენსორი."
+    },
+    {
+      "code": "P1510",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Idle Speed Control Actuator Circuit Low",
+      "touchscreen_message_ka": "უქმად სვლის რეგულატორის წრედის დაბალი სიგნალი",
+      "description_ka": "ISC სარქველის ხარვეზი.",
+      "fix_steps_ka": "1. გაწმინდეთ ან შეცვალეთ ISC სარქველი."
+    },
+    {
+      "code": "P1520",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Generator Load / Battery Current Sensor Fault",
+      "touchscreen_message_ka": "გენერატორის დატვირთვის / ბატარეის სენსორის ხარვეზი",
+      "description_ka": "AMS ბატარეის სენსორი მინუს კლემაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ AMS სენსორის შტეკერი მინუს კლემაზე."
+    },
+    {
+      "code": "P1586",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "AT/MT Coding Signal Error (ECM)",
+      "touchscreen_message_ka": "ECM-ში კოლოფის ტიპის (AT/MT) კოდირების ხარვეზი",
+      "description_ka": "ხშირია ECM-ის შეცვლის შემდეგ.",
+      "fix_steps_ka": "1. შეამოწმეთ კონფიგურაცია GDS/KDS-ით."
+    },
+    {
+      "code": "P1609",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Immobilizer Communication Fault",
+      "touchscreen_message_ka": "იმობილაიზერის კავშირის ხარვეზი",
+      "description_ka": "გასაღების ავტორიზაცია შეფერხდა.",
+      "fix_steps_ka": "1. შეამოწმეთ SMARTRA ანტენა და დამცველები."
+    },
+    {
+      "code": "P1610",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Immobilizer — Smartra Malfunction",
+      "touchscreen_message_ka": "SMARTRA მოდულის გაუმართაობა",
+      "description_ka": "შეამოწმეთ იმობილაიზერის ბლოკი და კონექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ სათადარიგო გასაღები და SMARTRA ბლოკი."
+    },
+    {
+      "code": "P1613",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "ECM Internal Communication / Sub-Processor Error",
+      "touchscreen_message_ka": "ECM შიდა კომუნიკაციის შეცდომა",
+      "description_ka": "დამუხტვის ძაბვის ვარდნა ან ბლოკის შიდა ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და მასის კაბელები."
+    },
+    {
+      "code": "P1670",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Injector Classification / Coding Error (CRDi)",
+      "touchscreen_message_ka": "დიზელის ინჟექტორების კოდირების შეცდომა",
+      "description_ka": "ინჟექტორის შეცვლის შემდეგ საჭიროა C2I/IMA კოდის ჩაწერა.",
+      "fix_steps_ka": "1. შეიყვანეთ ინჟექტორის კოდები GDS/KDS-ით."
+    },
+    {
+      "code": "P1676",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Immobilizer Smartra Message Error",
+      "touchscreen_message_ka": "SMARTRA შეტყობინების შეცდომა",
+      "description_ka": "იმობილაიზერის მონაცემთა პაკეტის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ გასაღები და SMARTRA კავშირი."
+    },
+    {
+      "code": "P200A",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Intake Manifold Runner Performance (Bank 1 — Hyundai/Kia)",
+      "touchscreen_message_ka": "შემშვები კოლექტორის ფრთის (VCM) ხარვეზი (P200A)",
+      "description_ka": "Theta II / Nu ძრავებზე VCM სერვოძრავა ან კბილანა ცვეთას განიცდის.",
+      "fix_steps_ka": "1. შეამოწმეთ VCM სერვოძრავა და მექანიკური ბერკეტი. 2. შეცვალეთ VCM მოტორი."
+    },
+    {
+      "code": "P2110",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Actuator Control System — Forced Limited RPM",
+      "touchscreen_message_ka": "დროსელის სისტემა — იძულებითი ბრუნვის შეზღუდვა",
+      "description_ka": "ავტომობილი გადავიდა ავარიულ რეჟიმში დროსელის ან პედლის ხარვეზის გამო.",
+      "fix_steps_ka": "1. შეამოწმეთ TPS/დროსელი და თანმხლები P21xx კოდები."
+    },
+    {
+      "code": "P2118",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Actuator Control Motor Current Range/Performance",
+      "touchscreen_message_ka": "დროსელის ძრავის დენის გადახრა",
+      "description_ka": "დაბინძურებული ან გაჭედილი დროსელი.",
+      "fix_steps_ka": "1. გაწმინდეთ დროსელი და შეამოწმეთ კონექტორი."
+    },
+    {
+      "code": "P2135",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle/Pedal Position Sensor A/B Voltage Correlation",
+      "touchscreen_message_ka": "დროსელის პოზიციის სენსორების A/B შეუსაბამობა",
+      "description_ka": "დროსელის პოზიციის სენსორი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი; შეცვალეთ TPS/დროსელი."
+    },
+    {
+      "code": "P2138",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle/Pedal Position Sensor D/E Voltage Correlation",
+      "touchscreen_message_ka": "გაზის პედლის სენსორების შეუსაბამობა",
+      "description_ka": "პედლის მოდული არასწორად ზომავს.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი და შეცვალეთ გაზის პედალი."
+    },
+    {
+      "code": "P2159",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Vehicle Speed Sensor 'B' Range/Performance (ABS)",
+      "touchscreen_message_ka": "ავტომობილის სიჩქარის სიგნალის ხარვეზი (ABS)",
+      "description_ka": "სიჩქარის სიგნალი არ ემთხვევა ABS ბლოკის მონაცემს.",
+      "fix_steps_ka": "1. შეამოწმეთ ABS ბორბლის სენსორები."
+    },
+    {
+      "code": "P2187",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Lean at Idle (Bank 1 — Hyundai/Kia)",
+      "touchscreen_message_ka": "ღარიბი ნარევი უქმად სვლაზე (ბანკი 1)",
+      "description_ka": "ვაკუუმის გაჟონვა, PCV სარქველი ან დაბინძურებული MAF.",
+      "fix_steps_ka": "1. შეამოწმეთ PCV და ვაკუუმის შლანგები. 2. ჩაატარეთ smoke test."
+    },
+    {
+      "code": "P2188",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Rich at Idle (Bank 1)",
+      "touchscreen_message_ka": "მდიდარი ნარევი უქმად სვლაზე (ბანკი 1)",
+      "description_ka": "შესაძლოა GDI HPFP გაჟონვა ან ინჟექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთი ბენზინის სუნზე. 2. შეამოწმეთ purge valve და ინჟექტორები."
+    },
+    {
+      "code": "P2270",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Signal Stuck Lean (Bank 1 Sensor 2)",
+      "touchscreen_message_ka": "უკანა O2 სენსორი გაყინულია ღარიბ ნარევზე",
+      "description_ka": "გამონაბოლქვის გაჟონვა ან O2 სენსორის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ გამონაბოლქვის მილი და უკანა O2 სენსორი."
+    },
+    {
+      "code": "P242F",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "DPF Restriction — Ash Accumulation (CRDi)",
+      "touchscreen_message_ka": "DPF ფილტრი გადავსებულია ფერფლით (CRDi)",
+      "description_ka": "ფილტრის რეგენერაცია აღარ შველის.",
+      "fix_steps_ka": "1. გაწმინდეთ ან შეცვალეთ DPF ფილტრი."
+    },
+    {
+      "code": "P2562",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Turbocharger Boost Control Position Sensor Circuit (T-GDI/CRDi)",
+      "touchscreen_message_ka": "ტურბინის გეომეტრიის სენსორის ხარვეზი",
+      "description_ka": "ელექტრო wastegate/VGT აქტუატორი.",
+      "fix_steps_ka": "1. შეამოწმეთ აქტუატორის ღერო და კონექტორი."
+    },
+    {
+      "code": "P2563",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Turbocharger Boost Control Position Sensor Range/Performance",
+      "touchscreen_message_ka": "ტურბინის პოზიციის სენსორის დიაპაზონის ხარვეზი",
+      "description_ka": "ტურბინის აქტუატორი არ აღწევს სამიზნე პოზიციას.",
+      "fix_steps_ka": "1. შეამოწმეთ აქტუატორი და გააკეთეთ კალიბრაცია."
+    },
+    {
+      "code": "P0741",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Clutch Circuit Performance / Stuck Off",
+      "touchscreen_message_ka": "ჰიდროტრანსფორმატორის ბლოკირების (TCC) ხარვეზი",
+      "description_ka": "6AT/8AT კოლოფზე ბუბლიკის ბლოკირება სრიალებს ან არ ირთვება.",
+      "fix_steps_ka": "1. შეამოწმეთ ATF SP-IV ზეთის დონე და მდგომარეობა. 2. შეამოწმეთ TCC სოლენოიდი."
+    },
+    {
+      "code": "P0743",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Clutch System Electrical",
+      "touchscreen_message_ka": "ბუბლიკის ბლოკირების სოლენოიდის ელექტრო ხარვეზი",
+      "description_ka": "სოლენოიდის წრედი გაწყვეტილია ან მოკლეა.",
+      "fix_steps_ka": "1. შეამოწმეთ კოლოფის კონექტორი და TCC სოლენოიდი."
+    },
+    {
+      "code": "P0748",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Pressure Control Solenoid 'A' Electrical (Line Pressure)",
+      "touchscreen_message_ka": "წნევის მარეგულირებელი სოლენოიდი 'A' — ელექტრო ხარვეზი",
+      "description_ka": "მთავარი წნევის სოლენოიდის წრედის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი და სოლენოიდის წინაღობა."
+    },
+    {
+      "code": "P0753",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Shift Solenoid 'A' Electrical",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი 'A' — ელექტრო ხარვეზი",
+      "description_ka": "სოლენოიდის წრედი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ კოლოფის შტეკერი და სოლენოიდი."
+    },
+    {
+      "code": "P1723",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "A/T Control Relay Malfunction",
+      "touchscreen_message_ka": "ავტომატური კოლოფის მართვის რელეს ხარვეზი (P1723)",
+      "description_ka": "TCM-ის მთავარი რელე არ ირთვება — კოლოფი რჩება მე-3 სიჩქარეში.",
+      "fix_steps_ka": "1. შეამოწმეთ A/T Control Relay კაპოტის დამცველების კოლოფში."
+    },
+    {
+      "code": "P1744",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Clutch System Stuck Off",
+      "touchscreen_message_ka": "ბუბლიკის ბლოკირება გამორთულად გაჭედილია (P1744)",
+      "description_ka": "ბუბლიკის ბლოკირება ვერ იკვრება; საწვავის ხარჯი იზრდება.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და TCC სოლენოიდი."
+    },
+    {
+      "code": "P1764",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "CAN Communication Error — TCM/ECM/ABS",
+      "touchscreen_message_ka": "CAN კავშირის ხარვეზი TCM-სა და სხვა ბლოკებს შორის (P1764)",
+      "description_ka": "კოლოფი ვერ იღებს სწორ მონაცემებს ECM/ABS-დან.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და CAN ხაზი."
+    },
+    {
+      "code": "P1780",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Push-Pull Switch / Torque Reduction Signal Error",
+      "touchscreen_message_ka": "ბრუნვის მომენტის შემცირების სიგნალის ხარვეზი (P1780)",
+      "description_ka": "TCM და ECM ვერ თანხმდებიან გადართვისას მომენტის შემცირებაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ ECM შეცდომები და TPS სენსორი."
+    },
+    {
+      "code": "P1795",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transfer Case Switch / 4WD Low Circuit Fault",
+      "touchscreen_message_ka": "რაზდატკის გადამრთველის ხარვეზი (AWD/4WD — P1795)",
+      "description_ka": "Santa Fe / Sorento / Tucson AWD სისტემის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ AWD სვიჩი და კონექტორი."
+    },
+    {
+      "code": "P1830",
+      "ecu": "TCM (Transmission / DCT)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transfer Case / DCT Clutch Actuator Relay Open",
+      "touchscreen_message_ka": "DCT გადაბმულობის აქტუატორის / 4WD რელეს გაწყვეტა (P1830)",
+      "description_ka": "7-DCT ან AWD გადაბმულობის მართვის წრედის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ რელე, დამცველი და აქტუატორის კონექტორი."
+    },
+    {
+      "code": "P1831",
+      "ecu": "TCM (Transmission / DCT)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transfer Case / DCT Clutch Actuator Relay Short",
+      "touchscreen_message_ka": "DCT აქტუატორის / 4WD რელეს მოკლე ჩართვა (P1831)",
+      "description_ka": "მართვის წრედში დაფიქსირდა მოკლე ჩართვა.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა და აქტუატორი."
+    },
+    {
+      "code": "P1832",
+      "ecu": "TCM (Transmission / DCT)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "AWD Differential Lock / Clutch Actuator Fault",
+      "touchscreen_message_ka": "AWD დიფერენციალის/ქლაჩის აქტუატორის ხარვეზი (P1832)",
+      "description_ka": "უკანა ხიდის AWD მუფტის მართვის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ უკანა AWD მუფტის კონექტორი და ტუმბო."
+    },
+    {
+      "code": "P1880",
+      "ecu": "TCM (Transmission / DCT)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "7-DCT Clutch Actuator / Overtemperature Protection",
+      "touchscreen_message_ka": "7-DCT გადაბმულობის გადახურება / აქტუატორის ხარვეზი (P1880)",
+      "description_ka": "Hyundai/Kia 7-DCT (Tucson/Kona/Elantra/Optima/Ceed): გადაბმულობა გადახურდა საცობში ან აქტუატორი გაცვდა.",
+      "fix_steps_ka": "1. გააჩერეთ ავტომობილი P/N-ში და აცადეთ გადაბმულობას გაცივება. 2. ჩაატარეთ DCT Clutch Touch Point Learning. 3. განმეორებისას შეამოწმეთ DCT გადაბმულობის პაკეტი და აქტუატორები."
+    },
+    {
+      "code": "P1881",
+      "ecu": "TCM (Transmission / DCT)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "7-DCT Shift Actuator 'A' Fault",
+      "touchscreen_message_ka": "7-DCT გადართვის აქტუატორი 'A' — ხარვეზი",
+      "description_ka": "სიჩქარეების ჩამრთველი აქტუატორის გაუმართაობა.",
+      "fix_steps_ka": "1. შეამოწმეთ აქტუატორი და გააკეთეთ კალიბრაცია."
+    },
+    {
+      "code": "P1882",
+      "ecu": "TCM (Transmission / DCT)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "7-DCT Shift Actuator 'B' Fault",
+      "touchscreen_message_ka": "7-DCT გადართვის აქტუატორი 'B' — ხარვეზი",
+      "description_ka": "მე-2 გადართვის აქტუატორის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ აქტუატორი და გააკეთეთ კალიბრაცია."
+    },
+    {
+      "code": "P0705",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Range Sensor (Inhibitor Switch) Malfunction",
+      "touchscreen_message_ka": "კოლოფის პოზიციის სენსორის (Inhibitor Switch) ხარვეზი",
+      "description_ka": "Hyundai/Kia-ზე ძალიან ხშირია: არ აჩვენებს P/R/N/D პრიბორზე ან არ იქოქება.",
+      "fix_steps_ka": "1. შეცვალეთ Inhibitor Switch (კოლოფის ზემოთ)."
+    },
+    {
+      "code": "P0711",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Fluid Temperature Sensor 'A' Range/Performance",
+      "touchscreen_message_ka": "კოლოფის ზეთის ტემპერატურის სენსორის ხარვეზი",
+      "description_ka": "სენსორი ინტეგრირებულია კოლოფის შიდა გაყვანილობაში (wiring harness).",
+      "fix_steps_ka": "1. შეცვალეთ კოლოფის შიდა სენსორის გაყვანილობა."
+    },
+    {
+      "code": "P0713",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Fluid Temperature Sensor 'A' High",
+      "touchscreen_message_ka": "კოლოფის ზეთის ტემპერატურის სენსორის გაწყვეტა",
+      "description_ka": "შეამოწმეთ კონექტორი და სენსორის კაბელი.",
+      "fix_steps_ka": "1. შეცვალეთ კოლოფის ტემპერატურის სენსორი."
+    },
+    {
+      "code": "P0717",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Input/Turbine Speed Sensor 'A' No Signal",
+      "touchscreen_message_ka": "შემავალი სიჩქარის სენსორი — სიგნალი არ არის",
+      "description_ka": "კოლოფი რჩება მე-3 საავარიო სიჩქარეში.",
+      "fix_steps_ka": "1. შეცვალეთ შემავალი სიჩქარის სენსორი (Input Speed Sensor)."
+    },
+    {
+      "code": "P0722",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Output Speed Sensor No Signal",
+      "touchscreen_message_ka": "გამომავალი სიჩქარის სენსორი — სიგნალი არ არის",
+      "description_ka": "სპიდომეტრი არ მუშაობს და გადართვა უხეშია.",
+      "fix_steps_ka": "1. შეცვალეთ გამომავალი სიჩქარის სენსორი."
+    },
+    {
+      "code": "P0730",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Incorrect Gear Ratio (Hyundai/Kia AT)",
+      "touchscreen_message_ka": "არასწორი გადაცემის თანაფარდობა (კოლოფის სრიალი)",
+      "description_ka": "ზეთის ნაკლებობა ან მექანიკური ცვეთა.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და მდგომარეობა."
+    },
+    {
+      "code": "P0750",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Shift Solenoid 'A' Malfunction",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი 'A' — მექანიკური/ელექტრო",
+      "description_ka": "შეამოწმეთ სოლენოიდი და კოლოფის შიდა კაბელი.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთი და სოლენოიდი."
+    },
+    {
+      "code": "P0755",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Shift Solenoid 'B' Malfunction",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი 'B' — ხარვეზი",
+      "description_ka": "სიჩქარეების გადართვის შეფერხება.",
+      "fix_steps_ka": "1. შეამოწმეთ სოლენოიდი."
+    },
+    {
+      "code": "P0760",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Shift Solenoid 'C' Malfunction",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი 'C' — ხარვეზი",
+      "description_ka": "შეამოწმეთ სოლენოიდი C.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთი და სოლენოიდი."
+    },
+    {
+      "code": "P0765",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Shift Solenoid 'D' Malfunction",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი 'D' — ხარვეზი",
+      "description_ka": "შეამოწმეთ სოლენოიდი D.",
+      "fix_steps_ka": "1. შეამოწმეთ სოლენოიდი."
+    },
+    {
+      "code": "P0770",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Shift Solenoid 'E' Malfunction",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი 'E' — ხარვეზი",
+      "description_ka": "შეამოწმეთ სოლენოიდი E.",
+      "fix_steps_ka": "1. შეამოწმეთ სოლენოიდი."
+    },
+    {
+      "code": "P0880",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "TCM Power Input Signal Fault",
+      "touchscreen_message_ka": "TCM ბლოკის კვების ხარვეზი",
+      "description_ka": "დაბალი აკუმულატორი ან დამცველი.",
+      "fix_steps_ka": "1. შეამოწმეთ TCM დამცველი და აკუმულატორი."
+    },
+    {
+      "code": "P0A80",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Replace Hybrid Battery Pack",
+      "touchscreen_message_ka": "შეცვალეთ ჰიბრიდული ბატარეა (P0A80)",
+      "description_ka": "HV ბატარეის მოდულებს შორის ძაბვის დიდი სხვაობაა (Sonata/Optima/Ioniq/Niro Hybrid).",
+      "fix_steps_ka": "1. შეამოწმეთ უჯრედების ძაბვები სკანერით. 2. შეამოწმეთ HV ბატარეის გაგრილების ფილტრი/ქულერი. 3. შეცვალეთ სუსტი მოდული ან სრული ბატარეა."
+    },
+    {
+      "code": "P1B70",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Battery Voltage Too Low",
+      "touchscreen_message_ka": "მაღალი ძაბვის (HV) ბატარეის ძაბვა ძალიან დაბალია (P1B70)",
+      "description_ka": "Ioniq/Niro/Sonata Hybrid-ის ცნობილი შეცდომა: HV ბატარეა დაჯდა ან PRA (Power Relay Assembly) გაითიშა.",
+      "fix_steps_ka": "1. Ioniq/Niro-ზე სცადეთ '12V BATT RESET' ღილაკი და შეამოწმეთ 12V კვება. 2. შეამოწმეთ ნარინჯისფერი სერვის-პლაგი და HV დამცველი (PRA). 3. შეამოწმეთ დამუხტვა."
+    },
+    {
+      "code": "P1B74",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Battery — Voltage Sensor / Supply Voltage Fault",
+      "touchscreen_message_ka": "HV ბატარეის ძაბვის სენსორის / კვების ხარვეზი (P1B74)",
+      "description_ka": "P1B70-თან ერთად ხშირად მიუთითებს PRA რელეს ან HV ბატარეის მართვის პლატის (BMS) ხარვეზზე.",
+      "fix_steps_ka": "1. შეამოწმეთ HV ბატარეის მთავარი დამცველი და PRA რელე. 2. შეამოწმეთ BMS კონექტორები."
+    },
+    {
+      "code": "P1B77",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Battery Precharging Fault",
+      "touchscreen_message_ka": "HV ბატარეის წინასწარი დამუხტვის (Precharge) ხარვეზი (P1B77)",
+      "description_ka": "ინვერტორის კონდენსატორი ვერ იტენება საჭირო ძაბვამდე; დამნაშავეა PRA რელე ან პრეჩარჯის რეზისტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ HV სერვის-პლაგის დამცველი. 2. შეამოწმეთ/შეცვალეთ PRA (Power Relay Assembly) ბლოკი."
+    },
+    {
+      "code": "P1B96",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Battery System — Internal / PRA Fault",
+      "touchscreen_message_ka": "HV ბატარეის სისტემის შიდა / რელეს ხარვეზი (P1B96)",
+      "description_ka": "HV ბატარეის გათიშვა დამცავი რელეს მიერ.",
+      "fix_steps_ka": "1. შეამოწმეთ BMS მონაცემები და PRA რელეების მდგომარეობა."
+    },
+    {
+      "code": "P1A84",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Hybrid Battery Inverter / HSG Control Fault",
+      "touchscreen_message_ka": "ინვერტორის / HSG გენერატორის მართვის ხარვეზი (P1A84)",
+      "description_ka": "ჰიბრიდის სტარტერ-გენერატორის (HSG) ან ინვერტორის სისტემური შეცდომა.",
+      "fix_steps_ka": "1. შეამოწმეთ HSG ღვედი (Ioniq/Niro/Sonata) და ინვერტორის გაგრილება."
+    },
+    {
+      "code": "P1A93",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Hybrid Battery Cooling / Inverter Coolant Pump Fault",
+      "touchscreen_message_ka": "ინვერტორის/ბატარეის გაგრილების სისტემის ხარვეზი (P1A93)",
+      "description_ka": "ელექტრო პომპა არ ტრიალებს ან გაგრილების სითხე ცოტაა (Kona EV/Niro EV/Ioniq).",
+      "fix_steps_ka": "1. შეამოწმეთ ანტიფრიზის დონე (EV-ზე დაბალი გამტარობის სპეციალური ანტიფრიზი!). 2. შეამოწმეთ ელექტრო წყლის ტუმბო."
+    },
+    {
+      "code": "P1AA6",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "High Voltage System Isolation Fault (Hyundai/Kia)",
+      "touchscreen_message_ka": "მაღალი ძაბვის (HV) იზოლაციის გაჟონვა (P1AA6)",
+      "description_ka": "HV წრედსა და ძარას შორის დენის გაჟონვა (საშიშია!).",
+      "fix_steps_ka": "1. დაუყოვნებლივ გააჩერეთ მანქანა. 2. შეამოწმეთ HV კაბელები, ICCU/OBC დატენვის ბლოკი და A/C კომპრესორი იზოლაციის ტესტერით."
+    },
+    {
+      "code": "P1B71",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Battery Voltage Too High",
+      "touchscreen_message_ka": "HV ბატარეის ძაბვა ძალიან მაღალია (P1B71)",
+      "description_ka": "გადამუხტვის დაცვა ჩაირთო.",
+      "fix_steps_ka": "1. შეამოწმეთ BMS და ინვერტორის დამუხტვის კონტროლი."
+    },
+    {
+      "code": "P1B73",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "High Voltage Battery Cell Voltage Imbalance",
+      "touchscreen_message_ka": "HV ბატარეის უჯრედების დისბალანსი",
+      "description_ka": "უჯრედებს შორის ძაბვის სხვაობა იზრდება.",
+      "fix_steps_ka": "1. შეამოწმეთ ყველა უჯრედის ძაბვა GDS/KDS-ით."
+    },
+    {
+      "code": "P1B78",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Battery Main Relay Stuck Open",
+      "touchscreen_message_ka": "HV ბატარეის მთავარი რელე ღიად გაჭედილია",
+      "description_ka": "PRA რელე არ იკვრება — მანქანა არ გადადის READY-ში.",
+      "fix_steps_ka": "1. შეამოწმეთ PRA რელე და 12V კვება."
+    },
+    {
+      "code": "P1B79",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Battery Main Relay Stuck Closed",
+      "touchscreen_message_ka": "HV ბატარეის მთავარი რელე ჩადუღდა",
+      "description_ka": "PRA კონტაქტები ჩარჩა ჩართულად.",
+      "fix_steps_ka": "1. შეცვალეთ PRA ბლოკი."
+    },
+    {
+      "code": "P1D00",
+      "ecu": "ICCU / EV (Ioniq 5 / EV6)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "ICCU (Integrated Charging Control Unit) — Malfunction",
+      "touchscreen_message_ka": "ICCU დატენვის ბლოკის ხარვეზი (Ioniq 5 / EV6)",
+      "description_ka": "E-GMP პლატფორმის ცნობილი პრობლემა: 12V აკუმულატორი არ იმუხტება ან AC დატენვა ითიშება.",
+      "fix_steps_ka": "1. შეამოწმეთ Hyundai/Kia-ს ICCU გაწვევის (recall) სტატუსი. 2. შეამოწმეთ ICCU დამცველი."
+    },
+    {
+      "code": "C1101",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Battery Voltage High (>16V)",
+      "touchscreen_message_ka": "ABS ბლოკზე ძაბვა ძალიან მაღალია (C1101)",
+      "description_ka": "გენერატორის რეგულატორი აწვდის ჭარბ ძაბვას.",
+      "fix_steps_ka": "1. გაზომეთ დამუხტვის ძაბვა და შეცვალეთ რეგულატორი."
+    },
+    {
+      "code": "C1102",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Battery Voltage Low (<9.5V)",
+      "touchscreen_message_ka": "ABS ბლოკზე ძაბვა ძალიან დაბალია (C1102)",
+      "description_ka": "დამჯდარი აკუმულატორი იწვევს ABS/ESP ნათურების ანთებას.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და დამუხტვა."
+    },
+    {
+      "code": "C1200",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Front Left — Open/Short",
+      "touchscreen_message_ka": "წინა მარცხენა ABS სენსორის გაწყვეტა (C1200)",
+      "description_ka": "სენსორი ან სადენი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ სადენი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C1201",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Front Left — Range/Performance",
+      "touchscreen_message_ka": "წინა მარცხენა ABS სენსორის დიაპაზონის ხარვეზი",
+      "description_ka": "დაბინძურებული ან დაჟანგული მაგნიტური რგოლი.",
+      "fix_steps_ka": "1. გაწმინდეთ სენსორი და ტონ-რგოლი."
+    },
+    {
+      "code": "C1202",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Front Left — Invalid Signal",
+      "touchscreen_message_ka": "წინა მარცხენა ABS სენსორის არასწორი სიგნალი",
+      "description_ka": "სენსორი არასწორად ზომავს ბრუნვას.",
+      "fix_steps_ka": "1. შეცვალეთ ABS სენსორი."
+    },
+    {
+      "code": "C1203",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Front Right — Open/Short",
+      "touchscreen_message_ka": "წინა მარჯვენა ABS სენსორის გაწყვეტა (C1203)",
+      "description_ka": "სენსორი ან კაბელი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ კაბელი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C1204",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Front Right — Range/Performance",
+      "touchscreen_message_ka": "წინა მარჯვენა ABS სენსორის დიაპაზონის ხარვეზი",
+      "description_ka": "რგოლი ან სენსორი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი და რგოლი."
+    },
+    {
+      "code": "C1205",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Front Right — Invalid Signal",
+      "touchscreen_message_ka": "წინა მარჯვენა ABS სენსორის არასწორი სიგნალი",
+      "description_ka": "სიგნალის დარღვევა.",
+      "fix_steps_ka": "1. შეცვალეთ ABS სენსორი."
+    },
+    {
+      "code": "C1206",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Left — Open/Short",
+      "touchscreen_message_ka": "უკანა მარცხენა ABS სენსორის გაწყვეტა (C1206)",
+      "description_ka": "სენსორი ან სადენი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ სადენი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C1207",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Left — Range/Performance",
+      "touchscreen_message_ka": "უკანა მარცხენა ABS სენსორის დიაპაზონის ხარვეზი",
+      "description_ka": "შეამოწმეთ უკანა საკისარში ინტეგრირებული რგოლი.",
+      "fix_steps_ka": "1. შეამოწმეთ და შეცვალეთ სენსორი/საკისარი."
+    },
+    {
+      "code": "C1208",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Left — Invalid Signal",
+      "touchscreen_message_ka": "უკანა მარცხენა ABS სენსორის არასწორი სიგნალი",
+      "description_ka": "სიგნალი დარღვეულია.",
+      "fix_steps_ka": "1. შეცვალეთ ABS სენსორი."
+    },
+    {
+      "code": "C1209",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Right — Open/Short",
+      "touchscreen_message_ka": "უკანა მარჯვენა ABS სენსორის გაწყვეტა (C1209)",
+      "description_ka": "სენსორი ან კაბელი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ კაბელი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C1210",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Right — Range/Performance",
+      "touchscreen_message_ka": "უკანა მარჯვენა ABS სენსორის დიაპაზონის ხარვეზი",
+      "description_ka": "შეამოწმეთ უკანა საკისარის მაგნიტური რგოლი.",
+      "fix_steps_ka": "1. შეამოწმეთ/შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C1211",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Right — Invalid Signal",
+      "touchscreen_message_ka": "უკანა მარჯვენა ABS სენსორის არასწორი სიგნალი",
+      "description_ka": "სიგნალის დარღვევა.",
+      "fix_steps_ka": "1. შეცვალეთ ABS სენსორი."
+    },
+    {
+      "code": "C1259",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Steering Angle Sensor — Electrical Malfunction",
+      "touchscreen_message_ka": "საჭის კუთხის სენსორის (SAS) ელექტრო ხარვეზი (C1259)",
+      "description_ka": "სენსორი ვერ აგზავნის სწორ სიგნალს ESP/MDPS-ში.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი საჭის სვეტში. 2. გააკეთეთ ASP/SAS კალიბრაცია."
+    },
+    {
+      "code": "C1260",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Steering Angle Sensor — Signal Error / Not Calibrated",
+      "touchscreen_message_ka": "საჭის კუთხის სენსორის (SAS) სიგნალის/კალიბრაციის ხარვეზი (C1260)",
+      "description_ka": "Hyundai/Kia-ზე ხშირია რაზვალის, აკუმულატორის გათიშვის ან MDPS რეზინის მუფტის (coupler) შეცვლის შემდეგ.",
+      "fix_steps_ka": "1. გააკეთეთ Steering Angle Sensor (SAS) ნულოვანი კალიბრაცია სკანერით სწორ ბორბლებზე. 2. B1346-თან ერთად შეამოწმეთ clockspring."
+    },
+    {
+      "code": "C1261",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Steering Angle Sensor — Not Calibrated",
+      "touchscreen_message_ka": "საჭის კუთხის სენსორი არ არის დაკალიბრებული (C1261)",
+      "description_ka": "საჭიროა კალიბრაციის ჩატარება.",
+      "fix_steps_ka": "1. ჩაატარეთ SAS Zero Calibration GDS/KDS-ით."
+    },
+    {
+      "code": "C1513",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Brake Switch Error (Stop Lamp Switch)",
+      "touchscreen_message_ka": "მუხრუჭის სინათლის სვიჩის ხარვეზი (C1513)",
+      "description_ka": "Hyundai/Kia-ს კლასიკური იაფფასიანი პრობლემა: იწვევს ESC/ESP ნათურას და ზოგჯერ Start-ის დაბლოკვას.",
+      "fix_steps_ka": "1. შეცვალეთ მუხრუჭის პედლის სვიჩი (OEM)."
+    },
+    {
+      "code": "C1604",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "ECU Hardware Error (ABS/ESP/MDPS)",
+      "touchscreen_message_ka": "მართვის ბლოკის შიდა აპარატურული შეცდომა (C1604)",
+      "description_ka": "ბლოკის შიდა ხარვეზი ან მძიმე ძაბვის ვარდნა.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და მასის კაბელები. 2. განმეორებისას საჭიროა ბლოკის შეცვლა."
+    },
+    {
+      "code": "C1611",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "CAN Time-Out — ECM (Engine)",
+      "touchscreen_message_ka": "CAN კავშირის ტაიმაუტი ძრავის ბლოკთან (C1611)",
+      "description_ka": "ABS/MDPS ვერ იღებს შეტყობინებას ECM-დან.",
+      "fix_steps_ka": "1. შეამოწმეთ ECM კვება, აკუმულატორი და CAN ხაზი (60Ω წინაღობა)."
+    },
+    {
+      "code": "C1612",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "CAN Time-Out — TCM (Transmission)",
+      "touchscreen_message_ka": "CAN კავშირის ტაიმაუტი კოლოფის ბლოკთან (C1612)",
+      "description_ka": "ABS/ESP ვერ ხედავს კოლოფის ბლოკს.",
+      "fix_steps_ka": "1. შეამოწმეთ TCM დამცველი და CAN გაყვანილობა."
+    },
+    {
+      "code": "C1616",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "CAN Bus Off",
+      "touchscreen_message_ka": "CAN შინა გათიშულია (Bus Off — C1616)",
+      "description_ka": "მაღალი სიჩქარის CAN ხაზზე მოკლე ჩართვა ან ერთ-ერთი ბლოკის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ CAN-High და CAN-Low წინაღობა და სათითაოდ გამორთეთ საეჭვო ბლოკები."
+    },
+    {
+      "code": "C1688",
+      "ecu": "MDPS (Electric Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "VSM2 (MDPS) Signal Error",
+      "touchscreen_message_ka": "ელექტრო საჭის (MDPS) VSM2 სიგნალის ხარვეზი (C1688)",
+      "description_ka": "ESP-სა და MDPS ელექტრო საჭეს შორის სინქრონიზაცია დაირღვა.",
+      "fix_steps_ka": "1. გააკეთეთ SAS/MDPS კალიბრაცია. 2. შეამოწმეთ MDPS ბლოკის კვება და კონექტორი."
+    },
+    {
+      "code": "C2112",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Valve Relay Error (ABS Hydraulic Unit)",
+      "touchscreen_message_ka": "ABS სარქველების რელეს ხარვეზი (C2112)",
+      "description_ka": "ABS ჰიდრომოდულის შიდა სარქველების კვების რელე გაითიშა.",
+      "fix_steps_ka": "1. შეამოწმეთ ABS დამცველები. 2. საჭიროებისას შეცვალეთ ABS/HECU ბლოკი."
+    },
+    {
+      "code": "C2402",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Motor Electrical Error (ABS Pump Motor)",
+      "touchscreen_message_ka": "ABS ტუმბოს ძრავის ელექტრო ხარვეზი (C2402)",
+      "description_ka": "ABS ტუმბოს ძრავა გაჭედილია ან მისი დამცველი დამწვარია.",
+      "fix_steps_ka": "1. შეამოწმეთ 40A ABS მთავარი დამცველი. 2. შეცვალეთ/შეაკეთეთ ABS ჰიდრავლიკური ბლოკი."
+    },
+    {
+      "code": "C1290",
+      "ecu": "MDPS (Electric Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Torque Sensor Signal Error (MDPS)",
+      "touchscreen_message_ka": "ელექტრო საჭის მომენტის სენსორის ხარვეზი (C1290)",
+      "description_ka": "საჭე ხდება მძიმე ან თავისით ბრუნავს.",
+      "fix_steps_ka": "1. შეამოწმეთ MDPS რეზინის მუფტა (coupler) და მომენტის სენსორი."
+    },
+    {
+      "code": "C1700",
+      "ecu": "MDPS (Electric Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "MDPS ECU Variant Coding Error",
+      "touchscreen_message_ka": "MDPS ბლოკის კოდირების შეცდომა",
+      "description_ka": "MDPS ბლოკის შეცვლის შემდეგ საჭიროა კოდირება.",
+      "fix_steps_ka": "1. ჩაატარეთ MDPS კოდირება და ASP კალიბრაცია."
+    },
+    {
+      "code": "B1102",
+      "ecu": "Body / SRS",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Battery Voltage Low (SRS / Body)",
+      "touchscreen_message_ka": "დაბალი კვების ძაბვა (SRS/Body — B1102)",
+      "description_ka": "აკუმულატორის დაჯდომისას ჩაწერილი კოდი.",
+      "fix_steps_ka": "1. დამუხტეთ/შეამოწმეთ აკუმულატორი და წაშალეთ კოდი."
+    },
+    {
+      "code": "B1346",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Driver Airbag Resistance Too High (1st Stage — Clockspring)",
+      "touchscreen_message_ka": "მძღოლის აირბაგის მაღალი წინაღობა — საჭის შლეიფი (B1346)",
+      "description_ka": "Hyundai/Kia-ს ყველაზე ცნობილი აირბაგის შეცდომა: საჭის შლეიფი (Clockspring) გაწყვეტილია!",
+      "fix_steps_ka": "1. გამორთეთ აკუმულატორი 3 წუთით. 2. არ გაზომოთ აირბაგის პიროპატრონი მულტიმეტრით! 3. შეცვალეთ საჭის შლეიფი (Clockspring OEM)."
+    },
+    {
+      "code": "B1481",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Driver Airbag Resistance Too High/Low (2nd Stage — Clockspring)",
+      "touchscreen_message_ka": "მძღოლის აირბაგის მე-2 საფეხური — საჭის შლეიფი (B1481)",
+      "description_ka": "B1346-თან ერთად ადასტურებს საჭის შლეიფის გაწყვეტას.",
+      "fix_steps_ka": "1. შეცვალეთ საჭის შლეიფი (Clockspring)."
+    },
+    {
+      "code": "B1620",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Internal Fault — Replace SRSCM (Airbag Module)",
+      "touchscreen_message_ka": "SRS აირბაგის ბლოკის შიდა ხარვეზი (B1620)",
+      "description_ka": "SRSCM ბლოკის შიდა შეცდომა (ჩვეულებრივ საჭიროებს ბლოკის აღდგენას ან შეცვლას).",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის ძაბვა და მასის წერტილი. 2. განმეორებისას შეცვალეთ ან აღადგინეთ SRSCM."
+    },
+    {
+      "code": "B1650",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Crash Recorded in 1st Stage Only (Replace SRSCM)",
+      "touchscreen_message_ka": "დაფიქსირებულია შეჯახება (Crash Data — B1650)",
+      "description_ka": "აირბაგის ბლოკში ჩაწერილია ავარიის მონაცემი (ჩვეულებრივი სკანერი არ შლის).",
+      "fix_steps_ka": "1. შეცვალეთ გახსნილი აირბაგები/ღვედები. 2. შეცვალეთ SRSCM ბლოკი ან გაასუფთავეთ Crash Data."
+    },
+    {
+      "code": "B1684",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "ACU Configuration Is Different (Coding Mismatch)",
+      "touchscreen_message_ka": "აირბაგის ბლოკის (ACU) კონფიგურაციის შეუსაბამობა (B1684)",
+      "description_ka": "ჩნდება მეორადი ან არაკოდირებული SRS ბლოკის დაყენებისას.",
+      "fix_steps_ka": "1. ჩაატარეთ ACU Variant Coding GDS/KDS-ით."
+    },
+    {
+      "code": "B1328",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Front Impact Sensor Driver Communication Error",
+      "touchscreen_message_ka": "წინა მარცხენა დარტყმის სენსორის ხარვეზი",
+      "description_ka": "სენსორი ან კონექტორი დაჟანგულია.",
+      "fix_steps_ka": "1. შეამოწმეთ წინა FIS სენსორი და კაბელი."
+    },
+    {
+      "code": "B1329",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Front Impact Sensor Passenger Communication Error",
+      "touchscreen_message_ka": "წინა მარჯვენა დარტყმის სენსორის ხარვეზი",
+      "description_ka": "სენსორი ან კონექტორი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი და კაბელი."
+    },
+    {
+      "code": "B1333",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Passenger Airbag Resistance Too High",
+      "touchscreen_message_ka": "მგზავრის აირბაგის მაღალი წინაღობა",
+      "description_ka": "შეამოწმეთ ყვითელი კონექტორი ბარდაჩოკის უკან.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი გამორთულ აკუმულატორზე."
+    },
+    {
+      "code": "B1361",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Driver Pretensioner Resistance Too High",
+      "touchscreen_message_ka": "მძღოლის ღვედის დამჭიმის მაღალი წინაღობა",
+      "description_ka": "ღვედის პიროპატრონის წრედი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი ღვედის ქვეშ."
+    },
+    {
+      "code": "B1367",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Passenger Pretensioner Resistance Too High",
+      "touchscreen_message_ka": "მგზავრის ღვედის დამჭიმის მაღალი წინაღობა",
+      "description_ka": "მგზავრის ღვედის პიროპატრონის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი."
+    },
+    {
+      "code": "B1448",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Occupant Classification System (OCS) Mat Fault",
+      "touchscreen_message_ka": "მგზავრის სავარძლის წონის სენსორის (OCS) ხარვეზი",
+      "description_ka": "სავარძლის ბალიშში წონის სენსორი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი სავარძლის ქვეშ და გააკეთეთ კალიბრაცია."
+    },
+    {
+      "code": "B2500",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "SRS Warning Lamp Circuit Open/Short",
+      "touchscreen_message_ka": "აირბაგის ინდიკატორის ნათურის ხარვეზი",
+      "description_ka": "პრიბორების პანელის SRS ნათურის წრედი.",
+      "fix_steps_ka": "1. შეამოწმეთ კომბინაციის კავშირი."
+    },
+    {
+      "code": "C1623",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "CAN Time-Out — SAS (Steering Angle Sensor)",
+      "touchscreen_message_ka": "CAN ტაიმაუტი საჭის კუთხის სენსორთან",
+      "description_ka": "ESP ვერ ხედავს საჭის კუთხის სენსორს.",
+      "fix_steps_ka": "1. შეამოწმეთ SAS შტეკერი და გააკეთეთ კალიბრაცია."
+    },
+    {
+      "code": "C1642",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "CAN Time-Out — 4WD/AWD Module",
+      "touchscreen_message_ka": "CAN ტაიმაუტი 4WD/AWD ბლოკთან",
+      "description_ka": "შეამოწმეთ AWD დამცველი და კონექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ AWD ბლოკი."
+    },
+    {
+      "code": "C1687",
+      "ecu": "MDPS (Electric Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "CAN Time-Out — VSM2 (MDPS)",
+      "touchscreen_message_ka": "CAN ტაიმაუტი MDPS ელექტრო საჭესთან",
+      "description_ka": "MDPS ბლოკთან კავშირი დარღვეულია.",
+      "fix_steps_ka": "1. შეამოწმეთ MDPS დამცველი და კაბელები."
+    },
+    {
+      "code": "U0100",
+      "ecu": "CAN / Network (Hyundai/Kia)",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication with ECM/PCM",
+      "touchscreen_message_ka": "CAN კავშირის დაკარგვა ძრავის ბლოკთან (U0100)",
+      "description_ka": "შეამოწმეთ ECM კვების რელე, აკუმულატორი და CAN-High/Low ხაზი.",
+      "fix_steps_ka": "1. შეამოწმეთ Main Relay და დამცველები."
+    },
+    {
+      "code": "U0101",
+      "ecu": "CAN / Network (Hyundai/Kia)",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication with TCM",
+      "touchscreen_message_ka": "CAN კავშირის დაკარგვა კოლოფის ბლოკთან (U0101)",
+      "description_ka": "TCM არ პასუხობს CAN ქსელზე.",
+      "fix_steps_ka": "1. შეამოწმეთ TCM დამცველი და კონექტორი."
+    },
+    {
+      "code": "U0121",
+      "ecu": "CAN / Network (Hyundai/Kia)",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication with ABS/ESP",
+      "touchscreen_message_ka": "CAN კავშირის დაკარგვა ABS/ESP ბლოკთან",
+      "description_ka": "შეამოწმეთ ABS დამცველი და შტეკერი.",
+      "fix_steps_ka": "1. შეამოწმეთ კვება და CAN ხაზი."
+    },
+    {
+      "code": "U0155",
+      "ecu": "CAN / Network (Hyundai/Kia)",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication with Instrument Cluster",
+      "touchscreen_message_ka": "CAN კავშირის დაკარგვა პრიბორების პანელთან",
+      "description_ka": "კომბინაცია არ პასუხობს.",
+      "fix_steps_ka": "1. შეამოწმეთ დამცველები და კონექტორი."
+    },
+    {
+      "code": "B1602",
+      "ecu": "Body / CAN",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "CAN Bus Communication Error (Body)",
+      "touchscreen_message_ka": "ძარის CAN შინის კავშირის შეცდომა",
+      "description_ka": "დაბალი აკუმულატორის ან კარის გაყვანილობის პრობლემა.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და კარის გოფრე."
+    },
+    {
+      "code": "B1603",
+      "ecu": "Body / CAN",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "CAN Bus Off (Body)",
+      "touchscreen_message_ka": "ძარის CAN შინა გათიშულია",
+      "description_ka": "მოკლე ჩართვა კომფორტის CAN ხაზზე.",
+      "fix_steps_ka": "1. შეამოწმეთ B-CAN ხაზი."
+    },
+    {
+      "code": "P1372",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Segment Time Acquisition Incorrect (Misfire/CKP)",
+      "touchscreen_message_ka": "მუხლა ლილვის სეგმენტის დროის შეცდომა",
+      "description_ka": "ხშირია დაბალი აკუმულატორის ან CKP სენსორის პრობლემისას.",
+      "fix_steps_ka": "1. შეამოწმეთ CKP სენსორი და აკუმულატორი."
+    },
+    {
+      "code": "P1400",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Manifold Differential Pressure Sensor Fault",
+      "touchscreen_message_ka": "კოლექტორის წნევის სენსორის ხარვეზი",
+      "description_ka": "შეამოწმეთ სენსორის შლანგი და კონექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ MAP/MDP სენსორი."
+    },
+    {
+      "code": "P1611",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "MIL Request Line Malfunction",
+      "touchscreen_message_ka": "Check Engine (MIL) მოთხოვნის ხაზის ხარვეზი",
+      "description_ka": "კავშირი TCM-სა და ECM-ს შორის.",
+      "fix_steps_ka": "1. შეამოწმეთ TCM კოდები."
+    },
+    {
+      "code": "P1699",
+      "ecu": "ECM (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Immobilizer — Repeated Authentication Failures",
+      "touchscreen_message_ka": "იმობილაიზერის მრავალჯერადი წარუმატებელი მცდელობა",
+      "description_ka": "სისტემა დროებით დაიბლოკა.",
+      "fix_steps_ka": "1. დაელოდეთ 1 საათი ჩართულ ზაჟიგანიაზე ან გამოიყენეთ ორიგინალი გასაღები."
+    },
+    {
+      "code": "P1702",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "TPS / Throttle Position Sensor Signal Error (TCM)",
+      "touchscreen_message_ka": "TCM ვერ იღებს სწორ TPS სიგნალს",
+      "description_ka": "გაზის პედლის ან დროსელის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ ECM კოდები და TPS."
+    },
+    {
+      "code": "P1703",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "TPS Circuit Open/Short (TCM)",
+      "touchscreen_message_ka": "TPS წრედის ხარვეზი (TCM)",
+      "description_ka": "შეამოწმეთ დროსელის კონექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ TPS."
+    },
+    {
+      "code": "P1704",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "TPS Circuit Low (TCM)",
+      "touchscreen_message_ka": "TPS დაბალი სიგნალი (TCM)",
+      "description_ka": "შეამოწმეთ TPS კაბელი.",
+      "fix_steps_ka": "1. შეამოწმეთ TPS."
+    },
+    {
+      "code": "P1707",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Brake Switch Signal Error (TCM)",
+      "touchscreen_message_ka": "მუხრუჭის სვიჩის სიგნალის ხარვეზი (TCM)",
+      "description_ka": "შეამოწმეთ მუხრუჭის სვიჩი პედალზე.",
+      "fix_steps_ka": "1. შეცვალეთ მუხრუჭის სვიჩი."
+    },
+    {
+      "code": "P1709",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Kickdown Switch / Pedal Signal Fault",
+      "touchscreen_message_ka": "ქიქდაუნის/პედლის სიგნალის ხარვეზი",
+      "description_ka": "შეამოწმეთ გაზის პედლის მოდული.",
+      "fix_steps_ka": "1. შეამოწმეთ პედლის შტეკერი."
+    },
+    {
+      "code": "P1718",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Reduction Signal Error",
+      "touchscreen_message_ka": "მომენტის შემცირების სიგნალის შეცდომა",
+      "description_ka": "TCM-ECM სინქრონიზაციის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ ECM კოდები."
+    },
+    {
+      "code": "P1725",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Input Speed Sensor — Intermittent",
+      "touchscreen_message_ka": "შემავალი სიჩქარის სენსორის წყვეტადი სიგნალი",
+      "description_ka": "შეამოწმეთ შტეკერი და შეცვალეთ სენსორი.",
+      "fix_steps_ka": "1. შეცვალეთ Input Speed Sensor."
+    },
+    {
+      "code": "P1726",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Output Speed Sensor — Intermittent",
+      "touchscreen_message_ka": "გამომავალი სიჩქარის სენსორის წყვეტადი სიგნალი",
+      "description_ka": "შეცვალეთ გამომავალი სიჩქარის სენსორი.",
+      "fix_steps_ka": "1. შეცვალეთ Output Speed Sensor."
+    },
+    {
+      "code": "P1749",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Serial Communication Link Error (TCM)",
+      "touchscreen_message_ka": "TCM კავშირის ხარვეზი",
+      "description_ka": "შეამოწმეთ CAN გაყვანილობა და დამცველები.",
+      "fix_steps_ka": "1. შეამოწმეთ კვება და CAN."
+    },
+    {
+      "code": "P1765",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Reduction Control Circuit Error",
+      "touchscreen_message_ka": "მომენტის შემცირების კონტროლის ხარვეზი",
+      "description_ka": "შეამოწმეთ ECM/TCM კავშირი.",
+      "fix_steps_ka": "1. შეამოწმეთ ECM კოდები."
+    },
+    {
+      "code": "P1775",
+      "ecu": "TCM (Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Control System — Fail-Safe Active",
+      "touchscreen_message_ka": "კოლოფი გადასულია საავარიო რეჟიმში",
+      "description_ka": "წაიკითხეთ პირველადი კოლოფის კოდები.",
+      "fix_steps_ka": "1. მოაგვარეთ P07xx/P17xx კოდები."
+    },
+    {
+      "code": "P1778",
+      "ecu": "ECM / Immobilizer",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Immobilizer — EEPROM Error",
+      "touchscreen_message_ka": "იმობილაიზერის EEPROM მეხსიერების შეცდომა",
+      "description_ka": "საჭიროა GDS/KDS დიაგნოსტიკა.",
+      "fix_steps_ka": "1. შეამოწმეთ SMARTRA/ECM კვება."
+    },
+    {
+      "code": "P1805",
+      "ecu": "BMS / HCU (Hybrid/EV)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Battery Voltage Too Low (Legacy)",
+      "touchscreen_message_ka": "HV ბატარეის ძალიან დაბალი ძაბვა",
+      "description_ka": "საჭიროა HV ბატარეისა და PRA რელეს შემოწმება.",
+      "fix_steps_ka": "1. შეამოწმეთ PRA და დამუხტვა."
+    },
+    {
+      "code": "P1820",
+      "ecu": "TCM / 4WD",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transfer Case Clockwise Shift Relay Open",
+      "touchscreen_message_ka": "რაზდატკის გადამრთველი რელეს გაწყვეტა",
+      "description_ka": "4WD სისტემა არ რთავს რეჟიმს.",
+      "fix_steps_ka": "1. შეამოწმეთ რელე და აქტუატორი."
+    },
+    {
+      "code": "P1821",
+      "ecu": "TCM / 4WD",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transfer Case Shift Relay Short",
+      "touchscreen_message_ka": "რაზდატკის გადამრთველი რელეს მოკლე ჩართვა",
+      "description_ka": "მოკლე ჩართვა 4WD რელეს წრედში.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა."
+    },
+    {
+      "code": "C1272",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor — General Signal Error",
+      "touchscreen_message_ka": "ბორბლის სიჩქარის სენსორის ზოგადი შეცდომა",
+      "description_ka": "შეამოწმეთ სენსორი და ტონ-რგოლი.",
+      "fix_steps_ka": "1. შეამოწმეთ ABS სენსორები."
+    },
+    {
+      "code": "C1282",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Yaw Rate & Lateral G Sensor — Calibration Fault",
+      "touchscreen_message_ka": "ბრუნვის კუთხისა და გვერდითი აჩქარების სენსორის ხარვეზი",
+      "description_ka": "საჭიროა Yaw/G სენსორის კალიბრაცია.",
+      "fix_steps_ka": "1. ჩაატარეთ სენსორის კალიბრაცია სწორ ზედაპირზე."
+    },
+    {
+      "code": "C1283",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Yaw Rate Sensor Signal Error",
+      "touchscreen_message_ka": "Yaw Rate სენსორის სიგნალის ხარვეზი",
+      "description_ka": "შეამოწმეთ სენსორის კონექტორი ცენტრალურ კონსოლში.",
+      "fix_steps_ka": "1. შეამოწმეთ/შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C1503",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "info",
+      "touchscreen_message": "TCS/ESC Off Switch Error",
+      "touchscreen_message_ka": "ESC/TCS გამორთვის ღილაკის ხარვეზი",
+      "description_ka": "ღილაკი გაჭედილია.",
+      "fix_steps_ka": "1. შეამოწმეთ ESC OFF ღილაკი."
+    },
+    {
+      "code": "C1605",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "CAN Hardware Error",
+      "touchscreen_message_ka": "CAN კონტროლერის აპარატურული შეცდომა",
+      "description_ka": "შეამოწმეთ აკუმულატორი და CAN ხაზი.",
+      "fix_steps_ka": "1. შეამოწმეთ ბლოკის კვება."
+    },
+    {
+      "code": "C1613",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "CAN Message Error — ECM/TCM",
+      "touchscreen_message_ka": "CAN შეტყობინების შეცდომა (ECM/TCM)",
+      "description_ka": "მეორადი კოდი.",
+      "fix_steps_ka": "1. შეამოწმეთ ECM და TCM შეცდომები."
+    },
+    {
+      "code": "C1620",
+      "ecu": "ABS / ESP / MDPS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "ESS / Variant Coding Incomplete",
+      "touchscreen_message_ka": "ბლოკის კალიბრაცია/კოდირება არასრულია",
+      "description_ka": "საჭიროა GDS/KDS კოდირება.",
+      "fix_steps_ka": "1. ჩაატარეთ ბლოკის კალიბრაცია."
+    },
+    {
+      "code": "C2227",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Brake Disc Temperature Excessive",
+      "touchscreen_message_ka": "სამუხრუჭე დისკის გადახურება",
+      "description_ka": "ხანგრძლივი დამუხრუჭება ან გაჭედილი სუპორტი.",
+      "fix_steps_ka": "1. აცადეთ მუხრუჭებს გაცივება; შეამოწმეთ სუპორტები."
+    },
+    {
+      "code": "C2300",
+      "ecu": "ABS / ESP / VSM",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Brake Actuator / Solenoid Supply Error",
+      "touchscreen_message_ka": "ABS სოლენოიდის კვების ხარვეზი",
+      "description_ka": "შეამოწმეთ დამცველები და კონექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ ABS დამცველი."
+    }
+  ]
+}
