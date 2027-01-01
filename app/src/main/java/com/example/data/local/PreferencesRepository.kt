@@ -32,7 +32,9 @@ data class AppSettings(
     val giuuTtsUrl: String = AppConfig.GIUU_TTS_ENDPOINT_URL,
     val ttsEndpointUrl: String = AppConfig.DEFAULT_TTS_ENDPOINT_URL,
     val ttsSpeechSpeed: Float = AppConfig.DEFAULT_TTS_SPEED,
-    val permissionsPrompted: Boolean = false
+    val permissionsPrompted: Boolean = false,
+    val externalDbFolderUri: String = "",
+    val externalDbFolderLabel: String = ""
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -51,6 +53,8 @@ class PreferencesRepository(private val context: Context) {
         val TTS_ENDPOINT_URL = stringPreferencesKey("tscanner_tts_endpoint_url")
         val TTS_SPEECH_SPEED = floatPreferencesKey("tscanner_tts_speech_speed")
         val PERMISSIONS_PROMPTED = booleanPreferencesKey("tscanner_permissions_prompted")
+        val EXTERNAL_DB_FOLDER_URI = stringPreferencesKey("tscanner_external_db_folder_uri")
+        val EXTERNAL_DB_FOLDER_LABEL = stringPreferencesKey("tscanner_external_db_folder_label")
     }
 
     val settingsFlow: Flow<AppSettings> = context.tScannerDataStore.data.map { prefs ->
@@ -83,7 +87,9 @@ class PreferencesRepository(private val context: Context) {
             giuuTtsUrl = giuuUrl,
             ttsEndpointUrl = activeTtsUrl,
             ttsSpeechSpeed = speechSpeed,
-            permissionsPrompted = prefs[Keys.PERMISSIONS_PROMPTED] ?: false
+            permissionsPrompted = prefs[Keys.PERMISSIONS_PROMPTED] ?: false,
+            externalDbFolderUri = prefs[Keys.EXTERNAL_DB_FOLDER_URI].orEmpty(),
+            externalDbFolderLabel = prefs[Keys.EXTERNAL_DB_FOLDER_LABEL].orEmpty()
         )
     }
 
@@ -154,6 +160,20 @@ class PreferencesRepository(private val context: Context) {
     suspend fun markPermissionsPrompted() {
         context.tScannerDataStore.edit { prefs ->
             prefs[Keys.PERMISSIONS_PROMPTED] = true
+        }
+    }
+
+    suspend fun saveExternalDbFolder(uri: String, label: String) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.EXTERNAL_DB_FOLDER_URI] = uri.trim()
+            prefs[Keys.EXTERNAL_DB_FOLDER_LABEL] = label.trim()
+        }
+    }
+
+    suspend fun clearExternalDbFolder() {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.EXTERNAL_DB_FOLDER_URI] = ""
+            prefs[Keys.EXTERNAL_DB_FOLDER_LABEL] = ""
         }
     }
 

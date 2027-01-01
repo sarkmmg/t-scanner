@@ -88,7 +88,7 @@ fun ScannerScreen(
     createCameraUri: () -> Pair<Uri, File>,
     onSelectVehicle: (Long) -> Unit,
     onQuickAddVehicleByVin: (rawVin: String, customName: String, onComplete: (Boolean, String?) -> Unit) -> Unit,
-    onStartOneTimeSession: (model: String, year: String) -> Unit,
+    onStartOneTimeSession: (brand: String, model: String, year: String) -> Unit,
     onClearVehicleSession: () -> Unit,
     onOpenSettings: () -> Unit,
     onAddPhotos: (List<Uri>) -> Unit,
@@ -155,7 +155,7 @@ fun ScannerScreen(
 
     val unifiedInputText = draft.userNotes.ifEmpty { draft.manualCodes }
     val hasExtractedCodes = remember(unifiedInputText) {
-        TeslaAlertsKnowledgeBase.extractTeslaCodes(unifiedInputText).isNotEmpty()
+        TeslaAlertsKnowledgeBase.extractDiagnosticCodes(unifiedInputText).isNotEmpty()
     }
     val isFollowUpMode = activeScan != null &&
         draft.photoPaths.isEmpty() &&
@@ -377,13 +377,13 @@ fun ScannerScreen(
                                     modifier = Modifier.size(28.dp)
                                 )
                                 Text(
-                                    text = "მზადაა Tesla დიაგნოსტიკისთვის",
+                                    text = "მზადაა AI ავტო დიაგნოსტიკისთვის",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = TextPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "დააჭირე „+“ ღილაკს ფოტოს, სქრინშოტების ან სწრაფი კოდების დასამატებლად, ან ჩაწერე კოდი (მაგ. GTW_w072) ქვედა ველში — ოფლაინ ბაზა მყისიერად გიპასუხებს.",
+                                    text = "დააჭირე „+“ ღილაკს ფოტოს, სქრინშოტების ან სწრაფი კოდების დასამატებლად, ან ჩაწერე კოდი (მაგ. P0300, U0100, GTW_w072) ქვედა ველში — ოფლაინ ბაზები მყისიერად გიპასუხებს.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextSecondary
                                 )
@@ -397,6 +397,19 @@ fun ScannerScreen(
         }
 
         // Pinned Unified ChatGPT/Gemini-Style Bottom Composer
+        val quickCodes = remember(activeVehicle) {
+            when {
+                activeVehicle == null -> listOf(
+                    "P0300", "P0420", "U0100", "C0035",
+                    "GTW_w072", "BMS_a064", "VCFRONT_a192", "BMS_a079"
+                )
+                activeVehicle.isTesla() -> listOf(
+                    "GTW_w072", "BMS_a064", "VCFRONT_a192", "BMS_a079",
+                    "DI_a138", "THC_a001", "CP_a051", "APP_w048"
+                )
+                else -> com.example.data.model.VehicleBrandCatalog.QUICK_OBD2_CODES
+            }
+        }
         Box(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
@@ -408,6 +421,7 @@ fun ScannerScreen(
                 isFollowUpMode = isFollowUpMode,
                 isBusy = isBusy,
                 canSubmit = canSubmit,
+                quickCodes = quickCodes,
                 onInputTextChange = { text ->
                     onUpdateUserNotes(text)
                     if (text.isEmpty() && draft.manualCodes.isNotEmpty()) {
@@ -446,9 +460,9 @@ fun ScannerScreen(
                     onComplete(ok, err)
                 }
             },
-            onStartOneTimeSession = { model, year ->
+            onStartOneTimeSession = { brand, model, year ->
                 quotedText = null
-                onStartOneTimeSession(model, year)
+                onStartOneTimeSession(brand, model, year)
             },
             onDismiss = { showVehiclePicker = false }
         )

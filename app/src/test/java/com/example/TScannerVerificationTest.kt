@@ -500,4 +500,238 @@ class TScannerVerificationTest {
             com.example.data.local.TeslaAlertsKnowledgeBase.resolveVoltageArchitecture(oneTimeCybertruck)
         )
     }
+
+    @Test
+    fun `bottom navigation has exactly three tabs merging Garage and History`() {
+        val tabs = com.example.ui.AppTab.entries
+        assertEquals(3, tabs.size)
+        assertEquals(
+            listOf(com.example.ui.AppTab.SCANNER, com.example.ui.AppTab.GARAGE, com.example.ui.AppTab.SETTINGS),
+            tabs
+        )
+        assertEquals("სკანერი", com.example.ui.AppTab.SCANNER.label)
+        assertEquals("გარაჟი", com.example.ui.AppTab.GARAGE.label)
+        assertEquals("პარამეტრები", com.example.ui.AppTab.SETTINGS.label)
+    }
+
+    @Test
+    fun `multi-brand catalog supports Tesla BMW Mercedes-Benz and other brands with canonical DB filenames and WMI detection`() {
+        val catalog = com.example.data.model.VehicleBrandCatalog
+        assertEquals(
+            listOf("Tesla", "BMW", "Mercedes-Benz"),
+            catalog.POPULAR_BRANDS.map { it.name }
+        )
+        assertEquals("generic_obd2_ka.json", catalog.GENERIC_OBD2_OPTION.canonicalDbFileName)
+        assertEquals("bmw_alerts_ka.json", catalog.canonicalDbFileNameForBrand("BMW"))
+        assertEquals("mercedes_alerts_ka.json", catalog.canonicalDbFileNameForBrand("Mercedes-Benz"))
+        assertEquals("toyota_alerts_ka.json", catalog.canonicalDbFileNameForBrand("Toyota"))
+
+        assertEquals("BMW", catalog.detectBrandFromVin("WBA8E9G50GNU12345"))
+        assertEquals("Mercedes-Benz", catalog.detectBrandFromVin("WDDWF4KB7FR123456"))
+        assertEquals("Toyota", catalog.detectBrandFromVin("JTDKN3DU5A0123456"))
+        assertEquals("Tesla", catalog.detectBrandFromVin("5YJ3E1EA1MF000123"))
+
+        val bmwOneTime = TeslaVinDecoder.createOneTimeVehicle("BMW", "X5", "2022")
+        assertTrue(bmwOneTime.id < 0L)
+        assertEquals("BMW", bmwOneTime.resolvedBrand())
+        assertFalse(bmwOneTime.isTesla())
+        assertEquals("X5", bmwOneTime.displayModelWithoutBrand())
+    }
+
+    @Test
+    fun `diagnostic code extractor captures both OBD2 P B C U codes and Tesla ECU codes`() {
+        val extracted = com.example.data.local.TeslaAlertsKnowledgeBase.extractDiagnosticCodes(
+            "შეცდომები: P0300, U0100, C0035, B0001 და GTW_w072_updateFailure"
+        )
+        assertTrue("P0300" in extracted)
+        assertTrue("U0100" in extracted)
+        assertTrue("C0035" in extracted)
+        assertTrue("B0001" in extracted)
+        assertTrue("GTW_w072_updateFailure" in extracted)
+    }
+
+    @Test
+    fun `external code database parser handles array map and flat string JSON schemas`() {
+        val arraySchema = """
+            {
+              "codes": [
+                {
+                  "code": "P0300",
+                  "title_ka": "ცილინდრებში არეული აალება",
+                  "description_ka": "ძრავში დაფიქსირდა შემთხვევითი მისფაიერი.",
+                  "fix_steps_ka": "შეამოწმეთ სანთლები და კოჭები.",
+                  "severity": "critical"
+                }
+              ]
+            }
+        """.trimIndent()
+        val parsedArray = com.example.data.local.ExternalCodeDatabaseManager.parseExternalJson(
+            rawJson = arraySchema,
+            brandName = "Generic OBD2",
+            brandSlug = "generic_obd2",
+            fileName = "generic_obd2_ka.json"
+        )
+        assertEquals(1, parsedArray.codeCount)
+        assertEquals("ცილინდრებში არეული აალება", parsedArray.byCode["P0300"]?.touchscreenMessageKa)
+
+        val flatMapSchema = """
+            {
+              "2A87": "BMW VANOS გამშვები სარქვლის მექანიკური ხარვეზი",
+              "2AAF": "საწვავის ტუმბოს წნევის შეუსაბამობა"
+            }
+        """.trimIndent()
+        val parsedFlat = com.example.data.local.ExternalCodeDatabaseManager.parseExternalJson(
+            rawJson = flatMapSchema,
+            brandName = "BMW",
+            brandSlug = "bmw",
+            fileName = "bmw_alerts_ka.json"
+        )
+        assertEquals(2, parsedFlat.codeCount)
+        assertTrue(parsedFlat.byCode["2A87"]?.descriptionKa?.contains("VANOS") == true)
+    }
+
+    @Test
+    fun `all five bundled offline JSON assets are registered and combine Generic OBD2 plus brand DB including Toyota Lexus`() {
+        val mgr = com.example.data.local.ExternalCodeDatabaseManager
+        val bundledFiles = mgr.BUNDLED_ASSET_DATABASES.map { it.assetFileName }
+        assertEquals(
+            listOf(
+                "generic_obd2_ka.json",
+                "tesla_master_alerts_ka.json",
+                "bmw_alerts_ka.json",
+                "mercedes_alerts_ka.json",
+                "toyota_alerts_ka.json"
+            ),
+            bundledFiles
+        )
+
+        val genericDb = mgr.parseExternalJson(
+            rawJson = """
+                {
+                  "metadata": { "schema_version": "2.0.0", "name_ka": "Generic OBD2" },
+                  "diagnostic_patterns": [
+                    {
+                      "pattern_id": "obd2_lean_misfire",
+                      "title_ka": "ღარიბი ნარევი და აალების გამოტოვება",
+                      "related_codes": ["P0171", "P0300"],
+                      "analysis_ka": "ჰაერის გაჟონვა იწვევს P0171 და თანმდევ P0300 მისფაიერს.",
+                      "recommended_steps_ka": ["შეამოწმეთ ვაკუუმის მილები", "შეამოწმეთ MAF სენსორი"]
+                    }
+                  ],
+                  "codes": [
+                    {
+                      "code": "P0171",
+                      "ecu": "ECM",
+                      "severity": "warning",
+                      "touchscreen_message_ka": "ღარიბი ნარევი (Bank 1)",
+                      "description_ka": "საწვავ-ჰაერის ნარევი ზედმეტად ღარიბია.",
+                      "fix_steps_ka": ["შეამოწმეთ ჰაერის შეწოვა", "გაწმინდეთ MAF სენსორი"]
+                    }
+                  ]
+                }
+            """.trimIndent(),
+            brandName = "Generic OBD2",
+            brandSlug = "generic_obd2",
+            fileName = "generic_obd2_ka.json",
+            isBundled = true
+        )
+
+        val toyotaDb = mgr.parseExternalJson(
+            rawJson = """
+                {
+                  "metadata": { "schema_version": "2.0.0", "name_ka": "Toyota / Lexus" },
+                  "diagnostic_patterns": [
+                    {
+                      "pattern_id": "toyota_vsc_check_engine",
+                      "title_ka": "Toyota/Lexus VSC გათიშვა ძრავის შეცდომის გამო",
+                      "related_codes": ["C1201", "P0171"],
+                      "analysis_ka": "C1201 არის თანმდევი (დომინო) კოდი, რომელიც ჩნდება ძრავის Check Engine შეცდომისას.",
+                      "recommended_steps_ka": ["პირველ რიგში მოაგვარეთ P0171 ძრავის შეცდომა"]
+                    }
+                  ],
+                  "codes": [
+                    {
+                      "code": "C1201",
+                      "ecu": "ABS/VSC",
+                      "severity": "warning",
+                      "touchscreen_message_ka": "ძრავის მართვის სისტემის გაუმართაობა (VSC)",
+                      "description_ka": "ABS/VSC ბლოკმა მიიღო ძრავის შეცდომის სიგნალი ECM-დან.",
+                      "fix_steps_ka": "წაიკითხეთ და მოაგვარეთ ECM-ის ძირითადი კოდი."
+                    }
+                  ]
+                }
+            """.trimIndent(),
+            brandName = "Toyota / Lexus",
+            brandSlug = "toyota",
+            fileName = "toyota_alerts_ka.json",
+            isBundled = true
+        )
+
+        val bmwDb = mgr.parseExternalJson(
+            rawJson = """
+                {
+                  "metadata": { "schema_version": "2.0.0", "name_ka": "BMW" },
+                  "diagnostic_patterns": [],
+                  "codes": [
+                    {
+                      "code": "2A87",
+                      "ecu": "DME",
+                      "severity": "critical",
+                      "touchscreen_message_ka": "VANOS გამშვები სარქვლის ხარვეზი",
+                      "description_ka": "BMW VANOS სოლენოიდი გაჭედილია.",
+                      "fix_steps_ka": "გაწმინდეთ ან შეცვალეთ VANOS სოლენოიდი."
+                    }
+                  ]
+                }
+            """.trimIndent(),
+            brandName = "BMW",
+            brandSlug = "bmw",
+            fileName = "bmw_alerts_ka.json",
+            isBundled = true
+        )
+
+        val allDbs = listOf(genericDb, toyotaDb, bmwDb)
+
+        // Lexus vehicle MUST match BOTH toyota_alerts_ka.json (C1201) AND generic_obd2_ka.json (P0171), but NOT BMW (2A87)
+        val lexusVehicle = TeslaVinDecoder.createOneTimeVehicle("Lexus", "RX", "2021")
+        val lexusLookup = mgr.lookupFromParsedDatabases(
+            allParsed = allDbs,
+            rawText = "P0171, C1201, 2A87",
+            explicitCodes = emptyList(),
+            vehicle = lexusVehicle
+        )
+        val lexusCodes = lexusLookup.matches.map { it.entry.code }.toSet()
+        assertTrue("P0171" in lexusCodes)
+        assertTrue("C1201" in lexusCodes)
+        assertFalse("2A87" in lexusCodes)
+        assertTrue(lexusLookup.matchedPatterns.any { it.patternId == "obd2_lean_misfire" })
+        assertTrue(lexusLookup.matchedPatterns.any { it.patternId == "toyota_vsc_check_engine" })
+
+        val geminiContext = com.example.data.local.TeslaAlertsKnowledgeBase.buildCompactGeminiContext(
+            bundle = com.example.data.local.OfflineLookupBundle(
+                matches = lexusLookup.matches,
+                matchedPatterns = lexusLookup.matchedPatterns,
+                voltageArchitecture = "12V",
+                totalCodesInDb = lexusLookup.totalExternalCodes
+            ),
+            vehicle = lexusVehicle
+        )
+        assertTrue(geminiContext.contains("Lexus"))
+        assertTrue(geminiContext.contains("P0171"))
+        assertTrue(geminiContext.contains("C1201"))
+        assertTrue(geminiContext.contains("toyota_vsc_check_engine"))
+
+        // BMW vehicle MUST match BOTH bmw_alerts_ka.json (2A87) AND generic_obd2_ka.json (P0171), but NOT Toyota (C1201)
+        val bmwVehicle = TeslaVinDecoder.createOneTimeVehicle("BMW", "X5", "2022")
+        val bmwLookup = mgr.lookupFromParsedDatabases(
+            allParsed = allDbs,
+            rawText = "2A87, P0171, C1201",
+            explicitCodes = emptyList(),
+            vehicle = bmwVehicle
+        )
+        val bmwCodes = bmwLookup.matches.map { it.entry.code }.toSet()
+        assertTrue("2A87" in bmwCodes)
+        assertTrue("P0171" in bmwCodes)
+        assertFalse("C1201" in bmwCodes)
+    }
 }

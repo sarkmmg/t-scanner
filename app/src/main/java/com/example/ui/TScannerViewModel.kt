@@ -12,7 +12,9 @@ import com.example.BuildConfig
 import com.example.data.TScannerRepository
 import com.example.data.local.AppSettings
 import com.example.data.local.DiagnosticScanEntity
+import com.example.data.local.LoadedCodeDatabaseInfo
 import com.example.data.local.OfflineLookupBundle
+import com.example.data.local.TeslaAlertsKnowledgeBase
 import com.example.data.local.VehicleEntity
 import com.example.data.local.VisualGuideEntry
 import com.example.data.model.ApkDownloadState
@@ -20,6 +22,8 @@ import com.example.data.model.DecodedVehicleDraft
 import com.example.data.model.DiagnosticJsonCodec
 import com.example.data.model.ScanStatus
 import com.example.data.model.UpdateCheckResult
+import com.example.data.model.VehicleBrandCatalog
+import com.example.data.model.VehicleBrandOption
 import com.example.data.util.ApkInstallLaunchResult
 import com.example.data.util.ApkInstaller
 import com.example.data.util.TeslaVinDecoder
@@ -44,7 +48,6 @@ private const val TAG = "TScannerViewModel"
 enum class AppTab(val label: String) {
     SCANNER("სკანერი"),
     GARAGE("გარაჟი"),
-    HISTORY("ისტორია"),
     SETTINGS("პარამეტრები")
 }
 
@@ -126,6 +129,9 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     private val _vehicleEditor = MutableStateFlow(VehicleEditorState())
     val vehicleEditor: StateFlow<VehicleEditorState> = _vehicleEditor.asStateFlow()
 
+    private val _selectedGarageVehicleId = MutableStateFlow<Long?>(null)
+    val selectedGarageVehicleId: StateFlow<Long?> = _selectedGarageVehicleId.asStateFlow()
+
     private val _selectedHistoryScanId = MutableStateFlow<Long?>(null)
     val selectedHistoryScanId: StateFlow<Long?> = _selectedHistoryScanId.asStateFlow()
 
@@ -155,6 +161,12 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     private val _isAlertsDbLoaded = MutableStateFlow(false)
     val isAlertsDbLoaded: StateFlow<Boolean> = _isAlertsDbLoaded.asStateFlow()
 
+    private val _loadedCodeDatabases = MutableStateFlow<List<LoadedCodeDatabaseInfo>>(emptyList())
+    val loadedCodeDatabases: StateFlow<List<LoadedCodeDatabaseInfo>> = _loadedCodeDatabases.asStateFlow()
+
+    private val _isManagingDatabases = MutableStateFlow(false)
+    val isManagingDatabases: StateFlow<Boolean> = _isManagingDatabases.asStateFlow()
+
     private val _offlineLookup = MutableStateFlow(OfflineLookupBundle())
     val offlineLookup: StateFlow<OfflineLookupBundle> = _offlineLookup.asStateFlow()
 
@@ -162,6 +174,7 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             val loaded = repository.alertsKnowledgeBase.ensureLoaded()
             _isAlertsDbLoaded.value = loaded
+            _loadedCodeDatabases.value = repository.scanAndLoadCodeDatabases()
         }
 
         viewModelScope.launch {
@@ -170,11 +183,12 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
                     .map { "${it.manualCodes} ${it.userNotes}" }
                     .distinctUntilChanged(),
                 activeVehicle,
-                _isAlertsDbLoaded
-            ) { rawInput, vehicle, _ ->
+                _isAlertsDbLoaded,
+                _loadedCodeDatabases
+            ) { rawInput, vehicle, _, _ ->
                 rawInput to vehicle
             }.collectLatest { (rawInput, vehicle) ->
-                _offlineLookup.value = repository.alertsKnowledgeBase.lookupFromRawText(
+                _offlineLookup.value = repository.lookupOfflineDiagnostics(
                     rawText = rawInput,
                     vehicle = vehicle
                 )
@@ -211,7 +225,11 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun resolveVisualGuideForCodes(codes: List<String>): VisualGuideEntry? {
+    fun resolveVisualGuideForCodes(
+        codes: List<String>,
+        vehicle: VehicleEntity? = activeVehicle.value
+    ): VisualGuideEntry? {
+        if (vehicle != null && !vehicle.isTesla()) return null
         return repository.alertsKnowledgeBase.resolveVisualGuideCached(codes)
     }
 
@@ -222,6 +240,22 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
 
     fun selectTab(tab: AppTab) {
         _selectedTab.value = tab
+    }
+
+    fun openGarageVehicleDetail(vehicleId: Long) {
+        _selectedHistoryScanId.value = null
+        _selectedGarageVehicleId.value = vehicleId
+    }
+
+    fun closeGarageVehicleDetail() {
+        _selectedHistoryScanId.value = null
+        _selectedGarageVehicleId.value = null
+    }
+
+    fun selectVehicleAndOpenScanner(vehicleId: Long) {
+        selectActiveVehicle(vehicleId)
+        _selectedTab.value = AppTab.SCANNER
+        postMessage("ავტომობილი არჩეულია სკანირებისთვის")
     }
 
     fun consumeSnackbar() {
@@ -240,16 +274,21 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun startOneTimeSession(model: String, year: String) {
+    fun startOneTimeSession(brand: String, model: String, year: String) {
+        val cleanBrand = VehicleBrandCatalog.normalizeBrandName(brand)
         val cleanModel = model.trim()
         val cleanYear = year.trim()
-        if (cleanModel.isBlank() || cleanYear.isBlank()) {
-            postMessage("აირჩიეთ როგორც მოდელი, ისე გამოშვების წელი")
+        if (cleanBrand.isBlank() || cleanModel.isBlank() || cleanYear.isBlank()) {
+            postMessage("აირჩიეთ ბრენდი, მოდელი და გამოშვების წელი")
             return
         }
         clearDraftAndEphemeralInternal()
-        _oneTimeVehicle.value = TeslaVinDecoder.createOneTimeVehicle(cleanModel, cleanYear)
-        postMessage("ერთჯერადი სესია გაიხსნა: $cleanModel $cleanYear (გარაჟში არ ინახება)")
+        _oneTimeVehicle.value = TeslaVinDecoder.createOneTimeVehicle(cleanBrand, cleanModel, cleanYear)
+        postMessage("ერთჯერადი სესია გაიხსნა: $cleanBrand $cleanModel $cleanYear (გარაჟში არ ინახება)")
+    }
+
+    fun startOneTimeSession(model: String, year: String) {
+        startOneTimeSession(VehicleBrandCatalog.BRAND_TESLA, model, year)
     }
 
     fun clearActiveVehicleSession() {
@@ -330,6 +369,7 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
             editingVehicleId = vehicle.id,
             draft = DecodedVehicleDraft(
                 vin = vehicle.vin,
+                brand = vehicle.resolvedBrand(),
                 customName = vehicle.customName,
                 model = vehicle.model,
                 year = vehicle.year,
@@ -439,6 +479,10 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     fun deleteVehicle(vehicleId: Long) {
         viewModelScope.launch {
             repository.deleteVehicle(vehicleId)
+            if (_selectedGarageVehicleId.value == vehicleId) {
+                _selectedGarageVehicleId.value = null
+                _selectedHistoryScanId.value = null
+            }
             postMessage("ავტომობილი წაიშალა გარაჟიდან")
         }
     }
@@ -488,8 +532,8 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun updateUnifiedInput(text: String) {
-        val extractedCodes = com.example.data.local.TeslaAlertsKnowledgeBase
-            .extractTeslaCodes(text)
+        val extractedCodes = TeslaAlertsKnowledgeBase
+            .extractDiagnosticCodes(text)
             .joinToString(", ")
         _scannerDraft.update {
             it.copy(
@@ -512,8 +556,8 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
                 current.contains(code, ignoreCase = true) -> current
                 else -> "$current, $code"
             }
-            val extractedCodes = com.example.data.local.TeslaAlertsKnowledgeBase
-                .extractTeslaCodes(updatedText)
+            val extractedCodes = TeslaAlertsKnowledgeBase
+                .extractDiagnosticCodes(updatedText)
                 .joinToString(", ")
             state.copy(
                 manualCodes = extractedCodes,
@@ -533,8 +577,8 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         _scannerDraft.update { state ->
             val current = state.userNotes.trim()
             val updatedText = if (current.isEmpty()) clean else "$current $clean"
-            val extractedCodes = com.example.data.local.TeslaAlertsKnowledgeBase
-                .extractTeslaCodes(updatedText)
+            val extractedCodes = TeslaAlertsKnowledgeBase
+                .extractDiagnosticCodes(updatedText)
                 .joinToString(", ")
             state.copy(
                 manualCodes = extractedCodes,
@@ -728,6 +772,90 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
             } catch (e: Exception) {
                 Log.e(TAG, "Import failed", e)
                 postMessage(e.localizedMessage ?: "JSON იმპორტი ვერ მოხერხდა")
+            }
+        }
+    }
+
+    // --- External Code Database Manager (SAF) ---
+
+    fun selectExternalDbFolder(treeUri: Uri) {
+        viewModelScope.launch {
+            _isManagingDatabases.value = true
+            try {
+                val (label, list) = repository.selectExternalDbFolder(treeUri)
+                _loadedCodeDatabases.value = list
+                val externalCount = list.count { !it.isBundled }
+                postMessage(
+                    if (externalCount > 0) {
+                        "ფოლდერი არჩეულია ($label) — აღდგა $externalCount გარე ბაზა"
+                    } else {
+                        "ფოლდერი არჩეულია: $label"
+                    }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Select SAF folder failed", e)
+                postMessage(e.localizedMessage ?: "ფოლდერის არჩევა ვერ მოხერხდა")
+            } finally {
+                _isManagingDatabases.value = false
+            }
+        }
+    }
+
+    fun refreshExternalDatabases() {
+        viewModelScope.launch {
+            _isManagingDatabases.value = true
+            try {
+                val list = repository.scanAndLoadCodeDatabases()
+                _loadedCodeDatabases.value = list
+                postMessage("კოდების ბაზები განახლდა (${list.size} ბაზა)")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Refresh external DBs failed", e)
+                postMessage(e.localizedMessage ?: "ბაზების წაკითხვა ვერ მოხერხდა")
+            } finally {
+                _isManagingDatabases.value = false
+            }
+        }
+    }
+
+    fun importExternalCodeDatabase(sourceUri: Uri, brandOption: VehicleBrandOption) {
+        viewModelScope.launch {
+            _isManagingDatabases.value = true
+            try {
+                val (imported, list) = repository.importExternalCodeDatabase(sourceUri, brandOption)
+                _loadedCodeDatabases.value = list
+                postMessage(
+                    "${imported.brandName} ბაზა ჩაიტვირთა (${imported.fileName} • ${imported.codeCount} კოდი)"
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Import external code DB failed", e)
+                postMessage(e.localizedMessage ?: "კოდების ბაზის იმპორტი ვერ მოხერხდა")
+            } finally {
+                _isManagingDatabases.value = false
+            }
+        }
+    }
+
+    fun deleteExternalCodeDatabase(info: LoadedCodeDatabaseInfo) {
+        if (info.isBundled) return
+        viewModelScope.launch {
+            _isManagingDatabases.value = true
+            try {
+                val list = repository.deleteExternalCodeDatabase(info)
+                _loadedCodeDatabases.value = list
+                postMessage("ბაზა წაიშალა: ${info.fileName}")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Delete external code DB failed", e)
+                postMessage(e.localizedMessage ?: "ბაზის წაშლა ვერ მოხერხდა")
+            } finally {
+                _isManagingDatabases.value = false
             }
         }
     }

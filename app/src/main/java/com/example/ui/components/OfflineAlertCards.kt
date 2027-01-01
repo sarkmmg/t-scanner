@@ -117,7 +117,7 @@ fun OfflineKnowledgeResultsSection(
                         color = ElectricCyanContainer
                     ) {
                         Text(
-                            text = "ოფლაინ • ${bundle.totalCodesInDb} Tesla კოდი",
+                            text = "ოფლაინ • ${bundle.totalCodesInDb} კოდი",
                             style = MaterialTheme.typography.labelSmall,
                             color = ElectricCyan,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -414,6 +414,18 @@ private fun OfflineCodeMatchCard(
                     ) {
                         Text(
                             text = "${entry.ecu}: ${match.ecuInfo.nameKa}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextPrimary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                } else if (entry.source.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = ObsidianBackground.copy(alpha = 0.55f)
+                    ) {
+                        Text(
+                            text = entry.source,
                             style = MaterialTheme.typography.labelSmall,
                             color = TextPrimary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)

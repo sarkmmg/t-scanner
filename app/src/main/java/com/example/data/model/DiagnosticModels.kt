@@ -28,6 +28,7 @@ enum class DriveabilityLevel(val key: String, val georgianLabel: String) {
 data class DecodedVehicleDraft(
     val vin: String = "",
     val customName: String = "",
+    val brand: String = "",
     val model: String = "",
     val year: String = "",
     val trim: String = "",

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.NewReleases
@@ -88,9 +89,12 @@ import androidx.compose.ui.unit.sp
 import com.example.BuildConfig
 import com.example.config.AppConfig
 import com.example.data.local.AppSettings
+import com.example.data.local.LoadedCodeDatabaseInfo
 import com.example.data.model.ApkDownloadState
 import com.example.data.model.UpdateCheckResult
+import com.example.data.model.VehicleBrandOption
 import com.example.ui.components.ApkDownloadProgressCard
+import com.example.ui.components.CodeDatabaseManagerContent
 import com.example.ui.components.LockedTextField
 import com.example.ui.theme.BenignGreen
 import com.example.ui.theme.BenignGreenBorder
@@ -114,6 +118,7 @@ import java.util.Locale
 
 private enum class SettingsAccordionSection {
     API_AND_MODEL,
+    CODE_DATABASES,
     TTS_VOICE,
     GITHUB_UPDATES,
     DATABASE_BACKUP
@@ -125,6 +130,8 @@ fun SettingsScreen(
     settings: AppSettings,
     vehicleCount: Int,
     scanCount: Int,
+    loadedCodeDatabases: List<LoadedCodeDatabaseInfo> = emptyList(),
+    isManagingDatabases: Boolean = false,
     updateState: UpdateCheckResult?,
     isCheckingUpdates: Boolean,
     apkDownloadState: ApkDownloadState,
@@ -139,6 +146,10 @@ fun SettingsScreen(
     onSaveTtsSpeed: (Float) -> Unit,
     onTestVoice: (String) -> Unit,
     onStopSpeaking: () -> Unit,
+    onSelectExternalDbFolder: (Uri) -> Unit = {},
+    onRefreshExternalDatabases: () -> Unit = {},
+    onImportExternalCodeDatabase: (Uri, VehicleBrandOption) -> Unit = { _, _ -> },
+    onDeleteExternalCodeDatabase: (LoadedCodeDatabaseInfo) -> Unit = {},
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
     onCheckUpdates: () -> Unit,
@@ -871,7 +882,55 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. Local Database JSON Export & Import Accordion
+            // 4. External Multi-Brand Code Database Manager Accordion
+            item {
+                val totalDbCodes = loadedCodeDatabases.sumOf { it.codeCount }
+                val dbSummarySubtitle = if (loadedCodeDatabases.isEmpty()) {
+                    "ოფლაინ კოდების ბაზები"
+                } else {
+                    "${loadedCodeDatabases.size} ბაზა • $totalDbCodes კოდი"
+                }
+                SettingsAccordionCard(
+                    title = "ბაზების მენეჯერი",
+                    subtitle = dbSummarySubtitle,
+                    icon = Icons.Filled.FolderSpecial,
+                    isExpanded = expandedSection == SettingsAccordionSection.CODE_DATABASES,
+                    onToggle = { toggleSection(SettingsAccordionSection.CODE_DATABASES) },
+                    testTagName = "settings_accordion_code_databases",
+                    badgeContent = {
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = if (settings.externalDbFolderUri.isNotBlank()) BenignGreenContainer else ElectricCyanContainer,
+                            border = BorderStroke(
+                                1.dp,
+                                if (settings.externalDbFolderUri.isNotBlank()) BenignGreenBorder else ElectricCyan.copy(alpha = 0.45f)
+                            )
+                        ) {
+                            Text(
+                                text = "${loadedCodeDatabases.size} ბაზა",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
+                                color = if (settings.externalDbFolderUri.isNotBlank()) BenignGreenText else ElectricCyan,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                ) {
+                    CodeDatabaseManagerContent(
+                        settings = settings,
+                        loadedDatabases = loadedCodeDatabases,
+                        isBusy = isManagingDatabases,
+                        onSelectFolder = onSelectExternalDbFolder,
+                        onRefresh = onRefreshExternalDatabases,
+                        onImportJsonForBrand = onImportExternalCodeDatabase,
+                        onDeleteDatabase = onDeleteExternalCodeDatabase
+                    )
+                }
+            }
+
+            // 5. Local Database JSON Export & Import Accordion
             item {
                 SettingsAccordionCard(
                     title = "ბაზის ექსპორტი / იმპორტი (JSON)",

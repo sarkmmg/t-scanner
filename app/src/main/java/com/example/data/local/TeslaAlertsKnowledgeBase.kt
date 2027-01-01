@@ -498,6 +498,7 @@ class TeslaAlertsKnowledgeBase(private val appContext: Context) {
 
     companion object {
         private val TESLA_CODE_REGEX = Regex("""\b([A-Za-z]{2,12}_[a-zA-Z]\d{3,5}(?:_[A-Za-z0-9]+)?)\b""")
+        private val OBD2_CODE_REGEX = Regex("""\b([PBCUpbcu][0-3][0-9A-Fa-f]{3})\b""")
         private val SHORT_CODE_PREFIX_REGEX = Regex("""^([A-Za-z]{2,12}_[a-zA-Z]\d{3,5})""")
 
         val LOCAL_VISUAL_GUIDE_ASSETS: Map<String, String> = mapOf(
@@ -538,6 +539,26 @@ class TeslaAlertsKnowledgeBase(private val appContext: Context) {
             return result
         }
 
+        fun extractDiagnosticCodes(rawText: String): List<String> {
+            if (rawText.isBlank()) return emptyList()
+            val seen = LinkedHashSet<String>()
+            val result = mutableListOf<String>()
+            TESLA_CODE_REGEX.findAll(rawText).forEach { match ->
+                val value = match.groupValues[1].trim()
+                val key = value.uppercase()
+                if (seen.add(key)) {
+                    result.add(value)
+                }
+            }
+            OBD2_CODE_REGEX.findAll(rawText).forEach { match ->
+                val value = match.groupValues[1].trim().uppercase()
+                if (seen.add(value)) {
+                    result.add(value)
+                }
+            }
+            return result
+        }
+
         fun normalizeShortCode(code: String): String {
             val clean = code.trim()
             val match = SHORT_CODE_PREFIX_REGEX.find(clean)
@@ -545,7 +566,7 @@ class TeslaAlertsKnowledgeBase(private val appContext: Context) {
         }
 
         fun resolveVehiclePlatformKey(vehicle: VehicleEntity?): String? {
-            if (vehicle == null) return null
+            if (vehicle == null || !vehicle.isTesla()) return null
             val modelLower = vehicle.model.lowercase()
             val yearInt = Regex("""\d{4}""").find(vehicle.year)?.value?.toIntOrNull()
             val factoryLower = vehicle.factory.lowercase()
@@ -589,7 +610,10 @@ class TeslaAlertsKnowledgeBase(private val appContext: Context) {
         }
 
         fun resolveVoltageArchitecture(vehicle: VehicleEntity?): String {
-            if (vehicle == null) return "12V Lead-Acid / 16V Li-Ion"
+            if (vehicle == null) return "12V / 16V"
+            if (!vehicle.isTesla()) {
+                return vehicle.lvBatteryType.trim().ifBlank { "12V" }
+            }
             val modelLower = vehicle.model.lowercase()
             val lvLower = vehicle.lvBatteryType.lowercase()
             val yearInt = Regex("""\d{4}""").find(vehicle.year)?.value?.toIntOrNull()
@@ -607,9 +631,11 @@ class TeslaAlertsKnowledgeBase(private val appContext: Context) {
             bundle: OfflineLookupBundle,
             vehicle: VehicleEntity
         ): String = buildString {
-            val platformText = bundle.platformLabelKa ?: "${vehicle.model} ${vehicle.year}"
-            appendLine("პლატფორმა: ${bundle.platformKey ?: "generic"} ($platformText)")
-            appendLine("დაბალი ძაბვის არქიტექტურა: ${bundle.voltageArchitecture}")
+            val brand = vehicle.resolvedBrand()
+            val platformText = bundle.platformLabelKa ?: "$brand ${vehicle.displayModelWithoutBrand()} ${vehicle.year}".trim()
+            appendLine("ბრენდი: $brand")
+            appendLine("პლატფორმა: ${bundle.platformKey ?: "multi-brand"} ($platformText)")
+            appendLine("ელექტრო არქიტექტურა: ${bundle.voltageArchitecture}")
 
             if (bundle.matches.isEmpty() && bundle.matchedPatterns.isEmpty()) {
                 return@buildString
@@ -617,7 +643,7 @@ class TeslaAlertsKnowledgeBase(private val appContext: Context) {
 
             if (bundle.matches.isNotEmpty()) {
                 appendLine()
-                appendLine("ოფიციალური Tesla ბაზის დამთხვევები (${bundle.matches.size} კოდი):")
+                appendLine("ოფლაინ კოდების ბაზის დამთხვევები (${bundle.matches.size} კოდი):")
                 bundle.matches.take(15).forEach { match ->
                     val e = match.entry
                     val ecuLabel = match.ecuInfo?.nameKa?.takeIf { it.isNotBlank() } ?: e.ecu
@@ -626,8 +652,9 @@ class TeslaAlertsKnowledgeBase(private val appContext: Context) {
                     } else {
                         e.code
                     }
-                    appendLine("- $codeLabel | ECU: ${e.ecu} ($ecuLabel) | სიმძიმე: ${match.effectiveSeverity.georgianLabel}")
-                    appendLine("  ეკრანის შეტყობინება: ${match.effectiveTitleKa}")
+                    val sourceTag = e.source.takeIf { it.isNotBlank() }?.let { " | ბაზა: $it" }.orEmpty()
+                    appendLine("- $codeLabel | ECU: ${e.ecu} ($ecuLabel) | სიმძიმე: ${match.effectiveSeverity.georgianLabel}$sourceTag")
+                    appendLine("  შეტყობინება: ${match.effectiveTitleKa}")
                     if (e.descriptionKa.isNotBlank()) {
                         appendLine("  აღწერა: ${e.descriptionKa.take(420)}")
                     }

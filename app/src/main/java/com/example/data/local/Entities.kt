@@ -16,6 +16,7 @@ data class VehicleEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
     val vin: String,
     val customName: String,
+    val brand: String = "",
     val model: String,
     val year: String,
     val trim: String,
@@ -29,6 +30,18 @@ data class VehicleEntity(
     val updatedAt: Long = System.currentTimeMillis()
 ) {
     fun ignoredCodes(): List<String> = DiagnosticJsonCodec.decodeStringList(ignoredCodesJson)
+
+    fun resolvedBrand(): String =
+        com.example.data.model.VehicleBrandCatalog.inferBrand(brand, model, vin)
+
+    fun isTesla(): Boolean =
+        resolvedBrand().equals(com.example.data.model.VehicleBrandCatalog.BRAND_TESLA, ignoreCase = true)
+
+    fun displayModelWithoutBrand(): String {
+        val b = resolvedBrand()
+        if (b.isBlank()) return model
+        return model.removePrefix(b).removePrefix(b.uppercase()).trim().ifBlank { model }
+    }
 }
 
 @Entity(

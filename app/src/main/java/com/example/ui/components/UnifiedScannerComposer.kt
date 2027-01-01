@@ -104,7 +104,8 @@ fun UnifiedScannerComposer(
     onClearQuote: () -> Unit,
     onSubmit: () -> Unit,
     onVoiceError: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    quickCodes: List<String> = COMPOSER_QUICK_CODES
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -578,7 +579,7 @@ fun UnifiedScannerComposer(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    COMPOSER_QUICK_CODES.forEach { code ->
+                    quickCodes.forEach { code ->
                         SuggestionChip(
                             onClick = {
                                 lockedAfterDictation = false

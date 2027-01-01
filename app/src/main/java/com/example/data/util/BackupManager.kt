@@ -37,6 +37,7 @@ class BackupManager(
                 JSONObject().apply {
                     put("vin", v.vin)
                     put("customName", v.customName)
+                    put("brand", v.resolvedBrand())
                     put("model", v.model)
                     put("year", v.year)
                     put("trim", v.trim)
@@ -101,11 +102,15 @@ class BackupManager(
             if (vin.isBlank()) continue
 
             val existing = dao.getVehicleByVin(vin)
+            val rawModel = obj.optString("model", "")
+            val rawBrand = obj.optString("brand", "")
+            val resolvedBrand = com.example.data.model.VehicleBrandCatalog.inferBrand(rawBrand, rawModel, vin)
             val entity = VehicleEntity(
                 id = existing?.id ?: 0L,
                 vin = vin,
-                customName = obj.optString("customName", "Tesla"),
-                model = obj.optString("model", "Tesla"),
+                customName = obj.optString("customName", rawModel.ifBlank { resolvedBrand.ifBlank { "ავტომობილი" } }),
+                brand = resolvedBrand,
+                model = rawModel.ifBlank { resolvedBrand.ifBlank { "უცნობი მოდელი" } },
                 year = obj.optString("year", ""),
                 trim = obj.optString("trim", ""),
                 drivetrain = obj.optString("drivetrain", ""),

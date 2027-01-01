@@ -40,34 +40,72 @@ object TeslaVinDecoder {
         return (2027 downTo minYear).map { it.toString() }
     }
 
-    fun createOneTimeVehicle(model: String, year: String): com.example.data.local.VehicleEntity {
+    fun createOneTimeVehicle(model: String, year: String): com.example.data.local.VehicleEntity =
+        createOneTimeVehicle(
+            brand = com.example.data.model.VehicleBrandCatalog.BRAND_TESLA,
+            model = model,
+            year = year
+        )
+
+    fun createOneTimeVehicle(
+        brand: String,
+        model: String,
+        year: String
+    ): com.example.data.local.VehicleEntity {
+        val cleanBrand = com.example.data.model.VehicleBrandCatalog.normalizeBrandName(brand)
+            .ifBlank { com.example.data.model.VehicleBrandCatalog.BRAND_TESLA }
         val cleanModel = model.trim()
         val cleanYear = year.trim()
         val yearInt = cleanYear.toIntOrNull()
-        val modelChar = when {
-            cleanModel.contains("Cybertruck", ignoreCase = true) -> 'C'
-            cleanModel.contains("Model Y", ignoreCase = true) -> 'Y'
-            cleanModel.contains("Model 3", ignoreCase = true) -> '3'
-            cleanModel.contains("Model X", ignoreCase = true) -> 'X'
-            cleanModel.contains("Model S", ignoreCase = true) -> 'S'
-            else -> 'Y'
+        val isTesla = cleanBrand.equals(com.example.data.model.VehicleBrandCatalog.BRAND_TESLA, ignoreCase = true)
+
+        if (isTesla) {
+            val modelChar = when {
+                cleanModel.contains("Cybertruck", ignoreCase = true) -> 'C'
+                cleanModel.contains("Model Y", ignoreCase = true) -> 'Y'
+                cleanModel.contains("Model 3", ignoreCase = true) -> '3'
+                cleanModel.contains("Model X", ignoreCase = true) -> 'X'
+                cleanModel.contains("Model S", ignoreCase = true) -> 'S'
+                else -> 'Y'
+            }
+            val fullModelName = if (cleanModel.startsWith("Tesla", ignoreCase = true)) {
+                cleanModel
+            } else {
+                "Tesla $cleanModel"
+            }
+            return com.example.data.local.VehicleEntity(
+                id = ONE_TIME_VEHICLE_ID,
+                vin = ONE_TIME_VIN_MARKER,
+                customName = "$cleanModel $cleanYear".trim(),
+                brand = cleanBrand,
+                model = fullModelName,
+                year = cleanYear,
+                trim = "ერთჯერადი სესია",
+                drivetrain = if (modelChar == 'C') "Dual / Tri-Motor AWD" else "RWD / AWD",
+                heatPump = decodeHeatPump(modelChar, yearInt),
+                hvBatteryType = "ლითიუმ-იონური (HV)",
+                lvBatteryType = decodeLvBattery(modelChar, yearInt),
+                factory = ""
+            )
         }
-        val fullModelName = if (cleanModel.startsWith("Tesla", ignoreCase = true)) {
+
+        val displayModel = if (cleanModel.startsWith(cleanBrand, ignoreCase = true)) {
             cleanModel
         } else {
-            "Tesla $cleanModel"
+            "$cleanBrand $cleanModel".trim()
         }
         return com.example.data.local.VehicleEntity(
             id = ONE_TIME_VEHICLE_ID,
             vin = ONE_TIME_VIN_MARKER,
-            customName = "$cleanModel $cleanYear".trim(),
-            model = fullModelName,
+            customName = "$displayModel $cleanYear".trim(),
+            brand = cleanBrand,
+            model = cleanModel.ifBlank { displayModel },
             year = cleanYear,
             trim = "ერთჯერადი სესია",
-            drivetrain = if (modelChar == 'C') "Dual / Tri-Motor AWD" else "RWD / AWD",
-            heatPump = decodeHeatPump(modelChar, yearInt),
-            hvBatteryType = "ლითიუმ-იონური (HV)",
-            lvBatteryType = decodeLvBattery(modelChar, yearInt),
+            drivetrain = "სტანდარტული",
+            heatPump = "სტანდარტული / OBD2",
+            hvBatteryType = "სტანდარტული / ჰიბრიდი / EV",
+            lvBatteryType = "12V სისტემა",
             factory = ""
         )
     }
@@ -95,6 +133,26 @@ object TeslaVinDecoder {
 
         val yearInt = decodeModelYear(yearChar)
         val yearStr = yearInt?.toString() ?: "უცნობი"
+        val detectedBrand = com.example.data.model.VehicleBrandCatalog.detectBrandFromVin(vin).orEmpty()
+
+        if (wmi !in TESLA_WMIS) {
+            return DecodedVehicleDraft(
+                vin = vin,
+                customName = listOf(detectedBrand.ifBlank { "ავტომობილი" }, yearInt?.toString().orEmpty())
+                    .filter { it.isNotBlank() }
+                    .joinToString(" "),
+                brand = detectedBrand,
+                model = detectedBrand,
+                year = yearStr,
+                trim = "",
+                drivetrain = "",
+                heatPump = "",
+                hvBatteryType = "",
+                lvBatteryType = "12V",
+                factory = "",
+                sourceNote = "ლოკალური VIN დეკოდერი"
+            )
+        }
 
         val model = when (modelChar) {
             'S' -> "Tesla Model S"
@@ -103,7 +161,7 @@ object TeslaVinDecoder {
             'Y' -> "Tesla Model Y"
             'C' -> "Tesla Cybertruck"
             'R' -> "Tesla Roadster"
-            else -> if (wmi in TESLA_WMIS) "Tesla" else "უცნობი მოდელი"
+            else -> "Tesla"
         }
 
         val factory = when {
@@ -123,6 +181,7 @@ object TeslaVinDecoder {
         return DecodedVehicleDraft(
             vin = vin,
             customName = "$model ${yearInt ?: ""}".trim(),
+            brand = com.example.data.model.VehicleBrandCatalog.BRAND_TESLA,
             model = model,
             year = yearStr,
             trim = trim,

@@ -236,10 +236,11 @@ fun ScannerVehicleSelectorBar(
                             }
                             Text(
                                 text = if (isOneTimeSession) {
-                                    "${activeVehicle.lvBatteryType} • გარაჟში არ ინახება"
+                                    "${activeVehicle.resolvedBrand()} • გარაჟში არ ინახება"
                                 } else {
-                                    val cleanModel = activeVehicle.model.removePrefix("Tesla ").trim()
-                                    "$cleanModel ${activeVehicle.year} • ${activeVehicle.vin.takeLast(6)}"
+                                    val brand = activeVehicle.resolvedBrand()
+                                    val cleanModel = activeVehicle.displayModelWithoutBrand()
+                                    "$brand $cleanModel ${activeVehicle.year} • ${activeVehicle.vin.takeLast(6)}"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextSecondary,
@@ -326,7 +327,7 @@ fun VehicleSelectorBottomSheet(
     isOneTimeSession: Boolean,
     onSelectGarageVehicle: (Long) -> Unit,
     onQuickAddVehicleByVin: (rawVin: String, customName: String, onComplete: (Boolean, String?) -> Unit) -> Unit,
-    onStartOneTimeSession: (model: String, year: String) -> Unit,
+    onStartOneTimeSession: (brand: String, model: String, year: String) -> Unit,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -347,13 +348,20 @@ fun VehicleSelectorBottomSheet(
     var vinError by remember { mutableStateOf<String?>(null) }
     var showVinCameraScanner by remember { mutableStateOf(false) }
 
-    // Mode 3 (One-Time) local state
+    // Mode 3 (One-Time Multi-Brand) local state
+    var selectedBrand by remember {
+        mutableStateOf(
+            if (isOneTimeSession && activeVehicle != null) {
+                activeVehicle.resolvedBrand()
+            } else {
+                ""
+            }
+        )
+    }
     var selectedModel by remember {
         mutableStateOf(
             if (isOneTimeSession && activeVehicle != null) {
-                TeslaVinDecoder.ONE_TIME_MODELS.firstOrNull {
-                    activeVehicle.model.contains(it, ignoreCase = true)
-                }.orEmpty()
+                activeVehicle.displayModelWithoutBrand()
             } else {
                 ""
             }
@@ -364,6 +372,7 @@ fun VehicleSelectorBottomSheet(
             if (isOneTimeSession && activeVehicle != null) activeVehicle.year else ""
         )
     }
+    var brandDropdownExpanded by remember { mutableStateOf(false) }
     var modelDropdownExpanded by remember { mutableStateOf(false) }
     var yearDropdownExpanded by remember { mutableStateOf(false) }
 
@@ -485,7 +494,7 @@ fun VehicleSelectorBottomSheet(
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "დაამატეთ Tesla VIN კოდით გარაჟში, ან გახსენით ერთჯერადი სესია მოდელით და წლით.",
+                                    text = "დაამატეთ ავტომობილი VIN კოდით გარაჟში, ან გახსენით ერთჯერადი სესია ბრენდით, მოდელით და წლით.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextSecondary
                                 )
@@ -522,6 +531,8 @@ fun VehicleSelectorBottomSheet(
                             )
                             vehicles.forEach { vehicle ->
                                 val isSelected = !isOneTimeSession && vehicle.id == activeVehicle?.id
+                                val brand = vehicle.resolvedBrand()
+                                val cleanModel = vehicle.displayModelWithoutBrand()
                                 Surface(
                                     onClick = {
                                         onSelectGarageVehicle(vehicle.id)
@@ -548,22 +559,39 @@ fun VehicleSelectorBottomSheet(
                                             modifier = Modifier.weight(1f),
                                             verticalArrangement = Arrangement.spacedBy(4.dp)
                                         ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Surface(
+                                                    shape = RoundedCornerShape(6.dp),
+                                                    color = if (isSelected) ObsidianBackground.copy(alpha = 0.5f) else ElectricCyanContainer
+                                                ) {
+                                                    Text(
+                                                        text = brand,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontSize = 10.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = ElectricCyan,
+                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                    )
+                                                }
+                                                Text(
+                                                    text = vehicle.customName,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    color = if (isSelected) ElectricCyan else TextPrimary,
+                                                    fontWeight = FontWeight.Bold,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
                                             Text(
-                                                text = vehicle.customName,
-                                                style = MaterialTheme.typography.titleSmall,
-                                                color = if (isSelected) ElectricCyan else TextPrimary,
-                                                fontWeight = FontWeight.Bold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = "${vehicle.model} ${vehicle.year} • ${vehicle.trim}",
+                                                text = "$cleanModel ${vehicle.year} • VIN ...${vehicle.vin.takeLast(6)}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = TextSecondary,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
-                                            TeslaCodeBadge(code = vehicle.vin)
                                         }
                                         if (isSelected) {
                                             Icon(
@@ -583,7 +611,7 @@ fun VehicleSelectorBottomSheet(
                 VehicleSelectorMode.VIN -> {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            text = "შეიყვანეთ ან კამერით დაასკანერეთ VIN კოდი — პროფილი ავტომატურად გაიშიფრება და მუდმივად შეინახება გარაჟში.",
+                            text = "შეიყვანეთ ან კამერით დაასკანერეთ ნებისმიერი ბრენდის VIN კოდი — პროფილი ავტომატურად გაიშიფრება და მუდმივად შეინახება გარაჟში.",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -598,7 +626,7 @@ fun VehicleSelectorBottomSheet(
                                 .fillMaxWidth()
                                 .testTag("selector_vin_input"),
                             label = { Text("VIN კოდი (17 სიმბოლო)") },
-                            placeholder = { Text("მაგ. 5YJYGDEE9MF123456") },
+                            placeholder = { Text("მაგ. WBA..., WDD..., 5YJ...") },
                             supportingText = { Text("${vinInput.length} / 17 სიმბოლო") },
                             singleLine = true,
                             enabled = !isSavingVin,
@@ -637,7 +665,7 @@ fun VehicleSelectorBottomSheet(
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
                                     Text(
-                                        text = "${localPreview.model} ${localPreview.year}",
+                                        text = "${localPreview.brand.ifBlank { "ავტომობილი" }} • ${localPreview.model} ${localPreview.year}".trim(),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = ElectricCyan,
                                         fontWeight = FontWeight.Bold
@@ -658,7 +686,7 @@ fun VehicleSelectorBottomSheet(
                                 .fillMaxWidth()
                                 .testTag("selector_vin_custom_name"),
                             label = { Text("სახელი გარაჟში (არასავალდებულო)") },
-                            placeholder = { Text("მაგ. ჩემი Model Y") },
+                            placeholder = { Text("მაგ. ჩემი BMW X5 ან Model Y") },
                             singleLine = true,
                             enabled = !isSavingVin
                         )
@@ -712,12 +740,14 @@ fun VehicleSelectorBottomSheet(
                 }
 
                 VehicleSelectorMode.ONE_TIME -> {
-                    val availableYears = remember(selectedModel) {
-                        if (selectedModel.isBlank()) {
-                            TeslaVinDecoder.availableYearsForModel("")
-                        } else {
-                            TeslaVinDecoder.availableYearsForModel(selectedModel)
-                        }
+                    val suggestedModels = remember(selectedBrand) {
+                        com.example.data.model.VehicleBrandCatalog.popularModelsForBrand(selectedBrand)
+                    }
+                    val availableYears = remember(selectedBrand, selectedModel) {
+                        com.example.data.model.VehicleBrandCatalog.availableYearsForBrandAndModel(
+                            selectedBrand,
+                            selectedModel
+                        )
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -735,7 +765,71 @@ fun VehicleSelectorBottomSheet(
                             )
                         }
 
-                        // Model Dropdown (Required)
+                        // 1. Brand Dropdown (Popular: Tesla, BMW, Mercedes-Benz highlighted at top)
+                        ExposedDropdownMenuBox(
+                            expanded = brandDropdownExpanded,
+                            onExpandedChange = { brandDropdownExpanded = !brandDropdownExpanded },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            OutlinedTextField(
+                                value = selectedBrand,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("ბრენდი *") },
+                                placeholder = { Text("აირჩიეთ ბრენდი (Tesla, BMW, Mercedes-Benz...)") },
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = brandDropdownExpanded)
+                                },
+                                modifier = Modifier
+                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .fillMaxWidth()
+                                    .testTag("onetime_brand_dropdown"),
+                                singleLine = true
+                            )
+                            ExposedDropdownMenu(
+                                expanded = brandDropdownExpanded,
+                                onDismissRequest = { brandDropdownExpanded = false },
+                                containerColor = ElevatedSurface
+                            ) {
+                                com.example.data.model.VehicleBrandCatalog.POPULAR_BRANDS.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = option.name,
+                                                color = ElectricCyan,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        },
+                                        onClick = {
+                                            if (selectedBrand != option.name) {
+                                                selectedBrand = option.name
+                                                selectedModel = ""
+                                                selectedYear = ""
+                                            }
+                                            brandDropdownExpanded = false
+                                        },
+                                        modifier = Modifier.testTag("onetime_brand_option_${option.slug}")
+                                    )
+                                }
+                                HorizontalDivider(color = BorderSubtle)
+                                com.example.data.model.VehicleBrandCatalog.OTHER_BRANDS.forEach { option ->
+                                    DropdownMenuItem(
+                                        text = { Text(option.name, color = TextPrimary) },
+                                        onClick = {
+                                            if (selectedBrand != option.name) {
+                                                selectedBrand = option.name
+                                                selectedModel = ""
+                                                selectedYear = ""
+                                            }
+                                            brandDropdownExpanded = false
+                                        },
+                                        modifier = Modifier.testTag("onetime_brand_option_${option.slug}")
+                                    )
+                                }
+                            }
+                        }
+
+                        // 2. Model Selector (dropdown suggestions + editable custom model text)
                         ExposedDropdownMenuBox(
                             expanded = modelDropdownExpanded,
                             onExpandedChange = { modelDropdownExpanded = !modelDropdownExpanded },
@@ -743,42 +837,49 @@ fun VehicleSelectorBottomSheet(
                         ) {
                             OutlinedTextField(
                                 value = selectedModel,
-                                onValueChange = {},
-                                readOnly = true,
+                                onValueChange = { selectedModel = it },
                                 label = { Text("მოდელი *") },
-                                placeholder = { Text("აირჩიეთ Tesla-ს მოდელი") },
+                                placeholder = {
+                                    Text(
+                                        if (selectedBrand.isBlank()) "აირჩიეთ ან ჩაწერეთ მოდელი"
+                                        else "მაგ. ${suggestedModels.firstOrNull().orEmpty()}"
+                                    )
+                                },
                                 trailingIcon = {
                                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = modelDropdownExpanded)
                                 },
                                 modifier = Modifier
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
                                     .fillMaxWidth()
                                     .testTag("onetime_model_dropdown"),
                                 singleLine = true
                             )
-                            ExposedDropdownMenu(
-                                expanded = modelDropdownExpanded,
-                                onDismissRequest = { modelDropdownExpanded = false },
-                                containerColor = ElevatedSurface
-                            ) {
-                                TeslaVinDecoder.ONE_TIME_MODELS.forEach { modelOption ->
-                                    DropdownMenuItem(
-                                        text = { Text(modelOption, color = TextPrimary) },
-                                        onClick = {
-                                            selectedModel = modelOption
-                                            val validYears = TeslaVinDecoder.availableYearsForModel(modelOption)
-                                            if (selectedYear !in validYears) {
-                                                selectedYear = ""
-                                            }
-                                            modelDropdownExpanded = false
-                                        },
-                                        modifier = Modifier.testTag("onetime_model_option_$modelOption")
-                                    )
+                            if (suggestedModels.isNotEmpty()) {
+                                ExposedDropdownMenu(
+                                    expanded = modelDropdownExpanded,
+                                    onDismissRequest = { modelDropdownExpanded = false },
+                                    containerColor = ElevatedSurface
+                                ) {
+                                    suggestedModels.forEach { modelOption ->
+                                        DropdownMenuItem(
+                                            text = { Text(modelOption, color = TextPrimary) },
+                                            onClick = {
+                                                selectedModel = modelOption
+                                                val validYears = com.example.data.model.VehicleBrandCatalog
+                                                    .availableYearsForBrandAndModel(selectedBrand, modelOption)
+                                                if (selectedYear !in validYears) {
+                                                    selectedYear = ""
+                                                }
+                                                modelDropdownExpanded = false
+                                            },
+                                            modifier = Modifier.testTag("onetime_model_option_$modelOption")
+                                        )
+                                    }
                                 }
                             }
                         }
 
-                        // Year Dropdown (Required)
+                        // 3. Year Dropdown (Required)
                         ExposedDropdownMenuBox(
                             expanded = yearDropdownExpanded,
                             onExpandedChange = { yearDropdownExpanded = !yearDropdownExpanded },
@@ -817,10 +918,13 @@ fun VehicleSelectorBottomSheet(
                             }
                         }
 
-                        val canStartOneTime = selectedModel.isNotBlank() && selectedYear.isNotBlank()
+                        val canStartOneTime = selectedBrand.isNotBlank() &&
+                            selectedModel.isNotBlank() &&
+                            selectedYear.isNotBlank()
+
                         if (canStartOneTime) {
-                            val previewVehicle = remember(selectedModel, selectedYear) {
-                                TeslaVinDecoder.createOneTimeVehicle(selectedModel, selectedYear)
+                            val previewVehicle = remember(selectedBrand, selectedModel, selectedYear) {
+                                TeslaVinDecoder.createOneTimeVehicle(selectedBrand, selectedModel, selectedYear)
                             }
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
@@ -833,7 +937,7 @@ fun VehicleSelectorBottomSheet(
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
                                     Text(
-                                        text = "${previewVehicle.model} ${previewVehicle.year}",
+                                        text = "${previewVehicle.resolvedBrand()} ${previewVehicle.displayModelWithoutBrand()} ${previewVehicle.year}",
                                         style = MaterialTheme.typography.titleSmall,
                                         color = WarningAmberText,
                                         fontWeight = FontWeight.Bold
@@ -847,7 +951,7 @@ fun VehicleSelectorBottomSheet(
                             }
                         } else {
                             Text(
-                                text = "VIN-ის გარეშე დიაგნოსტიკისთვის მოდელის და წლის არჩევა სავალდებულოა.",
+                                text = "VIN-ის გარეშე დიაგნოსტიკისთვის ბრენდის, მოდელის და წლის არჩევა სავალდებულოა.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextSecondary
                             )
@@ -855,7 +959,7 @@ fun VehicleSelectorBottomSheet(
 
                         Button(
                             onClick = {
-                                onStartOneTimeSession(selectedModel, selectedYear)
+                                onStartOneTimeSession(selectedBrand, selectedModel.trim(), selectedYear)
                                 onDismiss()
                             },
                             enabled = canStartOneTime,

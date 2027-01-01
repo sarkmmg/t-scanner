@@ -30,13 +30,11 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.DocumentScanner
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.DocumentScanner
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -77,7 +75,6 @@ import com.example.ui.components.PermissionsOnboardingDialog
 import com.example.ui.components.TScannerLogoMark
 import com.example.ui.components.WhatsNewDialog
 import com.example.ui.screens.GarageScreen
-import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.ScannerScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.BorderSubtle
@@ -119,6 +116,7 @@ fun TScannerRootApp(
     val scannerDraft by viewModel.scannerDraft.collectAsStateWithLifecycle()
     val activeScan by viewModel.activeScannerScan.collectAsStateWithLifecycle()
     val vehicleEditor by viewModel.vehicleEditor.collectAsStateWithLifecycle()
+    val selectedGarageVehicleId by viewModel.selectedGarageVehicleId.collectAsStateWithLifecycle()
     val selectedHistoryScanId by viewModel.selectedHistoryScanId.collectAsStateWithLifecycle()
     val isAskingFollowUp by viewModel.isAskingFollowUp.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
@@ -132,9 +130,16 @@ fun TScannerRootApp(
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
     val offlineLookup by viewModel.offlineLookup.collectAsStateWithLifecycle()
     val isAlertsDbLoaded by viewModel.isAlertsDbLoaded.collectAsStateWithLifecycle()
+    val loadedCodeDatabases by viewModel.loadedCodeDatabases.collectAsStateWithLifecycle()
+    val isManagingDatabases by viewModel.isManagingDatabases.collectAsStateWithLifecycle()
 
-    val resolveVisualGuide = remember(isAlertsDbLoaded) {
-        { codes: List<String> -> viewModel.resolveVisualGuideForCodes(codes) }
+    val resolveVisualGuide = remember(isAlertsDbLoaded, activeVehicle) {
+        { codes: List<String> -> viewModel.resolveVisualGuideForCodes(codes, activeVehicle) }
+    }
+    val resolveVisualGuideForVehicle = remember(isAlertsDbLoaded) {
+        { codes: List<String>, vehicle: com.example.data.local.VehicleEntity? ->
+            viewModel.resolveVisualGuideForCodes(codes, vehicle)
+        }
     }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -179,7 +184,7 @@ fun TScannerRootApp(
                                         color = TextPrimary
                                     )
                                     Text(
-                                        text = "Tesla AI დიაგნოსტიკა",
+                                        text = "AI ავტო დიაგნოსტიკა",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = ElectricCyan
                                     )
@@ -249,29 +254,28 @@ fun TScannerRootApp(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(min = 60.dp)
-                                    .padding(horizontal = 2.dp, vertical = 4.dp),
+                                    .heightIn(min = 62.dp)
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 AppTab.entries.forEach { tab ->
                                     val selected = tab == selectedTab
-                                    val tabWeight = if (tab == AppTab.SETTINGS) 1.24f else 0.92f
                                     Column(
                                         modifier = Modifier
-                                            .weight(tabWeight)
+                                            .weight(1f)
                                             .heightIn(min = 52.dp)
                                             .clip(RoundedCornerShape(12.dp))
                                             .clickable { viewModel.selectTab(tab) }
-                                            .padding(horizontal = 0.dp, vertical = 4.dp)
+                                            .padding(horizontal = 4.dp, vertical = 4.dp)
                                             .testTag("nav_tab_${tab.name.lowercase()}"),
                                         horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+                                        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
                                     ) {
                                         Box(
                                             modifier = Modifier
-                                                .width(46.dp)
-                                                .height(26.dp)
-                                                .clip(RoundedCornerShape(13.dp))
+                                                .width(56.dp)
+                                                .height(28.dp)
+                                                .clip(RoundedCornerShape(14.dp))
                                                 .background(if (selected) ElectricCyanContainer else Color.Transparent),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -279,17 +283,16 @@ fun TScannerRootApp(
                                                 imageVector = tabIcon(tab, selected),
                                                 contentDescription = tab.label,
                                                 tint = if (selected) ElectricCyan else TextSecondary,
-                                                modifier = Modifier.size(20.dp)
+                                                modifier = Modifier.size(21.dp)
                                             )
                                         }
                                         Text(
                                             text = tab.label,
-                                            fontSize = 9.5.sp,
+                                            fontSize = 11.5.sp,
                                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                                             color = if (selected) ElectricCyan else TextSecondary,
                                             maxLines = 1,
                                             softWrap = false,
-                                            letterSpacing = (-0.3).sp,
                                             overflow = TextOverflow.Clip
                                         )
                                     }
@@ -351,7 +354,9 @@ fun TScannerRootApp(
                             createCameraUri = { viewModel.repository.imageHelper.createCameraCaptureUri() },
                             onSelectVehicle = viewModel::selectActiveVehicle,
                             onQuickAddVehicleByVin = viewModel::quickAddVehicleByVin,
-                            onStartOneTimeSession = viewModel::startOneTimeSession,
+                            onStartOneTimeSession = { brand, model, year ->
+                                viewModel.startOneTimeSession(brand, model, year)
+                            },
                             onClearVehicleSession = viewModel::clearActiveVehicleSession,
                             onOpenSettings = { viewModel.selectTab(AppTab.SETTINGS) },
                             onAddPhotos = viewModel::addPhotoUris,
@@ -375,9 +380,25 @@ fun TScannerRootApp(
                         AppTab.GARAGE -> GarageScreen(
                             vehicles = vehicles,
                             activeVehicleId = activeGarageVehicle?.id,
+                            selectedVehicleId = selectedGarageVehicleId,
+                            selectedScanId = selectedHistoryScanId,
                             allScans = allScans,
                             editorState = vehicleEditor,
-                            onSelectActiveVehicle = viewModel::selectActiveVehicle,
+                            isAskingFollowUp = isAskingFollowUp,
+                            speakingItemId = speakingItemId,
+                            isTtsLoading = isTtsLoading,
+                            onOpenVehicleDetail = viewModel::openGarageVehicleDetail,
+                            onCloseVehicleDetail = viewModel::closeGarageVehicleDetail,
+                            onSelectForScanner = viewModel::selectVehicleAndOpenScanner,
+                            onOpenScan = viewModel::openHistoryScan,
+                            onCloseScan = viewModel::closeHistoryScan,
+                            onUpdateScanStatus = viewModel::updateScanStatus,
+                            onIgnoreCode = viewModel::ignoreBenignCode,
+                            onAskFollowUp = viewModel::askSecondOpinion,
+                            onSpeakText = { itemId, text -> viewModel.speakText(itemId, text) },
+                            onStopSpeaking = viewModel::stopSpeaking,
+                            onVoiceError = viewModel::postMessage,
+                            onDeleteScan = viewModel::deleteScan,
                             onOpenAddVehicle = { viewModel.openAddVehicleSheet() },
                             onOpenEditVehicle = viewModel::openEditVehicleSheet,
                             onCloseEditor = viewModel::closeVehicleEditor,
@@ -385,33 +406,16 @@ fun TScannerRootApp(
                             onDecodeVin = viewModel::decodeCurrentVin,
                             onSaveVehicle = viewModel::saveVehicleFromEditor,
                             onDeleteVehicle = viewModel::deleteVehicle,
-                            onUnignoreCode = viewModel::unignoreBenignCode
-                        )
-
-                        AppTab.HISTORY -> HistoryScreen(
-                            vehicles = vehicles,
-                            activeVehicle = activeGarageVehicle,
-                            allScans = allScans,
-                            selectedScanId = selectedHistoryScanId,
-                            isAskingFollowUp = isAskingFollowUp,
-                            speakingItemId = speakingItemId,
-                            isTtsLoading = isTtsLoading,
-                            onOpenScan = viewModel::openHistoryScan,
-                            onCloseScan = viewModel::closeHistoryScan,
-                            onUpdateStatus = viewModel::updateScanStatus,
-                            onIgnoreCode = viewModel::ignoreBenignCode,
-                            onAskFollowUp = viewModel::askSecondOpinion,
-                            onSpeakText = { itemId, text -> viewModel.speakText(itemId, text) },
-                            onStopSpeaking = viewModel::stopSpeaking,
-                            onVoiceError = viewModel::postMessage,
-                            onDeleteScan = viewModel::deleteScan,
-                            resolveVisualGuide = resolveVisualGuide
+                            onUnignoreCode = viewModel::unignoreBenignCode,
+                            resolveVisualGuideForVehicle = resolveVisualGuideForVehicle
                         )
 
                         AppTab.SETTINGS -> SettingsScreen(
                             settings = settings,
                             vehicleCount = vehicles.size,
                             scanCount = allScans.size,
+                            loadedCodeDatabases = loadedCodeDatabases,
+                            isManagingDatabases = isManagingDatabases,
                             updateState = updateState,
                             isCheckingUpdates = isCheckingUpdates,
                             apkDownloadState = apkDownloadState,
@@ -426,6 +430,10 @@ fun TScannerRootApp(
                             onSaveTtsSpeed = viewModel::saveTtsSpeechSpeed,
                             onTestVoice = viewModel::testVoiceOutput,
                             onStopSpeaking = viewModel::stopSpeaking,
+                            onSelectExternalDbFolder = viewModel::selectExternalDbFolder,
+                            onRefreshExternalDatabases = viewModel::refreshExternalDatabases,
+                            onImportExternalCodeDatabase = viewModel::importExternalCodeDatabase,
+                            onDeleteExternalCodeDatabase = viewModel::deleteExternalCodeDatabase,
                             onExportBackup = viewModel::exportDatabaseToUri,
                             onImportBackup = viewModel::importDatabaseFromUri,
                             onCheckUpdates = viewModel::checkGitHubUpdatesManually,
@@ -462,6 +470,5 @@ fun TScannerRootApp(
 private fun tabIcon(tab: AppTab, selected: Boolean) = when (tab) {
     AppTab.SCANNER -> if (selected) Icons.Filled.DocumentScanner else Icons.Outlined.DocumentScanner
     AppTab.GARAGE -> if (selected) Icons.Filled.DirectionsCar else Icons.Outlined.DirectionsCar
-    AppTab.HISTORY -> if (selected) Icons.Filled.History else Icons.Outlined.History
     AppTab.SETTINGS -> if (selected) Icons.Filled.Settings else Icons.Outlined.Settings
 }

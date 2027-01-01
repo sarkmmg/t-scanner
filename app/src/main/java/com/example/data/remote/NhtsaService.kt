@@ -58,13 +58,24 @@ class NhtsaService(
                 val driveType = row.optClean("DriveType")
                 val batteryInfo = row.optClean("BatteryInfo")
                 val batteryType = row.optClean("BatteryType")
+                val fuelType = row.optClean("FuelTypePrimary")
+                val displacement = row.optClean("DisplacementL")
+                val engineCylinders = row.optClean("EngineCylinders")
                 val plantCity = row.optClean("PlantCity")
                 val plantCountry = row.optClean("PlantCountry")
                 val bodyClass = row.optClean("BodyClass")
 
+                val normalizedBrand = com.example.data.model.VehicleBrandCatalog.normalizeBrandName(
+                    make.ifBlank { localDraft.brand }
+                )
+                val isTesla = normalizedBrand.equals(
+                    com.example.data.model.VehicleBrandCatalog.BRAND_TESLA,
+                    ignoreCase = true
+                )
+
                 val resolvedModel = when {
-                    make.isNotBlank() && modelRaw.isNotBlank() ->
-                        if (modelRaw.startsWith(make, ignoreCase = true)) modelRaw else "$make $modelRaw"
+                    isTesla && modelRaw.isNotBlank() ->
+                        if (modelRaw.startsWith("Tesla", ignoreCase = true)) modelRaw else "Tesla $modelRaw"
                     modelRaw.isNotBlank() -> modelRaw
                     else -> localDraft.model
                 }
@@ -74,42 +85,57 @@ class NhtsaService(
                 val resolvedDrivetrain = when {
                     driveType.contains("AWD", ignoreCase = true) ||
                         driveType.contains("All-Wheel", ignoreCase = true) ->
-                        if (localDraft.drivetrain.contains("Tri-Motor")) localDraft.drivetrain else "Dual Motor AWD"
+                        if (isTesla && localDraft.drivetrain.contains("Tri-Motor")) localDraft.drivetrain else "AWD"
                     driveType.contains("RWD", ignoreCase = true) ||
                         driveType.contains("Rear", ignoreCase = true) -> "RWD (უკანა წამყვანი)"
+                    driveType.contains("FWD", ignoreCase = true) ||
+                        driveType.contains("Front", ignoreCase = true) -> "FWD (წინა წამყვანი)"
                     driveType.isNotBlank() -> driveType
                     else -> localDraft.drivetrain
                 }
 
                 val resolvedTrim = trim.ifBlank { localDraft.trim }
+                val engineSummary = buildList {
+                    if (displacement.isNotBlank()) add("${displacement}L")
+                    if (engineCylinders.isNotBlank()) add("${engineCylinders}-cyl")
+                    if (fuelType.isNotBlank()) add(fuelType)
+                }.joinToString(" ")
+
                 val resolvedHvBattery = listOf(batteryType, batteryInfo)
                     .filter { it.isNotBlank() }
                     .joinToString(" / ")
-                    .ifBlank { localDraft.hvBatteryType }
+                    .ifBlank { if (isTesla) localDraft.hvBatteryType else engineSummary }
 
                 val resolvedFactory = listOf(plantCity, plantCountry)
                     .filter { it.isNotBlank() }
                     .joinToString(", ")
                     .ifBlank { localDraft.factory }
 
+                val displayTitle = if (resolvedModel.startsWith(normalizedBrand, ignoreCase = true) || normalizedBrand.isBlank()) {
+                    "$resolvedModel $resolvedYear".trim()
+                } else {
+                    "$normalizedBrand $resolvedModel $resolvedYear".trim()
+                }
+
                 val rawSummary = buildString {
                     append("NHTSA vPIC: ")
                     append("Make=$make, Model=$modelRaw, Year=$modelYear, Trim=$trim, ")
-                    append("DriveType=$driveType, BodyClass=$bodyClass, ")
-                    append("BatteryType=$batteryType, BatteryInfo=$batteryInfo, ")
+                    append("DriveType=$driveType, BodyClass=$bodyClass, Fuel=$fuelType, ")
+                    append("Engine=$engineSummary, BatteryType=$batteryType, BatteryInfo=$batteryInfo, ")
                     append("Plant=$plantCity/$plantCountry")
                 }
 
                 NhtsaDecodeResult(
                     draft = localDraft.copy(
-                        customName = "$resolvedModel $resolvedYear".trim(),
+                        customName = displayTitle,
+                        brand = normalizedBrand,
                         model = resolvedModel,
                         year = resolvedYear,
                         trim = resolvedTrim,
                         drivetrain = resolvedDrivetrain,
                         hvBatteryType = resolvedHvBattery,
                         factory = resolvedFactory,
-                        sourceNote = "NHTSA vPIC API + Tesla VIN დეკოდერი"
+                        sourceNote = "NHTSA vPIC API + VIN დეკოდერი"
                     ),
                     rawSummary = rawSummary,
                     nhtsaSucceeded = true
@@ -118,7 +144,7 @@ class NhtsaService(
         }.getOrElse {
             NhtsaDecodeResult(
                 draft = localDraft.copy(
-                    sourceNote = "ოფლაინ Tesla VIN დეკოდერი (NHTSA მიუწვდომელია)"
+                    sourceNote = "ოფლაინ VIN დეკოდერი (NHTSA მიუწვდომელია)"
                 ),
                 rawSummary = "",
                 nhtsaSucceeded = false
