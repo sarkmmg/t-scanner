@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,9 +16,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -37,15 +45,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -56,8 +62,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -224,42 +233,64 @@ fun TScannerRootApp(
             },
             bottomBar = {
                 if (!useRail) {
-                    Column {
-                        HorizontalDivider(color = BorderSubtle)
-                        NavigationBar(
-                            containerColor = CardSurface,
-                            tonalElevation = 0.dp
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = CardSurface,
+                        tonalElevation = 0.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
                         ) {
-                            AppTab.entries.forEach { tab ->
-                                val selected = tab == selectedTab
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = { viewModel.selectTab(tab) },
-                                    modifier = Modifier.testTag("nav_tab_${tab.name.lowercase()}"),
-                                    icon = {
-                                        Icon(
-                                            imageVector = tabIcon(tab, selected),
-                                            contentDescription = tab.label,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    },
-                                    label = {
+                            HorizontalDivider(color = BorderSubtle)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 62.dp)
+                                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AppTab.entries.forEach { tab ->
+                                    val selected = tab == selectedTab
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 52.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .clickable { viewModel.selectTab(tab) }
+                                            .padding(horizontal = 2.dp, vertical = 4.dp)
+                                            .testTag("nav_tab_${tab.name.lowercase()}"),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .width(48.dp)
+                                                .height(28.dp)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .background(if (selected) ElectricCyanContainer else Color.Transparent),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = tabIcon(tab, selected),
+                                                contentDescription = tab.label,
+                                                tint = if (selected) ElectricCyan else TextSecondary,
+                                                modifier = Modifier.size(21.dp)
+                                            )
+                                        }
                                         Text(
                                             text = tab.label,
                                             fontSize = 10.sp,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                            color = if (selected) ElectricCyan else TextSecondary,
                                             maxLines = 1,
                                             softWrap = false,
-                                            letterSpacing = (-0.2).sp
+                                            letterSpacing = (-0.25).sp,
+                                            overflow = TextOverflow.Clip
                                         )
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = ElectricCyan,
-                                        selectedTextColor = ElectricCyan,
-                                        indicatorColor = ElectricCyanContainer,
-                                        unselectedIconColor = TextSecondary,
-                                        unselectedTextColor = TextSecondary
-                                    )
-                                )
+                                    }
+                                }
                             }
                         }
                     }

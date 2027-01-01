@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -134,11 +136,25 @@ fun HistoryScreen(
         ) {
             if (activeVehicle != null) {
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .testTag("history_filter_chips_row"),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         FilterChip(
                             selected = filterByActiveVehicle,
                             onClick = { filterByActiveVehicle = true },
-                            label = { Text(activeVehicle.customName) },
+                            label = {
+                                Text(
+                                    text = activeVehicle.customName,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
+                            modifier = Modifier.testTag("history_filter_active_vehicle"),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = ElectricCyanContainer,
                                 selectedLabelColor = ElectricCyan
@@ -147,7 +163,14 @@ fun HistoryScreen(
                         FilterChip(
                             selected = !filterByActiveVehicle,
                             onClick = { filterByActiveVehicle = false },
-                            label = { Text("ყველა მანქანა (${allScans.size})") },
+                            label = {
+                                Text(
+                                    text = "ყველა მანქანა (${allScans.size})",
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            },
+                            modifier = Modifier.testTag("history_filter_all_vehicles"),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = ElectricCyanContainer,
                                 selectedLabelColor = ElectricCyan
@@ -207,20 +230,27 @@ fun HistoryScreen(
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.Top
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
                                     Text(
                                         text = vehicle?.customName ?: scan.vin,
                                         style = MaterialTheme.typography.titleSmall,
                                         color = TextPrimary,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = formatGeorgianDateTime(scan.timestamp),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextSecondary
+                                        color = TextSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                                 StatusPill(status = scan.scanStatus())

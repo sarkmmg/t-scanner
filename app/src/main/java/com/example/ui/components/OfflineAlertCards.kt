@@ -65,7 +65,8 @@ fun OfflineKnowledgeResultsSection(
     isTtsLoading: Boolean,
     onSpeakText: (String, String) -> Unit,
     onStopSpeaking: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onQuoteToChat: ((String) -> Unit)? = null
 ) {
     if (bundle.isEmpty) return
 
@@ -146,7 +147,8 @@ fun OfflineKnowledgeResultsSection(
                 speakingItemId = speakingItemId,
                 isTtsLoading = isTtsLoading,
                 onSpeakText = onSpeakText,
-                onStopSpeaking = onStopSpeaking
+                onStopSpeaking = onStopSpeaking,
+                onQuoteToChat = onQuoteToChat
             )
         }
 
@@ -158,7 +160,8 @@ fun OfflineKnowledgeResultsSection(
                 speakingItemId = speakingItemId,
                 isTtsLoading = isTtsLoading,
                 onSpeakText = onSpeakText,
-                onStopSpeaking = onStopSpeaking
+                onStopSpeaking = onStopSpeaking,
+                onQuoteToChat = onQuoteToChat
             )
         }
     }
@@ -171,7 +174,8 @@ private fun OfflinePatternCard(
     speakingItemId: String?,
     isTtsLoading: Boolean,
     onSpeakText: (String, String) -> Unit,
-    onStopSpeaking: () -> Unit
+    onStopSpeaking: () -> Unit,
+    onQuoteToChat: ((String) -> Unit)? = null
 ) {
     val itemId = "offline_pattern_${pattern.patternId}"
     val isSpeaking = speakingItemId == itemId
@@ -272,6 +276,13 @@ private fun OfflinePatternCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                if (onQuoteToChat != null) {
+                    AskInChatButton(
+                        quoteText = "${pattern.titleKa}: ${pattern.analysisKa}",
+                        testTagName = "quote_offline_pattern_${pattern.patternId}",
+                        onQuoteToChat = onQuoteToChat
+                    )
+                }
                 SpeakToggleButton(
                     isSpeaking = isSpeaking,
                     isLoading = isSpeaking && isTtsLoading,
@@ -297,7 +308,8 @@ private fun OfflineCodeMatchCard(
     speakingItemId: String?,
     isTtsLoading: Boolean,
     onSpeakText: (String, String) -> Unit,
-    onStopSpeaking: () -> Unit
+    onStopSpeaking: () -> Unit,
+    onQuoteToChat: ((String) -> Unit)? = null
 ) {
     val entry = match.entry
     val (containerColor, borderColor, accentColor, accentTextColor, severityIcon) = when (match.effectiveSeverity) {
@@ -556,7 +568,7 @@ private fun OfflineCodeMatchCard(
                 }
             }
 
-            // Action Buttons: Service Guide + Listen + Copy
+            // Action Buttons: Service Guide + Ask in Chat + Listen + Copy
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -566,6 +578,13 @@ private fun OfflineCodeMatchCard(
                     ServiceGuideButton(
                         guide = guide,
                         testTagName = "offline_service_guide_${entry.code}"
+                    )
+                }
+                if (onQuoteToChat != null) {
+                    AskInChatButton(
+                        quoteText = "${entry.fullId ?: entry.code} — ${match.effectiveTitleKa}",
+                        testTagName = "quote_offline_code_${entry.code}",
+                        onQuoteToChat = onQuoteToChat
                     )
                 }
                 SpeakToggleButton(

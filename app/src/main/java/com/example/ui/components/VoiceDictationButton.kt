@@ -11,18 +11,40 @@ import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -33,15 +55,39 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.ui.theme.CriticalRed
+import com.example.ui.theme.CriticalRedBorder
 import com.example.ui.theme.CriticalRedContainer
+import com.example.ui.theme.CriticalRedText
 import com.example.ui.theme.ElectricCyan
+import com.example.ui.theme.ElectricCyanContainer
+import com.example.ui.theme.TextSecondary
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.sin
 
 private const val SPEECH_ERR_LANGUAGE_NOT_SUPPORTED = 12
 private const val SPEECH_ERR_LANGUAGE_UNAVAILABLE = 13
+
+enum class DictationPhase {
+    IDLE,
+    LISTENING,
+    TRANSCRIBING
+}
+
+data class VoiceDictationState(
+    val phase: DictationPhase = DictationPhase.IDLE,
+    val rmsNormalized: Float = 0f,
+    val partialPreview: String = ""
+) {
+    val isListening: Boolean get() = phase == DictationPhase.LISTENING
+    val isTranscribing: Boolean get() = phase == DictationPhase.TRANSCRIBING
+    val isActive: Boolean get() = phase != DictationPhase.IDLE
+}
 
 @Composable
 fun VoiceDictationButton(
@@ -49,21 +95,35 @@ fun VoiceDictationButton(
     onError: (String) -> Unit,
     testTagName: String,
     contentDescriptionText: String = "ხმოვანი შეყვანა ქართულად",
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onStateChanged: (VoiceDictationState) -> Unit = {}
 ) {
     val context = LocalContext.current
     val latestOnTranscribed by rememberUpdatedState(onTranscribedText)
     val latestOnError by rememberUpdatedState(onError)
+    val latestOnStateChanged by rememberUpdatedState(onStateChanged)
 
-    var isListening by remember { mutableStateOf(false) }
+    var phase by remember { mutableStateOf(DictationPhase.IDLE) }
+    var rmsNormalized by remember { mutableFloatStateOf(0.15f) }
     var activeRecognizer by remember { mutableStateOf<SpeechRecognizer?>(null) }
     var latestPartialText by remember { mutableStateOf("") }
     var retriedWithFallbackLocale by remember { mutableStateOf(false) }
 
+    LaunchedEffect(phase, rmsNormalized, latestPartialText) {
+        latestOnStateChanged(
+            VoiceDictationState(
+                phase = phase,
+                rmsNormalized = rmsNormalized,
+                partialPreview = latestPartialText
+            )
+        )
+    }
+
     fun releaseRecognizer(cancelActive: Boolean) {
         val recognizer = activeRecognizer
         activeRecognizer = null
-        isListening = false
+        phase = DictationPhase.IDLE
+        rmsNormalized = 0.15f
         if (recognizer != null) {
             runCatching {
                 if (cancelActive) recognizer.cancel() else recognizer.stopListening()
@@ -72,8 +132,16 @@ fun VoiceDictationButton(
         }
     }
 
-    fun stopAndCommitIfAvailable() {
+    fun stopListeningAndProcess() {
+        val recognizer = activeRecognizer
         val partial = latestPartialText.trim()
+        if (recognizer != null && partial.isEmpty()) {
+            phase = DictationPhase.TRANSCRIBING
+            runCatching { recognizer.stopListening() }.onFailure {
+                releaseRecognizer(cancelActive = true)
+            }
+            return
+        }
         latestPartialText = ""
         releaseRecognizer(cancelActive = false)
         if (partial.isNotEmpty()) {
@@ -99,7 +167,7 @@ fun VoiceDictationButton(
     val intentFallbackLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        isListening = false
+        phase = DictationPhase.IDLE
         if (result.resultCode == Activity.RESULT_OK) {
             val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             val best = matches?.firstOrNull()?.trim().orEmpty()
@@ -114,10 +182,10 @@ fun VoiceDictationButton(
     fun launchActivityFallback(languageTag: String?) {
         val intent = buildSpeechIntent(languageTag)
         runCatching {
-            isListening = true
+            phase = DictationPhase.LISTENING
             intentFallbackLauncher.launch(intent)
         }.onFailure {
-            isListening = false
+            phase = DictationPhase.IDLE
             latestOnError("ამ მოწყობილობაზე ხმის ამოცნობის სერვისი არ არის ხელმისაწვდომი.")
         }
     }
@@ -142,20 +210,28 @@ fun VoiceDictationButton(
         }
 
         activeRecognizer = recognizer
-        isListening = true
+        phase = DictationPhase.LISTENING
 
         recognizer.setRecognitionListener(
             object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
-                    isListening = true
+                    phase = DictationPhase.LISTENING
                 }
 
-                override fun onBeginningOfSpeech() {}
-                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBeginningOfSpeech() {
+                    phase = DictationPhase.LISTENING
+                }
+
+                override fun onRmsChanged(rmsdB: Float) {
+                    if (phase == DictationPhase.LISTENING) {
+                        rmsNormalized = ((rmsdB + 2f) / 12f).coerceIn(0.12f, 1f)
+                    }
+                }
+
                 override fun onBufferReceived(buffer: ByteArray?) {}
 
                 override fun onEndOfSpeech() {
-                    isListening = false
+                    phase = DictationPhase.TRANSCRIBING
                 }
 
                 override fun onPartialResults(partialResults: Bundle?) {
@@ -186,7 +262,6 @@ fun VoiceDictationButton(
                     val partial = latestPartialText.trim()
                     latestPartialText = ""
 
-                    // If Georgian language pack isn't available on this device, retry once with system locale
                     if (!retriedWithFallbackLocale &&
                         (error == SPEECH_ERR_LANGUAGE_NOT_SUPPORTED || error == SPEECH_ERR_LANGUAGE_UNAVAILABLE)
                     ) {
@@ -195,7 +270,6 @@ fun VoiceDictationButton(
                         return
                     }
 
-                    // If partial text was already captured before silence timeout, use it instead of failing
                     if (partial.isNotEmpty() &&
                         (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
                     ) {
@@ -246,8 +320,8 @@ fun VoiceDictationButton(
     }
 
     fun startListening() {
-        if (isListening) {
-            stopAndCommitIfAvailable()
+        if (phase != DictationPhase.IDLE) {
+            stopListeningAndProcess()
             return
         }
         startNativeRecognizer(languageTag = "ka-GE", isFallbackAttempt = false)
@@ -267,15 +341,20 @@ fun VoiceDictationButton(
         onDispose { releaseRecognizer(cancelActive = true) }
     }
 
+    val isActive = phase != DictationPhase.IDLE
     val bgTint by animateColorAsState(
-        targetValue = if (isListening) CriticalRedContainer else Color.Transparent,
+        targetValue = when (phase) {
+            DictationPhase.LISTENING -> CriticalRedContainer
+            DictationPhase.TRANSCRIBING -> ElectricCyanContainer
+            DictationPhase.IDLE -> Color.Transparent
+        },
         label = "micBgTint"
     )
 
     IconButton(
         onClick = {
-            if (isListening) {
-                stopAndCommitIfAvailable()
+            if (isActive) {
+                stopListeningAndProcess()
             } else {
                 val granted = ContextCompat.checkSelfPermission(
                     context,
@@ -292,16 +371,176 @@ fun VoiceDictationButton(
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .size(36.dp)
                 .clip(CircleShape)
                 .background(bgTint),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = if (isListening) Icons.Filled.Stop else Icons.Filled.Mic,
-                contentDescription = if (isListening) "ჩაწერის შეჩერება" else contentDescriptionText,
-                tint = if (isListening) CriticalRed else ElectricCyan,
+                imageVector = if (isActive) Icons.Filled.Stop else Icons.Filled.Mic,
+                contentDescription = if (isActive) "ჩაწერის შეჩერება" else contentDescriptionText,
+                tint = when (phase) {
+                    DictationPhase.LISTENING -> CriticalRed
+                    DictationPhase.TRANSCRIBING -> ElectricCyan
+                    DictationPhase.IDLE -> ElectricCyan
+                },
                 modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun DictationStatusBanner(
+    state: VoiceDictationState,
+    modifier: Modifier = Modifier
+) {
+    when (state.phase) {
+        DictationPhase.IDLE -> Unit
+        DictationPhase.LISTENING -> {
+            SoundWaveVisualizer(
+                rmsNormalized = state.rmsNormalized,
+                partialPreview = state.partialPreview,
+                modifier = modifier
+            )
+        }
+        DictationPhase.TRANSCRIBING -> {
+            TranscribingDotsIndicator(modifier = modifier)
+        }
+    }
+}
+
+@Composable
+fun SoundWaveVisualizer(
+    rmsNormalized: Float,
+    partialPreview: String = "",
+    modifier: Modifier = Modifier
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "soundWave")
+    val wavePhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 850, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "wavePhase"
+    )
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("mic_sound_wave_visualizer"),
+        shape = RoundedCornerShape(12.dp),
+        color = CriticalRedContainer,
+        border = BorderStroke(1.dp, CriticalRedBorder)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    modifier = Modifier.height(22.dp)
+                ) {
+                    val barCount = 9
+                    for (i in 0 until barCount) {
+                        val wave = (sin(wavePhase + i * 0.75f) + 1f) / 2f
+                        val energy = (0.35f + rmsNormalized * 0.65f)
+                        val heightDp = (5f + wave * 16f * energy).coerceIn(4f, 22f)
+                        Box(
+                            modifier = Modifier
+                                .width(3.dp)
+                                .height(heightDp.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(if (i % 2 == 0) CriticalRed else ElectricCyan)
+                        )
+                    }
+                }
+                Text(
+                    text = "მოსმენა მიმდინარეობს...",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = CriticalRedText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (partialPreview.isNotBlank()) {
+                Text(
+                    text = partialPreview,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun TranscribingDotsIndicator(
+    modifier: Modifier = Modifier
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "transcribingDots")
+    val dotPhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "dotPhase"
+    )
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("mic_transcribing_dots"),
+        shape = RoundedCornerShape(12.dp),
+        color = ElectricCyanContainer,
+        border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.55f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                modifier = Modifier.height(18.dp)
+            ) {
+                for (i in 0 until 6) {
+                    val bounce = sin(dotPhase - i * 0.55f)
+                    val yOffset = (-4f * bounce.coerceAtLeast(0f))
+                    Box(
+                        modifier = Modifier
+                            .offset(y = yOffset.dp)
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(ElectricCyan)
+                    )
+                }
+            }
+            Text(
+                text = "ტექსტად გარდაქმნა......",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = ElectricCyan,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

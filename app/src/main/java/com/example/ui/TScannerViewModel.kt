@@ -380,24 +380,44 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun updateUnifiedInput(text: String) {
+        val extractedCodes = com.example.data.local.TeslaAlertsKnowledgeBase
+            .extractTeslaCodes(text)
+            .joinToString(", ")
+        _scannerDraft.update {
+            it.copy(
+                manualCodes = extractedCodes,
+                userNotes = text,
+                errorMessage = null
+            )
+        }
+    }
+
     fun updateManualCodes(text: String) {
-        _scannerDraft.update { it.copy(manualCodes = text, errorMessage = null) }
+        updateUnifiedInput(text)
     }
 
     fun appendQuickCode(code: String) {
         _scannerDraft.update { state ->
-            val current = state.manualCodes.trim()
-            val updated = when {
+            val current = state.userNotes.trim()
+            val updatedText = when {
                 current.isEmpty() -> code
                 current.contains(code, ignoreCase = true) -> current
                 else -> "$current, $code"
             }
-            state.copy(manualCodes = updated, errorMessage = null)
+            val extractedCodes = com.example.data.local.TeslaAlertsKnowledgeBase
+                .extractTeslaCodes(updatedText)
+                .joinToString(", ")
+            state.copy(
+                manualCodes = extractedCodes,
+                userNotes = updatedText,
+                errorMessage = null
+            )
         }
     }
 
     fun updateUserNotes(notes: String) {
-        _scannerDraft.update { it.copy(userNotes = notes, errorMessage = null) }
+        updateUnifiedInput(notes)
     }
 
     fun appendSpokenNote(spoken: String) {
@@ -405,8 +425,15 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         if (clean.isEmpty()) return
         _scannerDraft.update { state ->
             val current = state.userNotes.trim()
-            val updated = if (current.isEmpty()) clean else "$current $clean"
-            state.copy(userNotes = updated, errorMessage = null)
+            val updatedText = if (current.isEmpty()) clean else "$current $clean"
+            val extractedCodes = com.example.data.local.TeslaAlertsKnowledgeBase
+                .extractTeslaCodes(updatedText)
+                .joinToString(", ")
+            state.copy(
+                manualCodes = extractedCodes,
+                userNotes = updatedText,
+                errorMessage = null
+            )
         }
     }
 

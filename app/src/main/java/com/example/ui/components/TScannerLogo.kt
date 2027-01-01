@@ -223,7 +223,9 @@ fun StatusPill(
             Text(
                 text = status.georgianLabel,
                 style = MaterialTheme.typography.labelMedium,
-                color = textColor
+                color = textColor,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }

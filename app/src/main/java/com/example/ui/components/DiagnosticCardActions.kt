@@ -6,30 +6,46 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.platform.TextToolbar
+import androidx.compose.ui.platform.TextToolbarStatus
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.local.TeslaAlertsKnowledgeBase
@@ -184,6 +200,150 @@ fun ServiceGuideButton(
             onDismiss = { showGuideModal = false },
             onOpenFallbackUrl = guide.driveUrl.takeIf { it.isNotBlank() }?.let { openDriveFallback }
         )
+    }
+}
+
+@Composable
+fun AskInChatButton(
+    quoteText: String,
+    testTagName: String,
+    onQuoteToChat: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = {
+            val clean = quoteText.trim().take(240)
+            if (clean.isNotEmpty()) {
+                onQuoteToChat(clean)
+            }
+        },
+        modifier = modifier.testTag(testTagName),
+        border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.65f)),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Forum,
+            contentDescription = "იკითხე ჩათში",
+            tint = ElectricCyan,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = "იკითხე ჩათში",
+            style = MaterialTheme.typography.labelMedium,
+            color = ElectricCyan,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+@Composable
+fun QuoteableSelectionContainer(
+    onQuoteSelectedText: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val context = LocalContext.current
+    val baseToolbar = LocalTextToolbar.current
+    var pendingCopyAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    val customToolbar = remember(baseToolbar) {
+        object : TextToolbar {
+            override val status: TextToolbarStatus
+                get() = baseToolbar.status
+
+            override fun showMenu(
+                rect: Rect,
+                onCopyRequested: (() -> Unit)?,
+                onPasteRequested: (() -> Unit)?,
+                onCutRequested: (() -> Unit)?,
+                onSelectAllRequested: (() -> Unit)?
+            ) {
+                pendingCopyAction = onCopyRequested
+                baseToolbar.showMenu(
+                    rect = rect,
+                    onCopyRequested = onCopyRequested,
+                    onPasteRequested = onPasteRequested,
+                    onCutRequested = onCutRequested,
+                    onSelectAllRequested = onSelectAllRequested
+                )
+            }
+
+            override fun hide() {
+                pendingCopyAction = null
+                baseToolbar.hide()
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (pendingCopyAction != null) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("selection_ask_in_chat_bar"),
+                shape = RoundedCornerShape(10.dp),
+                color = com.example.ui.theme.ElectricCyanContainer,
+                border = BorderStroke(1.dp, ElectricCyan)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "მონიშნული ტექსტი",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = ElectricCyan,
+                        maxLines = 1
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            pendingCopyAction?.invoke()
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            val selected = clipboard?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+                            baseToolbar.hide()
+                            pendingCopyAction = null
+                            if (selected.isNotEmpty()) {
+                                onQuoteSelectedText(selected.take(260))
+                            }
+                        },
+                        border = BorderStroke(1.dp, ElectricCyan),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.testTag("selection_quote_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Forum,
+                            contentDescription = "იკითხე ჩათში",
+                            tint = ElectricCyan,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "იკითხე ჩათში",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ElectricCyan,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+            }
+        }
+
+        CompositionLocalProvider(LocalTextToolbar provides customToolbar) {
+            SelectionContainer {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    content()
+                }
+            }
+        }
     }
 }
 
