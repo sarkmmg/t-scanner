@@ -1,0 +1,2971 @@
+{
+  "metadata": {
+    "name": "BMW Manufacturer-Specific Diagnostic DB",
+    "name_ka": "BMW-ს სპეციფიკური კოდების ქართული ბაზა (E/F/G სერიები)",
+    "brand": "BMW",
+    "standard": "BMW ISTA / OBD-II Manufacturer Specific",
+    "schema_version": "2.0.0",
+    "language": "ka+en",
+    "stats": {
+      "total_unique_codes": 275,
+      "translated_to_ka": 275,
+      "diagnostic_patterns_count": 10,
+      "categories": {
+        "B": 37,
+        "C": 23,
+        "P": 205,
+        "U": 10
+      },
+      "severities": {
+        "critical": 38,
+        "info": 24,
+        "stop_immediately": 2,
+        "warning": 211
+      }
+    }
+  },
+  "diagnostic_patterns": [
+    {
+      "pattern_id": "bmw_vanos_timing_combo",
+      "title_ka": "VANOS + სინქრონიზაცია (2A82 + 2A87 + 2A98 + 2A99)",
+      "related_codes": [
+        "2A82",
+        "2A87",
+        "2A98",
+        "2A99",
+        "P1553",
+        "P1554"
+      ],
+      "analysis_ka": "როცა შემშვები/გამშვები VANOS და მუხლა ლილვის სინქრონიზაციის კოდები ერთად მოდის, მიზეზი ხშირად გაჭედილი VANOS სოლენოიდები, დაბინძურებული ზეთი, ზეთის ფილტრის ხუფის ცენტრალური ღეროს დაკარგული O-ring ან გაწელილი დროის ჯაჭვია.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ ზეთის დონე, ხარისხი და ზეთის ფილტრის ხუფის შუა პლასტმასის ღერო (ხშირად იკარგება შეცვლისას).",
+        "2. გაწმინდეთ ან გადაანაცვლეთ შემშვები/გამშვები VANOS სოლენოიდები და ნახეთ გადადის თუ არა შეცდომა.",
+        "3. შეამოწმეთ VANOS ზეთის უკუკლაპნები (check valves).",
+        "4. ISTA-თი გაანულეთ VANOS ადაპტაციები და გადაამოწმეთ ჯაჭვის მეტკები."
+      ]
+    },
+    {
+      "pattern_id": "bmw_n54_boost_leak_limp",
+      "title_ka": "ტურბო ბუსტის ვარდნა + საავარიო რეჟიმი (30FF + 3100)",
+      "related_codes": [
+        "30FF",
+        "3100",
+        "2C57",
+        "2C58",
+        "P30FF"
+      ],
+      "analysis_ka": "3100 (N54) და 2C58 (N55) მხოლოდ დაცვითი მეორადი კოდებია. ძირითადი პრობლემა 30FF/2C57-შია: გაბზარული chargepipe, დახეული ვაკუუმის შლანგები, გაუმართავი diverter valve ან დაბალი ბუსტის სოლენოიდი.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ chargepipe და ინტერკულერის შეერთებები ბზარებზე.",
+        "2. N54-ზე შეცვალეთ 3.5მმ ვაკუუმის შლანგები სილიკონით და შეამოწმეთ ვაკუუმის კანიასტრები.",
+        "3. შეამოწმეთ boost solenoid-ები და diverter valve-ების ჰერმეტულობა.",
+        "4. ჩაატარეთ წნევის/კვამლის ტესტი."
+      ]
+    },
+    {
+      "pattern_id": "bmw_b58_n55_boost_deactivation",
+      "title_ka": "F/G სერიის ბუსტის გათიშვა (120308 + 120408)",
+      "related_codes": [
+        "120308",
+        "120408",
+        "102001",
+        "101F01"
+      ],
+      "analysis_ka": "120308 აფიქსირებს დაბალ დამტენ წნევას, რის შემდეგაც DME ავტომატურად აგდებს 120408-ს (წნევის დაგროვების ბლოკირება). მიზეზი ჩვეულებრივ chargepipe-ის გახეთქვა ან ელექტრო wastegate-ის (EWG) ხარვეზია.",
+      "recommended_steps_ka": [
+        "1. ვიზუალურად დაათვალიერეთ chargepipe და დროსელთან მიერთება.",
+        "2. შეამოწმეთ EWG აქტუატორის ღერო და კალიბრაცია ISTA-თი.",
+        "3. შეამოწმეთ MAF/TMAP სენსორების მაჩვენებლები Live Data-ში."
+      ]
+    },
+    {
+      "pattern_id": "bmw_dsc_pump_failure",
+      "title_ka": "DSC/ABS ჰიდრავლიკური ტუმბოს ხარვეზი (5DF0 + 5DF1)",
+      "related_codes": [
+        "5DF0",
+        "5DF1",
+        "5DF4"
+      ],
+      "analysis_ka": "5DF0 და 5DF1 ერთად მიუთითებს BMW E60/E90/E87-ის კლასიკურ პრობლემაზე — DSC ჰიდრავლიკური ბლოკის ელექტროძრავის ნახშირების ცვეთაზე ან გაჭედვაზე (ანთებს ABS + DSC + ხელის მუხრუჭი).",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ აკუმულატორის ძაბვა და DSC-ის მთავარი დამცველები (30A/40A).",
+        "2. შეამოწმეთ DSC მრავალპინიანი კონექტორი.",
+        "3. ISTA-თი სცადეთ DSC ტუმბოს ტესტ-გააქტიურება; თუ არ ბრუნავს, საჭიროა ტუმბოს რემონტი (ნახშირების შეცვლა)."
+      ]
+    },
+    {
+      "pattern_id": "bmw_valvetronic_cascade",
+      "title_ka": "Valvetronic სისტემის კასკადი (2A37 + 2A38 + 2A43)",
+      "related_codes": [
+        "2A37",
+        "2A38",
+        "2A39",
+        "2A3F",
+        "2A43",
+        "P1014",
+        "P1017",
+        "P1030",
+        "P1050"
+      ],
+      "analysis_ka": "Valvetronic-ის სენსორის ზეთით დასველება ან სერვოძრავის ცვეთა იწვევს დენის გადატვირთვას (2A43) და სისტემის საავარიო რეჟიმში გადასვლას.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ ექსცენტრიული ლილვის სენსორის შტეკერი ზეთზე.",
+        "2. შეამოწმეთ Valvetronic-ის 40A დამცველი და რელე.",
+        "3. გაზომეთ სერვოძრავის წინაღობა და შეამოწმეთ ჭიაყელა კბილანას ცვეთა.",
+        "4. შეცვლის შემდეგ აუცილებლად გააკეთეთ Valvetronic end-stops learning ISTA-თი."
+      ]
+    },
+    {
+      "pattern_id": "bmw_lean_mixture_pcv_maf",
+      "title_ka": "ღარიბი ნარევი + ვაკუუმის/PCV გაჟონვა (118001 + 118401 + 102001)",
+      "related_codes": [
+        "118001",
+        "118401",
+        "101F01",
+        "102001",
+        "P112F",
+        "2A2E",
+        "2A2F"
+      ],
+      "analysis_ka": "როცა ღარიბი ნარევის კოდებს ახლავს ჰაერის მასის შეუსაბამობა, პრობლემა თითქმის ყოველთვის შემშვებ ტრაქტშია: გახეული PCV მემბრანა, გახსნილი purge valve ან ნახეთქი ვაკუუმის შლანგში.",
+      "recommended_steps_ka": [
+        "1. დააკვირდით Fuel Trim (LTFT/STFT) მაჩვენებლებს უქმად სვლაზე და დატვირთვაზე.",
+        "2. შეამოწმეთ სარქვლის ხუფის PCV მემბრანა (უსტვენს ან იწოვს ჰაერს).",
+        "3. ჩაატარეთ კვამლის ტესტი (smoke test).",
+        "4. გაწმინდეთ MAF სენსორი და შეამოწმეთ purge valve."
+      ]
+    },
+    {
+      "pattern_id": "bmw_electric_water_pump_bsd",
+      "title_ka": "ელექტრო წყლის ტუმბო და BSD ხაზის ხარვეზი (2E81–2E85 + CD9010)",
+      "related_codes": [
+        "2E81",
+        "2E82",
+        "2E83",
+        "2E84",
+        "2E85",
+        "CD9010",
+        "2E8B",
+        "2EEC",
+        "2E97"
+      ],
+      "analysis_ka": "BMW-ში წყლის ტუმბო, IBS სენსორი, გენერატორი და ზეთის დონის სენსორი ერთ BSD (Bit Serial Data) შინაზე სხედან. ერთ-ერთი კვანძის მოკლე ჩართვამ შეიძლება დანარჩენების კოდებიც გამოიწვიოს!",
+      "recommended_steps_ka": [
+        "1. 2E82/2E85/CD9010-ის შემთხვევაში დაუყოვნებლივ გააჩერეთ მანქანა გადახურების თავიდან ასაცილებლად.",
+        "2. შეამოწმეთ ტუმბოს კვება, მასა და დამცველი.",
+        "3. თუ ერთად მოდის 2E84 + 2E8B + 2EEC + 2E97, სათითაოდ გამორთეთ კვანძები BSD ხაზის პრობლემის საპოვნელად.",
+        "4. ტუმბოს შეცვლისას რეკომენდებულია თერმოსტატის ერთდროული შეცვლა."
+      ]
+    },
+    {
+      "pattern_id": "bmw_hpfp_fuel_starvation",
+      "title_ka": "HPFP/LPFP საწვავის წნევის ვარდნა (29DC + 29F1 + 29F2 + 11A002)",
+      "related_codes": [
+        "29DC",
+        "29F1",
+        "29F2",
+        "11A002",
+        "2AAE",
+        "P1260"
+      ],
+      "analysis_ka": "როცა მაღალი წნევის შეცდომებს ახლავს ინჟექციის გათიშვა (29DC) და მრავალცილინდრიანი misfire, საწვავის სისტემა ვერ უზრუნველყოფს დატვირთვას.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ დაბალი წნევის ტუმბოს (LPFP) წნევა — თუ ის ვარდება, ჯერ LPFP/EKPS მოაგვარეთ.",
+        "2. შეამოწმეთ HPFP-ის რეილის წნევა ცივ დაქოქვასა და სრულ გაზზე.",
+        "3. შეამოწმეთ რეილის წნევის სენსორის სიგნალი."
+      ]
+    },
+    {
+      "pattern_id": "bmw_low_voltage_ibs_cascade",
+      "title_ka": "დაბალი ძაბვის/აკუმულატორის ფანტომური კასკადი",
+      "related_codes": [
+        "5DF4",
+        "93D0",
+        "8040B9",
+        "8040BD",
+        "2DEC",
+        "4809AB",
+        "A559"
+      ],
+      "analysis_ka": "BMW-ზე დასუსტებული აკუმულატორი ან დაურეგისტრირებელი შეცვლა იწვევს DSC, ACSM, FEM/BDC და კოლოფის ერთდროულ ცრუ შეცდომებს.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ აკუმულატორის ძაბვა დამქრალზე (უნდა იყოს >=12.4V) და დამუხტვა დაქოქილზე (13.8-14.6V).",
+        "2. შეამოწმეთ IBS სენსორი და ძრავის მასის კაბელი.",
+        "3. აკუმულატორის შეცვლისას აუცილებლად გააკეთეთ Battery Registration."
+      ]
+    },
+    {
+      "pattern_id": "bmw_misfire_cascade",
+      "title_ka": "მრავალცილინდრიანი misfire-ის კასკადი (29D0–29D6 + 29CC)",
+      "related_codes": [
+        "29CC",
+        "29D0",
+        "29D1",
+        "29D2",
+        "29D3",
+        "29D4",
+        "29D5",
+        "29D6",
+        "140010"
+      ],
+      "analysis_ka": "ერთი ცილინდრის კოდი ჩვეულებრივ კოჭა/სანთელი/ინჟექტორია, მაგრამ თუ ერთდროულად რამდენიმე ცილინდრი აცილებს, მიზეზი საერთოა (HPFP, ვაკუუმის გაჟონვა, DME MOSFET ან სარქველების ნადები).",
+      "recommended_steps_ka": [
+        "1. ცალკეული ცილინდრის შემთხვევაში გადაანაცვლეთ კოჭა და სანთელი დიაგნოსტიკისთვის.",
+        "2. მრავალცილინდრიანი misfire-ისას შეამოწმეთ საწვავის წნევა და ვაკუუმის გაჟონვა.",
+        "3. N54 MSD80-ზე 1-2-3 ან 4-5-6 ბანკის სრული გათიშვისას შეამოწმეთ DME-ის MOSFET-ები (30BA/30BB)."
+      ]
+    }
+  ],
+  "codes": [
+    {
+      "code": "P1553",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Position System 'B' Performance (Bank 1, Exhaust) — BMW 2A99",
+      "touchscreen_message_ka": "გამშვები VANOS-ისა და მუხლა ლილვის სინქრონიზაციის ხარვეზი",
+      "description_ka": "DME აფიქსირებს გამშვები გამანაწილებელი ლილვის პოზიციის შეუსაბამობას მუხლა ლილვის მიმართ (შეესაბამება 2A99-ს). ხშირად გვხვდება N52/N54/N55 ძრავებზე.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და მდგომარეობა. 2. გაწმინდეთ ან გადაანაცვლეთ გამშვები VANOS სოლენოიდი. 3. შეამოწმეთ გამშვები გამანაწილებელი ლილვის სენსორი და ჯაჭვის მეტკები. 4. ISTA-თი გააკეთეთ VANOS-ის ადაპტაციის განულება."
+    },
+    {
+      "code": "P1554",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Position System 'A' Performance (Bank 1, Intake) — BMW 2A98",
+      "touchscreen_message_ka": "შემშვები VANOS-ისა და მუხლა ლილვის სინქრონიზაციის ხარვეზი",
+      "description_ka": "DME აფიქსირებს შემშვები გამანაწილებელი ლილვის ფაზის შეუსაბამობას მუხლა ლილვთან (შეესაბამება 2A98-ს).",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და ფილტრის ჩასმის კორექტულობა. 2. გაწმინდეთ ან შეცვალეთ შემშვები VANOS სოლენოიდი. 3. შეამოწმეთ სარქვლის ზეთის უკუკლაპანი (check valve). 4. შეამოწმეთ დროის ჯაჭვის გაჭიმულობა."
+    },
+    {
+      "code": "P1550",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Idle Speed Control Valve Closing Coil Circuit Fault",
+      "touchscreen_message_ka": "უქმად სვლის სარქვლის დახურვის ხვიის წრედის ხარვეზი",
+      "description_ka": "DME ვერ მართავს უქმად სვლის რეგულატორის დახურვის ხვიას, რაც იწვევს არასტაბილურ ბრუნვას.",
+      "fix_steps_ka": "1. შეამოწმეთ სარქვლის შტეკერი და გაყვანილობა. 2. გაზომეთ ხვიის წინაღობა მულტიმეტრით. 3. გაწმინდეთ ან შეცვალეთ რეგულატორი."
+    },
+    {
+      "code": "P1520",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "B Camshaft Position Actuator (Bank 1)",
+      "touchscreen_message_ka": "გამშვები VANOS აქტუატორის წრედის ხარვეზი (ბანკი 1)",
+      "description_ka": "დაფიქსირდა პრობლემა გამშვები VANOS-ის მართვის სოლენოიდის ან მისი წრედის მხრივ.",
+      "fix_steps_ka": "1. შეამოწმეთ სოლენოიდის კონექტორი. 2. გაწმინდეთ სოლენოიდი კარბ-სპრეით ან შეცვალეთ. 3. შეამოწმეთ DME-ის კვების ხაზი."
+    },
+    {
+      "code": "P1523",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "A Camshaft Position Actuator Signal (Bank 1)",
+      "touchscreen_message_ka": "შემშვები VANOS აქტუატორის სიგნალის ხარვეზი (ბანკი 1)",
+      "description_ka": "შემშვები VANOS-ის პოზიციის მართვის სიგნალი არ შეესაბამება მოსალოდნელს.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის წნევა და ხარისხი. 2. შეამოწმეთ შემშვები VANOS სოლენოიდი და გამანაწილებელი ლილვის სენსორი. 3. შეამოწმეთ ფაზის რეგულატორის ჭანჭიკები (N52/N54)."
+    },
+    {
+      "code": "P1519",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "A Camshaft Position Actuator (Bank 1) — Circuit/Range",
+      "touchscreen_message_ka": "შემშვები VANOS-ის მართვის დიაპაზონის ხარვეზი",
+      "description_ka": "შემშვები გამანაწილებელი ლილვის ფაზა ვერ უახლოვდება სამიზნე მნიშვნელობას.",
+      "fix_steps_ka": "1. გაწმინდეთ/შეცვალეთ VANOS სოლენოიდი. 2. შეამოწმეთ ზეთის ფილტრის ხუფის ცენტრალური ღერო და O-ring-ები. 3. შეამოწმეთ მექანიკური გაჭედვა."
+    },
+    {
+      "code": "P1525",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "A Camshaft Position Actuator Control Open (Bank 1)",
+      "touchscreen_message_ka": "შემშვები VANOS სოლენოიდის ღია წრედი (ბანკი 1)",
+      "description_ka": "სოლენოიდის ელექტრო წრედში დაფიქსირდა გაწყვეტა ან ცუდი კონტაქტი.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერის ფიქსაცია და პინები. 2. გაზომეთ ხვიის წინაღობა. 3. შეამოწმეთ გაყვანილობა DME-მდე."
+    },
+    {
+      "code": "P1526",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "A Camshaft Position Actuator Control Circuit Low (Bank 1)",
+      "touchscreen_message_ka": "შემშვები VANOS სოლენოიდის დაბალი სიგნალი/მოკლე ჩართვა",
+      "description_ka": "მართვის წრედში დაფიქსირდა მასაზე მოკლე ჩართვა.",
+      "fix_steps_ka": "1. შეამოწმეთ კაბელის იზოლაცია. 2. გამორთეთ სოლენოიდი და შეამოწმეთ წინაღობა. 3. საჭიროებისას შეცვალეთ სოლენოიდი."
+    },
+    {
+      "code": "P1527",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "A Camshaft Position Actuator Control Circuit High (Bank 1)",
+      "touchscreen_message_ka": "შემშვები VANOS სოლენოიდის მაღალი სიგნალი",
+      "description_ka": "წრედში დაფიქსირდა დადებით პოლუსზე მოკლე ჩართვა ან ძაბვის გადაჭარბება.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა და დამცველები. 2. შეამოწმეთ სოლენოიდის შიდა მდგომარეობა."
+    },
+    {
+      "code": "P1014",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Reference Sensor Parity Error (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic ექსცენტრიული ლილვის სენსორის პარიტეტის შეცდომა",
+      "description_ka": "ექსცენტრიული ლილვის სენსორის (VVT) სიგნალებს შორის დაფიქსირდა შეუსაბამობა.",
+      "fix_steps_ka": "1. გახსენით VVT სენსორის შტეკერი და შეამოწმეთ ხომ არ არის ზეთით დასველებული. 2. შეამოწმეთ კაბელები და პინები. 3. შეცვალეთ ექსცენტრიული ლილვის სენსორი."
+    },
+    {
+      "code": "P1015",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Reference Sensor Gradient Error (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic სენსორის გრადიენტის შეცდომა (ბანკი 1)",
+      "description_ka": "ექსცენტრიული ლილვის სენსორის სიგნალის ცვლილების სიჩქარე არარეალისტურია.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის კონექტორი ზეთის ჟონვაზე. 2. შეამოწმეთ ლილვის მექანიკური თამაში. 3. შეცვალეთ VVT სენსორი და გააკეთეთ limit positions ადაპტაცია."
+    },
+    {
+      "code": "P1016",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Control / Fuel Volume Control Performance (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic / საწვავის მიწოდების კონტროლის ხარვეზი",
+      "description_ka": "სისტემა ვერ აღწევს სარქველების აწევის ან საწვავის ნაკადის სამიზნე პარამეტრს.",
+      "fix_steps_ka": "1. გააკეთეთ ISTA-თი Valvetronic-ის დიაგნოსტიკა და სტოპების ხელახალი სწავლება. 2. შეამოწმეთ სერვოძრავის და სენსორის მდგომარეობა."
+    },
+    {
+      "code": "P1017",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Valvetronic Eccentric Shaft Sensor Plausibility (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic სენსორის სარწმუნოობის ხარვეზი",
+      "description_ka": "VVT სენსორის მთავარი და სარეზერვო არხები არ ემთხვევა ერთმანეთს; ძრავი გადადის საავარიო რეჟიმში.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის შტეკერი ზეთზე და კოროზიაზე. 2. შეამოწმეთ 5V კვება და მასა. 3. შეცვალეთ ექსცენტრიული ლილვის სენსორი (VDO/OEM)."
+    },
+    {
+      "code": "P1030",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Actuator Monitoring Position Control; Tight, No Adjustment",
+      "touchscreen_message_ka": "Valvetronic სერვოძრავის გაჭედვა / რეგულირების შეუძლებლობა",
+      "description_ka": "DME აფიქსირებს, რომ Valvetronic აქტუატორი ვერ ცვლის ექსცენტრიული ლილვის კუთხეს ან მექანიკურად გაჭედილია.",
+      "fix_steps_ka": "1. შეამოწმეთ VVT სერვოძრავის შტეკერი და რელე/დამცველი. 2. შეამოწმეთ ექსცენტრიული ლილვის ჭიაყელა კბილანა (worm gear) ცვეთაზე. 3. შეცვალეთ სერვოძრავა და გააკეთეთ ადაპტაცია."
+    },
+    {
+      "code": "P1050",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Control Circuit (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic სისტემის მართვის წრედის ხარვეზი (ბანკი 1)",
+      "description_ka": "Valvetronic-ის მართვის ელექტრო წრედში დაფიქსირდა გაწყვეტა ან დენის გადატვირთვა.",
+      "fix_steps_ka": "1. შეამოწმეთ Valvetronic-ის 40A დამცველი და მთავარი რელე. 2. გაზომეთ VVT სერვოძრავის წინაღობა და იზოლაცია მასაზე. 3. საჭიროებისას შეცვალეთ სერვოძრავა."
+    },
+    {
+      "code": "P1055",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Supply Voltage Control Circuit Low (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic კვების ძაბვის დაბალი დონე",
+      "description_ka": "Valvetronic სერვოძრავის კვების წრედში ძაბვა ჩამოსულია ნორმაზე დაბლა.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის ძაბვა და IBS სენსორი. 2. შეამოწმეთ ძრავის მასის კაბელი (ground strap). 3. შეამოწმეთ IVM/კვების რელე."
+    },
+    {
+      "code": "P1056",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Supply Voltage Control Circuit High (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic კვების ძაბვის მაღალი დონე",
+      "description_ka": "Valvetronic კვების წრედში ძაბვა აღემატება დასაშვებ ზღვარს.",
+      "fix_steps_ka": "1. შეამოწმეთ გენერატორის ძაბვის რეგულატორი. 2. შეამოწმეთ VVT რელე და DME-ის კვების ხაზი."
+    },
+    {
+      "code": "P1062",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Limp Home Request Full Stroke Position not Reached",
+      "touchscreen_message_ka": "Valvetronic საავარიო რეჟიმი — სრული სვლა ვერ მიიღწევა",
+      "description_ka": "სისტემა გადავიდა Limp Home რეჟიმში და დროსელით მართავს ჰაერის ნაკადს.",
+      "fix_steps_ka": "1. წაიკითხეთ თანმხლები VVT კოდები (P1014/P1017/P1030). 2. შეამოწმეთ სერვოძრავისა და ექსცენტრიული ლილვის მექანიკა. 3. გააკეთეთ VVT limit learning."
+    },
+    {
+      "code": "P1047",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Control Circuit High (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic მართვის წრედის მაღალი სიგნალი",
+      "description_ka": "Valvetronic სერვოძრავის მართვის ხაზზე დაფიქსირდა მოკლე ჩართვა პლიუსზე.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა DME-დან სერვოძრავამდე. 2. გაზომეთ ძრავის კოჭების იზოლაცია."
+    },
+    {
+      "code": "P1048",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Control Circuit Low (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic მართვის წრედის დაბალი სიგნალი",
+      "description_ka": "სერვოძრავის მართვის წრედი მოკლეა მასაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი და სადენის იზოლაცია. 2. გაზომეთ სერვოძრავის წინაღობა."
+    },
+    {
+      "code": "P1023",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Self-Learning Function Faulty (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic თვითსწავლების (ადაპტაციის) შეცდომა",
+      "description_ka": "DME-მ ვერ დაასრულა Valvetronic-ის მინიმალური/მაქსიმალური სტოპების ადაპტაცია.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის ძაბვა (>12.5V ჩართულ ზაჟიგანიაზე). 2. შეამოწმეთ მექანიკური დაბრკოლება და სერვოძრავა. 3. გაუშვით Valvetronic learn ISTA-თი."
+    },
+    {
+      "code": "P1024",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVL-Reference Sensor Plausibility (Bank 1)",
+      "touchscreen_message_ka": "Valvetronic საყრდენი სენსორის შეუსაბამობა",
+      "description_ka": "სარქველების აწევის სენსორის სიგნალი არ ემთხვევა მოსალოდნელ დიაპაზონს.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი და კაბელი. 2. შეცვალეთ VVT სენსორი."
+    },
+    {
+      "code": "P112F",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Valve Angle — Intake Manifold Pressure Correlation (Max Exceeded)",
+      "touchscreen_message_ka": "დროსელის კუთხისა და კოლექტორის წნევის შეუსაბამობა (მაღალი) — BMW 101F01",
+      "description_ka": "ჰაერის მასა/წნევა შემშვებ კოლექტორში მეტია დროსელის კუთხით გათვლილზე (შეესაბამება 101F01-ს). ხშირია ვაკუუმის ან chargepipe-ის გაჟონვისას.",
+      "fix_steps_ka": "1. ჩაატარეთ კვამლის ტესტი (smoke test) შემშვებ ტრაქტზე. 2. შეამოწმეთ MAF და MAP სენსორები. 3. შეამოწმეთ PCV / კარტერის ვენტილაციის სარქველი. 4. გაწმინდეთ დროსელი."
+    },
+    {
+      "code": "P112E",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Valve Angle — Intake Manifold Pressure Correlation (Min Undershot)",
+      "touchscreen_message_ka": "დროსელის კუთხისა და კოლექტორის წნევის შეუსაბამობა (დაბალი) — BMW 101F02",
+      "description_ka": "კოლექტორის წნევა დაბალია მოსალოდნელზე (შეესაბამება 101F02-ს).",
+      "fix_steps_ka": "1. შეამოწმეთ შემშვები ფილტრი და ტრაქტის გამტარობა. 2. შეამოწმეთ TMAP/MAP სენსორი. 3. გააკეთეთ დროსელის ადაპტაცია."
+    },
+    {
+      "code": "P115C",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass Plausibility — Too Low",
+      "touchscreen_message_ka": "ჰაერის მასის სენსორის სარწმუნოობა — ძალიან დაბალი",
+      "description_ka": "გაზომილი ჰაერის ნაკადი ნაკლებია DME-ის მოდელზე; შესაძლოა ჰაერის გაჟონვა MAF-ის შემდეგ.",
+      "fix_steps_ka": "1. შეამოწმეთ გოფრირებული მილი MAF-ის შემდეგ ნახეთქებზე. 2. გაწმინდეთ MAF სენსორი სპეციალური სპრეით. 3. შეამოწმეთ PCV სისტემა."
+    },
+    {
+      "code": "P115D",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass Plausibility — Too High (BMW 102001)",
+      "touchscreen_message_ka": "ჰაერის მასის სენსორის სარწმუნოობა — ძალიან მაღალი",
+      "description_ka": "გაზომილი ჰაერის მასა აჭარბებს მოსალოდნელს (შეესაბამება 102001 / P00BD-ს). ხშირია chargepipe-ის გახეთქვის ან ბუსტის გაჟონვისას.",
+      "fix_steps_ka": "1. შეამოწმეთ ინტერკულერისა და chargepipe-ის მილები. 2. შეამოწმეთ MAF სენსორი და მისი კაბელი. 3. ჩაატარეთ წნევის ტესტი შემშვებ სისტემაზე."
+    },
+    {
+      "code": "P12A8",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Turbocharger Boost / Intake Manifold Pressure Sensor Correlation",
+      "touchscreen_message_ka": "ტურბო ბუსტისა და კოლექტორის წნევის სენსორების შეუსაბამობა",
+      "description_ka": "დროსელის წინა (CP/chargepipe) და კოლექტორის TMAP სენსორების მონაცემები არ ემთხვევა.",
+      "fix_steps_ka": "1. შეამოწმეთ ორივე MAP/TMAP სენსორის მაჩვენებლები Live Data-ში (გამორთულ ძრავზე ორივე ატმოსფერულ წნევას უნდა აჩვენებდეს). 2. შეამოწმეთ chargepipe და გაყვანილობა."
+    },
+    {
+      "code": "P1260",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "High Pressure Fuel Pump — Fuel Pressure Control System",
+      "touchscreen_message_ka": "მაღალი წნევის საწვავის ტუმბოს (HPFP) სისტემის ხარვეზი",
+      "description_ka": "DME აფიქსირებს საწვავის წნევის რეგულირების შეცდომას მაღალი წნევის რეილში.",
+      "fix_steps_ka": "1. წაიკითხეთ რეილის წნევა და დაბალი წნევის (LPFP) მაჩვენებლები. 2. შეამოწმეთ საწვავის დაბალი წნევის სენსორი. 3. საჭიროებისას შეცვალეთ HPFP."
+    },
+    {
+      "code": "P142E",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Low Pressure Fuel System — Plausibility / Control Deviation",
+      "touchscreen_message_ka": "დაბალი წნევის საწვავის სისტემის გადახრა",
+      "description_ka": "ავზში არსებული ტუმბოს (LPFP) მიერ მიწოდებული წნევა არასტაბილურია.",
+      "fix_steps_ka": "1. შეამოწმეთ LPFP წნევა და EKPS ბლოკის მუშაობა. 2. შეამოწმეთ საწვავის ფილტრი და სენსორი."
+    },
+    {
+      "code": "P1449",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "DMTL Pump Current Too High (Leak Detection Module)",
+      "touchscreen_message_ka": "EVAP/DMTL დიაგნოსტიკური ტუმბოს მაღალი დენი",
+      "description_ka": "ბენზინის ორთქლის გაჟონვის ტესტირების ტუმბო (DMTL) მოიხმარს ჭარბ დენს ან გაჭედილია.",
+      "fix_steps_ka": "1. შეამოწმეთ DMTL მოდულის შლანგები და ფილტრი ჭუჭყზე. 2. შეამოწმეთ ელექტრო კონექტორი. 3. შეცვალეთ DMTL ტუმბო."
+    },
+    {
+      "code": "P1447",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "DMTL Pump Current Too High During Switching",
+      "touchscreen_message_ka": "DMTL ტუმბოს დენის გადაჭარბება გადართვისას",
+      "description_ka": "EVAP სისტემის ტესტირებისას DMTL მოდულში ფიქსირდება შეფერხება.",
+      "fix_steps_ka": "1. შეამოწმეთ ბენზინის ბაკის ხუფი და შლანგები. 2. შეცვალეთ DMTL მოდული."
+    },
+    {
+      "code": "P1434",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Diagnostic Module Tank Leakage (DMTL) — Tank Vent Valve",
+      "touchscreen_message_ka": "EVAP ავზის ვენტილაციის სარქვლის ხარვეზი",
+      "description_ka": "ტანკის ვენტილაციის სარქველი არ იკეტება ან არ იღება ბოლომდე.",
+      "fix_steps_ka": "1. შეამოწმეთ purge valve-ის გამართულობა. 2. შეამოწმეთ ვაკუუმის მილები."
+    },
+    {
+      "code": "P1638",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Valve Actuator — Jammed Briefly (BMW 100001)",
+      "touchscreen_message_ka": "დროსელის სარქვლის მოკლევადიანი გაჭედვა",
+      "description_ka": "DME-მ დააფიქსირა დროსელის ფრთის მოკლევადიანი შეფერხება მოძრაობისას.",
+      "fix_steps_ka": "1. გაწმინდეთ დროსელის სხეული ნადებისგან. 2. შეამოწმეთ შტეკერი. 3. გააკეთეთ დროსელის ადაპტაცია."
+    },
+    {
+      "code": "P1639",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Throttle Valve Actuator — Jammed Permanently (BMW 100101)",
+      "touchscreen_message_ka": "დროსელის სარქვლის მუდმივი გაჭედვა",
+      "description_ka": "დროსელი გაჭედილია და ვერ რეაგირებს DME-ის ბრძანებაზე; ძრავის სიმძლავრე მკვეთრად შეზღუდულია.",
+      "fix_steps_ka": "1. არ გააგრძელოთ მაღალი სიჩქარით მოძრაობა. 2. შეამოწმეთ დროსელის მექანიკა და კბილანები. 3. შეცვალეთ დროსელის ბლოკი."
+    },
+    {
+      "code": "P11AA",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Valve Actuator — Sluggish / Too Slow (BMW 100201)",
+      "touchscreen_message_ka": "დროსელის სარქვლის ნელი რეაქცია",
+      "description_ka": "დროსელის გახსნა/დახურვა ხდება ნორმაზე ნელა.",
+      "fix_steps_ka": "1. გაწმინდეთ დროსელი და შეამოწმეთ კონექტორი. 2. გააკეთეთ ადაპტაციის განულება; განმეორებისას შეცვალეთ დროსელი."
+    },
+    {
+      "code": "P10D9",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Rail Pressure Sensor Signal Stuck (BMW 119308)",
+      "touchscreen_message_ka": "მაღალი წნევის რეილის სენსორის გაყინული სიგნალი",
+      "description_ka": "საწვავის რეილის წნევის სენსორის სიგნალი არ იცვლება დატვირთვის ცვლილებისას.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის კონექტორი და კაბელი. 2. შეამოწმეთ Live Data-ში რეილის წნევა. 3. შეცვალეთ რეილის წნევის სენსორი."
+    },
+    {
+      "code": "P1338",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Camshaft Position Sensor 'B' — High Input (Bank 1)",
+      "touchscreen_message_ka": "გამშვები გამანაწილებელი ლილვის სენსორის მაღალი სიგნალი",
+      "description_ka": "გამშვები ლილვის სენსორის სიგნალი აჭარბებს ზღვარს.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი და კონექტორი. 2. შეცვალეთ ლილვის პოზიციის სენსორი."
+    },
+    {
+      "code": "P1341",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Multiple Cylinder Misfire with Fuel Cut-Off",
+      "touchscreen_message_ka": "მრავალცილინდრიანი misfire საწვავის გათიშვით",
+      "description_ka": "კატალიზატორის დასაცავად DME-მ გათიშა საწვავის მიწოდება დაზიანებულ ცილინდრებში.",
+      "fix_steps_ka": "1. შეამოწმეთ სანთლები, კოჭები და ინჟექტორები. 2. ნუ იმოძრავებთ დიდ მანძილზე, რომ არ დაზიანდეს კატალიზატორი."
+    },
+    {
+      "code": "P1397",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Camshaft Position Sensor 'B' Circuit (Bank 1)",
+      "touchscreen_message_ka": "გამშვები ლილვის სენსორის წრედის ხარვეზი",
+      "description_ka": "დაფიქსირდა გაწყვეტა ან არასწორი სიგნალი გამშვები ლილვის სენსორიდან.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა და ზეთის კვალი შტეკერში. 2. შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P1477",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Leakage Diagnostic Pump Reed Switch Fault",
+      "touchscreen_message_ka": "DMTL გაჟონვის ტუმბოს სენსორის ხარვეზი",
+      "description_ka": "საწვავის ავზის ჰერმეტულობის ტესტი ვერ სრულდება.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაკის ხუფი და DMTL მოდული. 2. გააკეთეთ კვამლის ტესტი."
+    },
+    {
+      "code": "P1515",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "DISA Valve / Intake Manifold Runner Control Circuit",
+      "touchscreen_message_ka": "DISA სარქვლის (შემშვები კოლექტორის) მართვის ხარვეზი",
+      "description_ka": "ცვლადი გეომეტრიის შემშვები კოლექტორის ფრთა (DISA) არ მუშაობს გამართულად.",
+      "fix_steps_ka": "1. მოხსენით DISA სარქველი და შეამოწმეთ ფრთის მთლიანობა (რომ არ ჩავარდეს ძრავში). 2. შეცვალეთ DISA მოდული."
+    },
+    {
+      "code": "P1560",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Voltage — Low / Unstable",
+      "touchscreen_message_ka": "სისტემური ძაბვის არასტაბილურობა",
+      "description_ka": "DME-ში მიწოდებული ძაბვა ჩამოდის დასაშვებ ზღვარზე დაბლა.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და გენერატორის დამუხტვა. 2. შეამოწმეთ მასის კაბელები."
+    },
+    {
+      "code": "P160C",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Oil Pressure Control — Stuck / Performance",
+      "touchscreen_message_ka": "ძრავის ზეთის წნევის რეგულირების ხარვეზი",
+      "description_ka": "ზეთის წნევის მარეგულირებელი სარქველი (N55/N20/B58) ვერ იჭერს სამიზნე წნევას.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და ფილტრი. 2. გაზომეთ მექანიკური ზეთის წნევა. 3. შეამოწმეთ წნევის სოლენოიდი და ზეთის ტუმბო."
+    },
+    {
+      "code": "P1620",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Map-Controlled Thermostat Control Circuit Low",
+      "touchscreen_message_ka": "ელექტრო თერმოსტატის მართვის წრედის ხარვეზი",
+      "description_ka": "რუკით მართვადი თერმოსტატის გამათბობელი არ რეაგირებს.",
+      "fix_steps_ka": "1. შეამოწმეთ თერმოსტატის შტეკერი და წინაღობა. 2. შეცვალეთ თერმოსტატი."
+    },
+    {
+      "code": "P1622",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Map-Controlled Thermostat Control Circuit Open/Short",
+      "touchscreen_message_ka": "ელექტრო თერმოსტატის გამათბობლის წრედის გაწყვეტა",
+      "description_ka": "დაფიქსირდა გაწყვეტა ან მოკლე ჩართვა თერმოსტატის მართვის ხაზზე.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა DME-მდე. 2. შეცვალეთ თერმოსტატი."
+    },
+    {
+      "code": "P1747",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "CAN Data Bus — Transmission/Engine Communication Error",
+      "touchscreen_message_ka": "CAN შინის კავშირის ხარვეზი ძრავსა და გადაცემათა კოლოფს შორის",
+      "description_ka": "EGS ბლოკი ვერ იღებს სწორ პაკეტებს DME-დან.",
+      "fix_steps_ka": "1. შეამოწმეთ EGS შტეკერი (ზეთის ჟონვა). 2. შეამოწმეთ PT-CAN გაყვანილობა."
+    },
+    {
+      "code": "P1765",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "CAN Timeout — ASC/DSC Torque Request",
+      "touchscreen_message_ka": "CAN კავშირის ტაიმაუტი DSC ბლოკთან",
+      "description_ka": "გადაცემათა კოლოფმა დაკარგა კავშირი DSC სტაბილურობის სისტემასთან.",
+      "fix_steps_ka": "1. წაიკითხეთ შეცდომები DSC ბლოკში. 2. შეამოწმეთ PT-CAN ხაზი და კონექტორები."
+    },
+    {
+      "code": "P2187",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Lean at Idle (Bank 1)",
+      "touchscreen_message_ka": "ღარიბი საწვავ-ჰაერის ნარევი უქმად სვლაზე (ბანკი 1)",
+      "description_ka": "დაბალ ბრუნებზე შემოდის ზედმეტი ჰაერი ან არასაკმარისი საწვავი.",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის შლანგები და სარქვლის ხუფის მემბრანა (PCV). 2. შეამოწმეთ Fuel Trim (STFT/LTFT)."
+    },
+    {
+      "code": "P2189",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Lean at Idle (Bank 2)",
+      "touchscreen_message_ka": "ღარიბი ნარევი უქმად სვლაზე (ბანკი 2)",
+      "description_ka": "ბანკი 2-ზე უქმად სვლისას ფიქსირდება ზედმეტი ჰაერი ან საწვავის ნაკლებობა.",
+      "fix_steps_ka": "1. თუ P2187-საც ახლავს, ეძებეთ საერთო ვაკუუმის გაჟონვა. 2. შეამოწმეთ MAF და შემშვები მილები."
+    },
+    {
+      "code": "P2299",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Brake Pedal Position / Accelerator Pedal Position Incompatible",
+      "touchscreen_message_ka": "მუხრუჭისა და გაზის პედლის სიგნალების შეუსაბამობა",
+      "description_ka": "DME ხედავს ორივე პედლის ერთდროულად დაჭერას.",
+      "fix_steps_ka": "1. შეამოწმეთ მუხრუჭის სინათლის სენსორი. 2. შეამოწმეთ გაზის პედლის მოდული."
+    },
+    {
+      "code": "P2626",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Pumping Current Trim Circuit Open (Bank 1 Sensor 1)",
+      "touchscreen_message_ka": "წინა ლამბდა-ზონდის წრედის გაწყვეტა (ბანკი 1)",
+      "description_ka": "ფართოზოლოვანი (Wideband) O2 სენსორის რეგულირების წრედი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ O2 სენსორის კონექტორი. 2. შეცვალეთ წინა O2 სენსორი (Bosch)."
+    },
+    {
+      "code": "P2681",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Coolant Bypass Valve Control Circuit Open",
+      "touchscreen_message_ka": "გაგრილების ბაიპას სარქვლის წრედის გაწყვეტა",
+      "description_ka": "ძრავის გაგრილების დამატებითი სარქველი (B48/B58) არ იმართება.",
+      "fix_steps_ka": "1. შეამოწმეთ სარქვლის შტეკერი. 2. შეამოწმეთ სითხის დონე და შეცვალეთ სარქველი."
+    },
+    {
+      "code": "P30FF",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Turbocharger Boost Pressure — Lower Than Expected (BMW 30FF)",
+      "touchscreen_message_ka": "ტურბო ბუსტის წნევა ნორმაზე დაბალია (30FF)",
+      "description_ka": "N54/N55 ძრავების კლასიკური შეცდომა: ტურბინა ვერ ქმნის სამიზნე წნევას (ვაკუუმის გაჟონვა, wastegate, chargepipe).",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის შლანგები (3.5მმ) და ვაკუუმის კანიასტრები. 2. შეამოწმეთ chargepipe და diverter valve-ები. 3. შეამოწმეთ boost solenoid-ები და ტურბინის wastegate-ის თამაში."
+    },
+    {
+      "code": "P3100",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Boost Pressure Control Deactivation (BMW 3100)",
+      "touchscreen_message_ka": "ბუსტის მართვის გათიშვა / საავარიო რეჟიმი (3100)",
+      "description_ka": "მეორადი (shadow) კოდი: DME თიშავს ტურბინას ძრავის დასაცავად სხვა შეცდომის გამო (მაგ. 30FF, misfire).",
+      "fix_steps_ka": "1. ყოველთვის მოძებნეთ პირველადი კოდი (30FF, 29D0-29D6, 2AAF). 2. პირველადი მიზეზის მოგვარების შემდეგ 3100 თავად გაქრება."
+    },
+    {
+      "code": "2A82",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Intake VANOS — Mechanical Jammed / Position Control",
+      "touchscreen_message_ka": "შემშვები VANOS-ის მექანიკური გაჭედვა",
+      "description_ka": "შემშვები გამანაწილებელი ლილვის ფაზა ვერ მოძრაობს DME-ის ბრძანებით (N52/N54/N55).",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და სისუფთავე. 2. გაწმინდეთ ან გადაანაცვლეთ შემშვები და გამშვები VANOS სოლენოიდები. 3. შეამოწმეთ სარქვლის ზეთის ფილტრები (check valves). 4. გაანულეთ ადაპტაციები."
+    },
+    {
+      "code": "2A87",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust VANOS — Mechanism",
+      "touchscreen_message_ka": "გამშვები VANOS-ის მექანიზმის ხარვეზი",
+      "description_ka": "გამშვები გამანაწილებელი ლილვის ფაზის რეგულირება ვერ აღწევს მიზნობრივ კუთხეს.",
+      "fix_steps_ka": "1. გაწმინდეთ ან შეცვალეთ გამშვები VANOS სოლენოიდი. 2. შეამოწმეთ ზეთის ფილტრის ხუფის შუა მილი და O-ring-ები. 3. შეამოწმეთ გამანაწილებელი ლილვის ბუჩქები (cam ledge wear N54)."
+    },
+    {
+      "code": "2A98",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Crankshaft — Inlet Camshaft, Reference / Correlation",
+      "touchscreen_message_ka": "მუხლა ლილვისა და შემშვები ლილვის სინქრონიზაციის ხარვეზი",
+      "description_ka": "შემშვები ლილვის ფაზა არ ემთხვევა მუხლა ლილვის საყრდენ სიგნალს.",
+      "fix_steps_ka": "1. შეამოწმეთ VANOS სოლენოიდები. 2. შეამოწმეთ შემშვები ლილვის სენსორი. 3. შეამოწმეთ დროის ჯაჭვის მეტკები."
+    },
+    {
+      "code": "2A99",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Crankshaft — Exhaust Camshaft, Reference / Correlation",
+      "touchscreen_message_ka": "მუხლა ლილვისა და გამშვები ლილვის სინქრონიზაციის ხარვეზი",
+      "description_ka": "გამშვები ლილვის ფაზა არ ემთხვევა მუხლა ლილვის საყრდენ სიგნალს.",
+      "fix_steps_ka": "1. გაწმინდეთ/შეცვალეთ გამშვები VANOS სოლენოიდი. 2. შეამოწმეთ გამშვები ლილვის სენსორი. 3. შეამოწმეთ ჯაჭვის დამჭიმი და მეტკები."
+    },
+    {
+      "code": "2A9A",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Camshaft Sensor, Inlet — Signal",
+      "touchscreen_message_ka": "შემშვები გამანაწილებელი ლილვის სენსორის სიგნალი",
+      "description_ka": "DME იღებს არასწორ ან გაწყვეტილ სიგნალს შემშვები ლილვის სენსორიდან.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი ზეთზე. 2. შეცვალეთ შემშვები ლილვის სენსორი (OEM/VDO)."
+    },
+    {
+      "code": "2A9B",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Camshaft Sensor, Exhaust — Signal",
+      "touchscreen_message_ka": "გამშვები გამანაწილებელი ლილვის სენსორის სიგნალი",
+      "description_ka": "DME ვერ კითხულობს გამშვები ლილვის პოზიციის სწორ სიგნალს.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და კაბელი. 2. შეცვალეთ გამშვები ლილვის სენსორი."
+    },
+    {
+      "code": "2A80",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Inlet VANOS Activation — Open Circuit / Fault",
+      "touchscreen_message_ka": "შემშვები VANOS-ის გააქტიურების წრედის ხარვეზი",
+      "description_ka": "DME ვერ აწვდის მართვის იმპულსს შემშვები VANOS სოლენოიდს.",
+      "fix_steps_ka": "1. შეამოწმეთ სოლენოიდის შტეკერი და გაყვანილობა. 2. გაზომეთ წინაღობა და შეცვალეთ სოლენოიდი."
+    },
+    {
+      "code": "2A85",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust VANOS Activation — Open Circuit / Fault",
+      "touchscreen_message_ka": "გამშვები VANOS-ის გააქტიურების წრედის ხარვეზი",
+      "description_ka": "გამშვები VANOS სოლენოიდის მართვის წრედში დაფიქსირდა გაწყვეტა.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი და კაბელი. 2. გაზომეთ სოლენოიდის წინაღობა."
+    },
+    {
+      "code": "2A37",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Valvetronic Eccentric Shaft Sensor — Plausibility",
+      "touchscreen_message_ka": "Valvetronic ექსცენტრიული ლილვის სენსორის სარწმუნოობა",
+      "description_ka": "სენსორი აგზავნის არასანდო მონაცემებს; შესაძლოა შტეკერში ზეთი ჩადგა.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის შტეკერი ზეთზე და გაწმინდეთ კონტაქტ-სპრეით. 2. შეცვალეთ ექსცენტრიული ლილვის სენსორი."
+    },
+    {
+      "code": "2A38",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Valvetronic Monitoring — Sluggish Movement / Mechanical",
+      "touchscreen_message_ka": "Valvetronic მექანიზმის ნელი ან გაჭედილი მოძრაობა",
+      "description_ka": "ექსცენტრიული ლილვი მოძრაობს ნორმაზე ნელა ან მეტ ძალას მოითხოვს.",
+      "fix_steps_ka": "1. შეამოწმეთ VVT სერვოძრავის დენი და ნახშირების ცვეთა. 2. შეამოწმეთ ექსცენტრიული ლილვის შეზეთვა და კბილანები. 3. შეცვალეთ სერვოძრავა."
+    },
+    {
+      "code": "2A39",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Valvetronic — Adaptation Needed",
+      "touchscreen_message_ka": "Valvetronic სისტემა საჭიროებს ადაპტაციას",
+      "description_ka": "ბოლოს ჩატარებული სწავლება არასრულია ან ბატარეა გათიშული იყო.",
+      "fix_steps_ka": "1. ჩართეთ ზაჟიგანია და დააცადეთ 30 წამი. 2. ISTA-თი გაუშვით Valvetronic end-stops learning."
+    },
+    {
+      "code": "2A3F",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Valvetronic Actuator Motor — Power Supply",
+      "touchscreen_message_ka": "Valvetronic სერვოძრავის კვების ხარვეზი",
+      "description_ka": "სერვოძრავას არ მიეწოდება საკმარისი ძაბვა.",
+      "fix_steps_ka": "1. შეამოწმეთ VVT 40A დამცველი და რელე (ძრავის კოლოფში). 2. შეამოწმეთ აკუმულატორი და მასის კაბელი."
+    },
+    {
+      "code": "2A43",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Valvetronic — Thermal Overload Protection (Warning Threshold)",
+      "touchscreen_message_ka": "Valvetronic სერვოძრავის გადახურების დაცვა",
+      "description_ka": "სერვოძრავა მოიხმარს ზედმეტ დენს მექანიკური წინაღობის ან მოკლე ჩართვის გამო.",
+      "fix_steps_ka": "1. არ გააგრძელოთ მაღალი დატვირთვით მოძრაობა. 2. შეამოწმეთ სერვოძრავისა და ექსცენტრიული ლილვის მდგომარეობა. 3. შეცვალეთ VVT სერვოძრავა."
+    },
+    {
+      "code": "2A47",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Valvetronic Eccentric Shaft Sensor — Plausibility (N52/N55)",
+      "touchscreen_message_ka": "Valvetronic სენსორის სიგნალის შეუსაბამობა",
+      "description_ka": "სენსორის წინა და სარეზერვო სიგნალები არ ემთხვევა.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი ზეთზე. 2. შეცვალეთ ექსცენტრიული ლილვის სენსორი."
+    },
+    {
+      "code": "2A2E",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mixture Control (Bank 1) — Too Lean",
+      "touchscreen_message_ka": "ნარევის კონტროლი (ბანკი 1) — ძალიან ღარიბი",
+      "description_ka": "ბანკი 1-ზე ფიქსირდება ზედმეტი ჰაერი ან საწვავის უკმარისობა.",
+      "fix_steps_ka": "1. შეამოწმეთ შემშვები მილები და ვაკუუმის შლანგები. 2. შეამოწმეთ MAF სენსორი და PCV სისტემა."
+    },
+    {
+      "code": "2A2F",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mixture Control (Bank 2) — Too Lean",
+      "touchscreen_message_ka": "ნარევის კონტროლი (ბანკი 2) — ძალიან ღარიბი",
+      "description_ka": "ბანკი 2-ზე ნარევი ძალიან ღარიბია.",
+      "fix_steps_ka": "1. შეამოწმეთ საერთო ჰაერის გაჟონვა (smoke test). 2. შეამოწმეთ ინჟექტორები და საწვავის წნევა."
+    },
+    {
+      "code": "29D0",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Misfire, Cylinder 1",
+      "touchscreen_message_ka": "ანთების აცილება (misfire) — ცილინდრი 1",
+      "description_ka": "1-ლ ცილინდრში არასრული წვაა; ხშირად კოჭა, სანთელი ან ინჟექტორი.",
+      "fix_steps_ka": "1. გადაანაცვლეთ 1-ლი ცილინდრის კოჭა სხვაზე და ნახეთ გადადის თუ არა კოდი. 2. შეამოწმეთ სანთელი. 3. შეამოწმეთ ინჟექტორის ინდექსი/წვეთა (N54/N55)."
+    },
+    {
+      "code": "29D1",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Misfire, Cylinder 2",
+      "touchscreen_message_ka": "ანთების აცილება (misfire) — ცილინდრი 2",
+      "description_ka": "მე-2 ცილინდრში დაფიქსირდა misfire.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა და სანთელი. 2. შეამოწმეთ ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "29D2",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Misfire, Cylinder 3",
+      "touchscreen_message_ka": "ანთების აცილება (misfire) — ცილინდრი 3",
+      "description_ka": "მე-3 ცილინდრში დაფიქსირდა misfire.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა და სანთელი. 2. შეამოწმეთ ინჟექტორის კაბელი და თვით ინჟექტორი."
+    },
+    {
+      "code": "29D3",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Misfire, Cylinder 4",
+      "touchscreen_message_ka": "ანთების აცილება (misfire) — ცილინდრი 4",
+      "description_ka": "მე-4 ცილინდრში დაფიქსირდა misfire.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი. 2. შეამოწმეთ ინჟექტორი და სარქველების ნადები (walnut blast)."
+    },
+    {
+      "code": "29D4",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Misfire, Cylinder 5",
+      "touchscreen_message_ka": "ანთების აცილება (misfire) — ცილინდრი 5",
+      "description_ka": "მე-5 ცილინდრში დაფიქსირდა misfire.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი. 2. შეამოწმეთ ინჟექტორი და ძრავის ზეთის ჟონვა სანთლის ჭაში."
+    },
+    {
+      "code": "29D5",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Misfire, Cylinder 6",
+      "touchscreen_message_ka": "ანთების აცილება (misfire) — ცილინდრი 6",
+      "description_ka": "მე-6 ცილინდრში დაფიქსირდა misfire.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი. 2. შეამოწმეთ მე-6 ინჟექტორი და კომპრესია."
+    },
+    {
+      "code": "29D6",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Misfire, Cylinder 7",
+      "touchscreen_message_ka": "ანთების აცილება (misfire) — ცილინდრი 7",
+      "description_ka": "მე-7 ცილინდრში დაფიქსირდა misfire (V8 N62/N63 ძრავები).",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა და სანთელი. 2. შეამოწმეთ ინჟექტორი."
+    },
+    {
+      "code": "29CC",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Misfires, Several Cylinders Detected",
+      "touchscreen_message_ka": "მრავალცილინდრიანი misfire (რამდენიმე ცილინდრში)",
+      "description_ka": "ერთდროულად რამდენიმე ცილინდრშია წვის აცილება — მიზეზი საერთოა (HPFP, LPFP, ვაკუუმის გაჟონვა).",
+      "fix_steps_ka": "1. შეამოწმეთ საწვავის მაღალი და დაბალი წნევა. 2. შეამოწმეთ ვაკუუმის გაჟონვა და შემშვები მილები. 3. მოერიდეთ მაღალ ბრუნვებს კატალიზატორის დასაცავად."
+    },
+    {
+      "code": "29DC",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Cylinder Injection Cut-Out (Pressure Too Low in High-Pressure System)",
+      "touchscreen_message_ka": "ინჟექციის გათიშვა — საწვავის მაღალი წნევის ვარდნა",
+      "description_ka": "HPFP ვერ ქმნის საჭირო წნევას და DME თიშავს ცილინდრებს.",
+      "fix_steps_ka": "1. შეამოწმეთ HPFP წნევა და დაბალი წნევის ტუმბო (LPFP). 2. შეცვალეთ HPFP ან წნევის სენსორი."
+    },
+    {
+      "code": "29E0",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mixture Control (Bank 1) — Fuel Trim Deviation",
+      "touchscreen_message_ka": "ნარევის კონტროლის გადახრა (ბანკი 1)",
+      "description_ka": "საწვავის კორექცია (LTFT) გასულია დასაშვები დიაპაზონიდან.",
+      "fix_steps_ka": "1. შეამოწმეთ Fuel Trim მნიშვნელობები. 2. შეამოწმეთ ვაკუუმის გაჟონვა და O2 სენსორები."
+    },
+    {
+      "code": "29E1",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mixture Control (Bank 2) — Fuel Trim Deviation",
+      "touchscreen_message_ka": "ნარევის კონტროლის გადახრა (ბანკი 2)",
+      "description_ka": "ბანკი 2-ზე საწვავის კორექცია გასულია ზღვარს გარეთ.",
+      "fix_steps_ka": "1. ჩაატარეთ smoke test. 2. შეამოწმეთ ინჟექტორები და წინა O2 სენსორი."
+    },
+    {
+      "code": "29F4",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Catalytic Converter Conversion (Bank 1) — Efficiency Below Threshold",
+      "touchscreen_message_ka": "კატალიზატორის ეფექტურობა ნორმაზე დაბალია (ბანკი 1)",
+      "description_ka": "ბანკი 1-ის კატალიზატორი ვერ ასუფთავებს გამონაბოლქვს საკმარისად.",
+      "fix_steps_ka": "1. შეამოწმეთ წინა და უკანა O2 სენსორების გრაფიკი. 2. შეამოწმეთ გამონაბოლქვის გაჟონვა. 3. შეცვალეთ კატალიზატორი."
+    },
+    {
+      "code": "29F5",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Catalytic Converter Conversion (Bank 2) — Efficiency Below Threshold",
+      "touchscreen_message_ka": "კატალიზატორის ეფექტურობა ნორმაზე დაბალია (ბანკი 2)",
+      "description_ka": "ბანკი 2-ის კატალიზატორის ეფექტურობა დაქვეითებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ უკანა ლამბდა-ზონდი და გამონაბოლქვის ჰერმეტულობა. 2. შეამოწმეთ misfire კოდების არსებობა."
+    },
+    {
+      "code": "2AAE",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Pump (LPFP) — Monitoring / Plausibility",
+      "touchscreen_message_ka": "დაბალი წნევის საწვავის ტუმბოს მონიტორინგი",
+      "description_ka": "ავზში არსებული ტუმბოს წნევა არასაკმარისია ან არასტაბილურია.",
+      "fix_steps_ka": "1. შეამოწმეთ LPFP წნევა Live Data-ში (უნდა იყოს ~5 ბარი / 72 psi). 2. შეამოწმეთ EKPS მოდული და საწვავის ფილტრი."
+    },
+    {
+      "code": "2AAF",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Fuel Pump — Plausibility (Shadow Code)",
+      "touchscreen_message_ka": "საწვავის ტუმბოს სარწმუნოობა (მეორადი/shadow კოდი)",
+      "description_ka": "ხშირია N54/N55-ზე ტუნინგის ან LPFP-ის დაბერებისას; დაბალი წნევის მცირე ვარდნა.",
+      "fix_steps_ka": "1. დააკვირდით LPFP წნევას სრულ გაზზე. 2. თუ წნევა არ ვარდება 50 psi-ზე დაბლა, კოდი მხოლოდ ინფორმაციულია."
+    },
+    {
+      "code": "2C31",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Oxygen Sensor Before Cat (Bank 1) — Trimming Control",
+      "touchscreen_message_ka": "წინა ლამბდა-ზონდის რეგულირების ხარვეზი (ბანკი 1)",
+      "description_ka": "ბანკი 1-ის წინა O2 სენსორი ვერ აბალანსებს ნარევს.",
+      "fix_steps_ka": "1. შეამოწმეთ O2 სენსორის გაყვანილობა და ინჟექტორები. 2. შეცვალეთ წინა O2 სენსორი."
+    },
+    {
+      "code": "2C32",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Oxygen Sensor Before Cat (Bank 2) — Trimming Control",
+      "touchscreen_message_ka": "წინა ლამბდა-ზონდის რეგულირების ხარვეზი (ბანკი 2)",
+      "description_ka": "ბანკი 2-ის წინა O2 სენსორის კორექცია გადახრილია.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და გამონაბოლქვის გაჟონვა. 2. შეცვალეთ O2 სენსორი."
+    },
+    {
+      "code": "2C57",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Charging Pressure Control — Boost Pressure Too Low",
+      "touchscreen_message_ka": "ტურბო ბუსტის წნევა დაბალია (2C57)",
+      "description_ka": "N55 ძრავის კლასიკური კოდი: ტურბინა ვერ ავითარებს მოთხოვნილ წნევას.",
+      "fix_steps_ka": "1. შეამოწმეთ chargepipe ბზარებზე და O-ring-ზე. 2. შეამოწმეთ diverter valve და ბუსტის სოლენოიდი. 3. ჩაატარეთ წნევის/კვამლის ტესტი."
+    },
+    {
+      "code": "2C58",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Charging Pressure Control — Deactivation (Boost Shutoff)",
+      "touchscreen_message_ka": "ბუსტის კონტროლის გათიშვა / საავარიო რეჟიმი (2C58)",
+      "description_ka": "მეორადი კოდი: DME თიშავს ტურბინას 2C57-ის ან სხვა ძრავის შეცდომის გამო.",
+      "fix_steps_ka": "1. აღმოფხვერით ძირითადი მიზეზი (ჩვეულებრივ 2C57 ან misfire). 2. კოდების გასუფთავების შემდეგ ბუსტი აღდგება."
+    },
+    {
+      "code": "2D06",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass System — Plausibility",
+      "touchscreen_message_ka": "ჰაერის მასის სისტემის სარწმუნოობის ხარვეზი",
+      "description_ka": "MAF სენსორის მაჩვენებელი არ შეესაბამება ძრავის დატვირთვას.",
+      "fix_steps_ka": "1. გაწმინდეთ MAF სენსორი. 2. შეამოწმეთ შემშვები ტრაქტი გაჟონვაზე."
+    },
+    {
+      "code": "2E81",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Electric Coolant Pump — Speed Deviation",
+      "touchscreen_message_ka": "ელექტრო გაგრილების ტუმბო — ბრუნვის სიჩქარის გადახრა",
+      "description_ka": "BMW-ს ელექტრო წყლის ტუმბო ვერ ავითარებს მოთხოვნილ ბრუნვას; ძრავი გადახურების რისკის ქვეშაა.",
+      "fix_steps_ka": "1. აკონტროლეთ ანტიფრიზის ტემპერატურა. 2. შეამოწმეთ ტუმბოს კონექტორი და თერმოსტატი. 3. შეცვალეთ ელექტრო წყლის ტუმბო (Pierburg/OEM) თერმოსტატთან ერთად."
+    },
+    {
+      "code": "2E82",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Electric Coolant Pump — Cut-Off / Overcurrent",
+      "touchscreen_message_ka": "ელექტრო გაგრილების ტუმბო გათიშულია — გადახურების საფრთხე",
+      "description_ka": "ელექტრო წყლის ტუმბომ შეწყვიტა მუშაობა დენის გადატვირთვის ან გაჭედვის გამო.",
+      "fix_steps_ka": "1. დაუყოვნებლივ გააჩერეთ ავტომობილი და ჩააქრეთ ძრავი. 2. არ გააგრძელოთ მოძრაობა გადახურების თავიდან ასაცილებლად. 3. საჭიროა ტუმბოს შეცვლა."
+    },
+    {
+      "code": "2E83",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Electric Coolant Pump — Power-Reduced Operation",
+      "touchscreen_message_ka": "ელექტრო გაგრილების ტუმბო მუშაობს შემცირებული სიმძლავრით",
+      "description_ka": "ტუმბოს ელექტრონიკა იცავს თავს გადახურებისგან და ამცირებს ბრუნვას.",
+      "fix_steps_ka": "1. შეამოწმეთ ტუმბოს კვება და მასა. 2. დაგეგმეთ ტუმბოს სასწრაფო შეცვლა."
+    },
+    {
+      "code": "2E84",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Electric Coolant Pump — Communication Fault",
+      "touchscreen_message_ka": "ელექტრო გაგრილების ტუმბოსთან კავშირის დაკარგვა (BSD)",
+      "description_ka": "DME ვერ იღებს სიგნალს წყლის ტუმბოდან BSD შინის გავლით.",
+      "fix_steps_ka": "1. შეამოწმეთ BSD სადენი (იგივე ხაზზეა IBS და ზეთის დონის სენსორი!). 2. შეამოწმეთ ტუმბოს კონექტორი. 3. გამორიცხეთ IBS/ალტერნატორის მიერ BSD ხაზის ჩახშობა."
+    },
+    {
+      "code": "2E85",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Electric Coolant Pump — Missing / No Signal",
+      "touchscreen_message_ka": "ელექტრო გაგრილების ტუმბოს სიგნალი არ არის",
+      "description_ka": "წყლის ტუმბო სრულად გათიშულია ან არ რეაგირებს.",
+      "fix_steps_ka": "1. გააჩერეთ მანქანა, რომ არ გადახურდეს ძრავი. 2. შეამოწმეთ ტუმბოს 40A/50A დამცველი და კონექტორი. 3. შეცვალეთ ტუმბო."
+    },
+    {
+      "code": "2E97",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Generator (Alternator) — Communication / Control Fault (BSD)",
+      "touchscreen_message_ka": "გენერატორთან კავშირის ხარვეზი (BSD შინა)",
+      "description_ka": "DME ვერ ხედავს გენერატორის ძაბვის რეგულატორს BSD ხაზით.",
+      "fix_steps_ka": "1. შეამოწმეთ დამუხტვის ძაბვა (უნდა იყოს ~13.8-14.6V). 2. შეამოწმეთ BSD სადენი და გენერატორის რეგულატორი."
+    },
+    {
+      "code": "2E98",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Generator (Alternator) — Electrical Fault",
+      "touchscreen_message_ka": "გენერატორის ელექტრო ხარვეზი",
+      "description_ka": "ალტერნატორმა დააფიქსირა შიდა ელექტრო გაუმართაობა.",
+      "fix_steps_ka": "1. გაზომეთ დამუხტვის ძაბვა. 2. შეცვალეთ ძაბვის რეგულატორი ან გენერატორი."
+    },
+    {
+      "code": "2EEC",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "BSD Message — Oil Condition Sensor Missing",
+      "touchscreen_message_ka": "ზეთის მდგომარეობის/დონის სენსორის სიგნალი არ არის",
+      "description_ka": "DME ვერ იღებს ზეთის დონეს და ტემპერატურას BSD ხაზით.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონის სენსორის შტეკერი კარტერზე. 2. შეამოწმეთ BSD ხაზი (ხშირად წყლის ტუმბო ან გენერატორი აზიანებს)."
+    },
+    {
+      "code": "2EFE",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Electric Cooling Fan — Activation / Control Fault",
+      "touchscreen_message_ka": "ელექტრო გამაგრილებელი ვენტილატორის მართვის ხარვეზი",
+      "description_ka": "DME ვერ ააქტიურებს რადიატორის ელექტრო ვენტილატორს; საცობში ძრავი გადახურდება.",
+      "fix_steps_ka": "1. შეამოწმეთ ვენტილატორის მთავარი დამცველი (50A/60A) და კონექტორი. 2. შეამოწმეთ PWM მართვის სადენი. 3. შეცვალეთ ვენტილატორი."
+    },
+    {
+      "code": "2EFF",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Electric Cooling Fan — Self-Diagnosis Fault",
+      "touchscreen_message_ka": "ელექტრო ვენტილატორის თვითდიაგნოსტიკის შეცდომა",
+      "description_ka": "ვენტილატორის მოდულმა დააფიქსირა შიდა შეფერხება.",
+      "fix_steps_ka": "1. შეამოწმეთ ვენტილატორის ფრთების თავისუფალი ბრუნვა. 2. შეცვალეთ ვენტილატორის ბლოკი."
+    },
+    {
+      "code": "2F0D",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Radiator Blind / Active Grille Shutter Activation",
+      "touchscreen_message_ka": "რადიატორის აქტიური ჟალუზის (shutter) მართვის ხარვეზი",
+      "description_ka": "აქტიური ჟალუზი გაჭედილია ან მისი ძრავა არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ ჟალუზები მექანიკურ დაბრკოლებაზე (ყინული/ნაგავი). 2. შეამოწმეთ კონექტორი."
+    },
+    {
+      "code": "2F08",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Intake Air Temperature Sensor — Signal",
+      "touchscreen_message_ka": "შემშვები ჰაერის ტემპერატურის სენსორის სიგნალი",
+      "description_ka": "IAT სენსორის მაჩვენებელი არასწორია ან გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ MAF/TMAP კონექტორი. 2. შეცვალეთ სენსორი."
+    },
+    {
+      "code": "2F44",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "EWS / Immobilizer — Manipulation Protection",
+      "touchscreen_message_ka": "იმობილაიზერის (EWS/CAS) სინქრონიზაციის დარღვევა",
+      "description_ka": "ძრავი ბრუნავს მაგრამ არ იქოქება DME-CAS სინქრონიზაციის დაკარგვის გამო.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის ძაბვა. 2. ISTA/INPA-თი გააკეთეთ DME-CAS alignment/sync."
+    },
+    {
+      "code": "2F80",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Engine Shutdown Time — Plausibility",
+      "touchscreen_message_ka": "ძრავის გაჩერების დროის სარწმუნოობის ხარვეზი",
+      "description_ka": "ხშირად ჩნდება აკუმულატორის დაჯდომის ან DME-ის კვების წყვეტის შემდეგ.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის მდგომარეობა. 2. წაშალეთ კოდი და დააკვირდით."
+    },
+    {
+      "code": "2F9E",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Thermal Oil Level Sensor — Fault",
+      "touchscreen_message_ka": "ზეთის თერმული დონის სენსორის ხარვეზი",
+      "description_ka": "სენსორი ვერ ზომავს ზეთის დონეს და ტემპერატურას.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის შტეკერი. 2. ზეთის შეცვლისას შეცვალეთ დონის სენსორი."
+    },
+    {
+      "code": "2FBF",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Pressure — Release / Low Pressure on Injection",
+      "touchscreen_message_ka": "საწვავის წნევის ვარდნა ინჟექციის გახსნისას",
+      "description_ka": "საწვავის წნევა სწრაფად ეცემა დაწყებისას.",
+      "fix_steps_ka": "1. შეამოწმეთ HPFP და LPFP. 2. შეამოწმეთ ინჟექტორები წვეთაზე."
+    },
+    {
+      "code": "30C1",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Engine Oil Pressure Control — Static / Emergency Mode",
+      "touchscreen_message_ka": "ზეთის წნევის კონტროლი — საავარიო რეჟიმი",
+      "description_ka": "ზეთის წნევა დაბალია ან სენსორი/სოლენოიდი არ მუშაობს; დაუყოვნებლივ შეამოწმეთ.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე. 2. შეამოწმეთ ზეთის ფილტრის ხუფის ცენტრალური ღერო და O-ring. 3. გაზომეთ მექანიკური ზეთის წნევა."
+    },
+    {
+      "code": "30FF",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Turbocharger Boost Pressure Too Low (BMW Hex 30FF)",
+      "touchscreen_message_ka": "ტურბო ბუსტის წნევა ძალიან დაბალია (N54 30FF)",
+      "description_ka": "მოთხოვნილ და რეალურ ბუსტს შორის დიდი სხვაობაა ვაკუუმის ან ჰაერის გაჟონვის გამო.",
+      "fix_steps_ka": "1. შეცვალეთ 3.5მმ ვაკუუმის შლანგები. 2. შეამოწმეთ chargepipe, diverter valves და intercooler მილები. 3. შეამოწმეთ wastegate და boost solenoids."
+    },
+    {
+      "code": "3100",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Boost Pressure Control Deactivation (BMW Hex 3100)",
+      "touchscreen_message_ka": "ბუსტის გათიშვა — საავარიო რეჟიმი (N54 3100)",
+      "description_ka": "მეორადი კოდი, რომელიც თიშავს ტურბინებს სხვა ძრავის ხარვეზის გამო.",
+      "fix_steps_ka": "1. წაიკითხეთ და მოაგვარეთ პირველადი კოდი (30FF, 29D0-29D6, 29DC). 2. გასუფთავების შემდეგ ტურბო რეჟიმი დაბრუნდება."
+    },
+    {
+      "code": "2FCA",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel High Pressure During Injection Release",
+      "touchscreen_message_ka": "მაღალი საწვავის წნევის ხარვეზი ინჟექციის გაშვებისას",
+      "description_ka": "HPFP სისტემაში წნევა ვერ სტაბილურდება ცივი დაქოქვისას.",
+      "fix_steps_ka": "1. შეამოწმეთ ცივი დაქოქვისას HPFP წნევა. 2. შეამოწმეთ HPFP-ის შეცვლის საჭიროება."
+    },
+    {
+      "code": "2FDA",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Crankshaft Sensor — Missing / Signal Fault",
+      "touchscreen_message_ka": "მუხლა ლილვის პოზიციის სენსორის სიგნალის დაკარგვა",
+      "description_ka": "ძრავი შეიძლება ჩაქრეს ან საერთოდ არ დაიქოქოს.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის კონექტორი და კაბელი. 2. შეცვალეთ მუხლა ლილვის სენსორი."
+    },
+    {
+      "code": "2D2E",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Valve Angle — Intake Manifold Pressure Correlation",
+      "touchscreen_message_ka": "დროსელის კუთხისა და კოლექტორის წნევის შეუსაბამობა",
+      "description_ka": "ჰაერის მოდელი არ ემთხვევა MAP სენსორის ჩვენებას.",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის გაჟონვა. 2. გაწმინდეთ დროსელი და შეამოწმეთ MAP სენსორი."
+    },
+    {
+      "code": "2D52",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Internal DME Fault — Control Unit Monitoring",
+      "touchscreen_message_ka": "DME ბლოკის შიდა კონტროლის შეცდომა",
+      "description_ka": "ზოგჯერ ჩნდება MOSFET ტრანზისტორების დაზიანებისას (N54 MSD80).",
+      "fix_steps_ka": "1. შეამოწმეთ სანთლის კოჭები და კვების ძაბვა. 2. თუ misfire-ს ახლავს 1-2-3 ან 4-5-6 ცილინდრებზე, შეამოწმეთ MSD80 MOSFET-ები."
+    },
+    {
+      "code": "30BA",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "DME Internal Failure — Injector Bank 1 MOSFET (Cyl 1-3)",
+      "touchscreen_message_ka": "DME შიდა ხარვეზი — ბანკი 1-ის ინჟექტორების მართვა",
+      "description_ka": "N54 MSD80 ბლოკის ცნობილი პრობლემა: დამწვარია ინჟექტორების MOSFET ტრანზისტორი.",
+      "fix_steps_ka": "1. არ გააგრძელოთ მგზავრობა. 2. საჭიროა DME-ის შეკეთება (MOSFET-ების შეცვლა) ან MSD81-ზე გადასვლა."
+    },
+    {
+      "code": "30BB",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "DME Internal Failure — Injector Bank 2 MOSFET (Cyl 4-6)",
+      "touchscreen_message_ka": "DME შიდა ხარვეზი — ბანკი 2-ის ინჟექტორების მართვა",
+      "description_ka": "N54 MSD80 ბლოკზე ბანკი 2-ის ინჟექტორების მართვის დაზიანება.",
+      "fix_steps_ka": "1. საჭიროა DME-ის შეკეთება ან შეცვლა (MSD81) და კოდირება."
+    },
+    {
+      "code": "101F01",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass System — Throttle Angle / Manifold Pressure Correlation (Too High)",
+      "touchscreen_message_ka": "ჰაერის მასა — დროსელისა და კოლექტორის წნევის შეუსაბამობა (მაღალი)",
+      "description_ka": "F/G სერიების (N20/N55/B48/B58) კოდი: ზედმეტი ჰაერი შემოდის დროსელის გვერდის ავლით.",
+      "fix_steps_ka": "1. ჩაატარეთ კვამლის ტესტი. 2. შეამოწმეთ chargepipe, PCV/სარქვლის ხუფის მემბრანა და MAF სენსორი."
+    },
+    {
+      "code": "101F02",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass System — Throttle Angle / Manifold Pressure Correlation (Too Low)",
+      "touchscreen_message_ka": "ჰაერის მასა — დროსელისა და კოლექტორის წნევის შეუსაბამობა (დაბალი)",
+      "description_ka": "კოლექტორში წნევა დაბალია დროსელის კუთხესთან შედარებით.",
+      "fix_steps_ka": "1. შეამოწმეთ შემშვები ფილტრი და ტრაქტის გამტარობა. 2. შეამოწმეთ TMAP სენსორი."
+    },
+    {
+      "code": "102001",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass, Plausibility: Air Mass Too High",
+      "touchscreen_message_ka": "ჰაერის მასის სარწმუნოობა: ჰაერის მასა ძალიან მაღალია",
+      "description_ka": "გაზომილი ჰაერის მასა აღემატება მოსალოდნელს — ხშირია ბუსტის გაჟონვისას ან MAF-ის შეცდომისას.",
+      "fix_steps_ka": "1. შეამოწმეთ chargepipe და ინტერკულერის შეერთებები. 2. გაწმინდეთ ან შეამოწმეთ MAF სენსორი."
+    },
+    {
+      "code": "102002",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass, Plausibility: Air Mass Too Low",
+      "touchscreen_message_ka": "ჰაერის მასის სარწმუნოობა: ჰაერის მასა ძალიან დაბალია",
+      "description_ka": "გაზომილი ჰაერის მასა ნაკლებია DME-ის გათვლილზე.",
+      "fix_steps_ka": "1. შეამოწმეთ შემშვები მილი MAF-ის შემდეგ. 2. შეამოწმეთ ჰაერის ფილტრი."
+    },
+    {
+      "code": "102010",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass Flow Sensor — Signal Plausibility",
+      "touchscreen_message_ka": "MAF სენსორის სიგნალის სარწმუნოობის ხარვეზი",
+      "description_ka": "MAF სენსორის მონაცემი არ ემთხვევა ძრავის რეალურ დატვირთვას.",
+      "fix_steps_ka": "1. შეამოწმეთ MAF კონექტორი. 2. გაწმინდეთ სენსორი ან შეცვალეთ OEM-ით."
+    },
+    {
+      "code": "102011",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Hot Film Air Mass Meter — Electrical Fault",
+      "touchscreen_message_ka": "ჰაერის მასის სენსორის (MAF) ელექტრო ხარვეზი",
+      "description_ka": "MAF სენსორის წრედში დაფიქსირდა გაწყვეტა ან მოკლე ჩართვა.",
+      "fix_steps_ka": "1. შეამოწმეთ კვება და მასა კონექტორზე. 2. შეცვალეთ MAF სენსორი."
+    },
+    {
+      "code": "108001",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Intake Air Temperature Sensor — Short to B+ / Open Circuit",
+      "touchscreen_message_ka": "შემშვები ჰაერის ტემპერატურის სენსორი — ღია წრედი",
+      "description_ka": "IAT სენსორიდან სიგნალი დაკარგულია.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის შტეკერი. 2. შეცვალეთ IAT/TMAP სენსორი."
+    },
+    {
+      "code": "108002",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Intake Air Temperature Sensor — Short to Ground",
+      "touchscreen_message_ka": "შემშვები ჰაერის ტემპერატურის სენსორი — მოკლე მასაზე",
+      "description_ka": "IAT სენსორის ხაზი დამოკლებულია მასაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა. 2. შეცვალეთ სენსორი."
+    },
+    {
+      "code": "118001",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mixture Control: Fuel-Air Mixture Too Lean",
+      "touchscreen_message_ka": "ნარევის კონტროლი: საწვავ-ჰაერის ნარევი ძალიან ღარიბია",
+      "description_ka": "N55/B58 ძრავების ერთ-ერთი ყველაზე ხშირი კოდი: ვაკუუმის გაჟონვა, PCV ან საწვავის წნევის ნაკლებობა.",
+      "fix_steps_ka": "1. შეამოწმეთ სარქვლის ხუფის PCV მემბრანა და ვაკუუმის შლანგები. 2. შეამოწმეთ ბაკის ვენტილაციის სარქველი (purge valve). 3. შეამოწმეთ LTFT/STFT."
+    },
+    {
+      "code": "118002",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mixture Control: Fuel-Air Mixture Too Rich",
+      "touchscreen_message_ka": "ნარევის კონტროლი: საწვავ-ჰაერის ნარევი ძალიან მდიდარია",
+      "description_ka": "ძრავს მიეწოდება ზედმეტი საწვავი ან არასაკმარისი ჰაერი.",
+      "fix_steps_ka": "1. შეამოწმეთ ინჟექტორები წვეთაზე. 2. შეამოწმეთ ჰაერის ფილტრი და ბუსტის გაჟონვა. 3. შეამოწმეთ O2 სენსორი."
+    },
+    {
+      "code": "118401",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Mixture Control: Mixture Too Lean, Large Deviation",
+      "touchscreen_message_ka": "ნარევის კონტროლი: ძლიერი გადახრა ღარიბი ნარევისკენ",
+      "description_ka": "მნიშვნელოვანი გაჟონვა შემშვებ სისტემაში ან საწვავის მიწოდების პრობლემა (B58/N55).",
+      "fix_steps_ka": "1. ჩაატარეთ კვამლის ტესტი (smoke test). 2. შეამოწმეთ PCV სისტემა და ზეთის ხუფი. 3. შეამოწმეთ HPFP/LPFP წნევა."
+    },
+    {
+      "code": "119308",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Rail Pressure Sensor — Signal Stuck / Frozen",
+      "touchscreen_message_ka": "საწვავის რეილის წნევის სენსორის გაყინული სიგნალი",
+      "description_ka": "წნევის სენსორი აჩვენებს უცვლელ მნიშვნელობას.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი და პინები. 2. შეცვალეთ რეილის წნევის სენსორი."
+    },
+    {
+      "code": "119404",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High-Pressure Fuel System — Maximum Pressure Exceeded",
+      "touchscreen_message_ka": "მაღალი წნევის საწვავის სისტემა — წნევის გადაჭარბება",
+      "description_ka": "საწვავის რეილში წნევა ასულია დასაშვებ ზღვარზე მაღლა.",
+      "fix_steps_ka": "1. არ გააგრძელოთ მაღალი დატვირთვით მოძრაობა. 2. შეამოწმეთ HPFP წნევის რეგულატორი და რეილის სენსორი."
+    },
+    {
+      "code": "11A002",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High-Pressure Fuel System, Plausibility: Pressure Too Low",
+      "touchscreen_message_ka": "მაღალი წნევის საწვავის სისტემა: წნევა ძალიან დაბალია",
+      "description_ka": "B58/N55-ზე HPFP ვერ ავითარებს საჭირო წნევას დატვირთვაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ LPFP წნევა და საწვავის ფილტრი. 2. შეამოწმეთ HPFP-ის გამართულობა და საწვავის ხარისხი."
+    },
+    {
+      "code": "120308",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Charging Pressure Control, Plausibility: Pressure Too Low",
+      "touchscreen_message_ka": "ბუსტის კონტროლი: დამტენი წნევა ძალიან დაბალია",
+      "description_ka": "B58/S58/N55 ძრავებზე ტურბინა ვერ აღწევს მოთხოვნილ ბუსტს (chargepipe, EWG, ბუსტის გაჟონვა).",
+      "fix_steps_ka": "1. შეამოწმეთ chargepipe და ინტერკულერის მილები. 2. შეამოწმეთ ელექტრო wastegate-ის (EWG) ღერო და კალიბრაცია. 3. შეამოწმეთ diverter valve."
+    },
+    {
+      "code": "120408",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Charging Pressure Control, Deactivation: Pressure Build-Up Blocked",
+      "touchscreen_message_ka": "ბუსტის კონტროლის გათიშვა — წნევის დაგროვება დაბლოკილია",
+      "description_ka": "მეორადი დაცვითი კოდი, რომელიც ჩნდება 120308-ის ან გადაბუსტვის შემდეგ.",
+      "fix_steps_ka": "1. მოაგვარეთ პირველადი კოდი (120308 ან misfire). 2. კოდის წაშლის შემდეგ ბუსტი აღდგება."
+    },
+    {
+      "code": "130714",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VANOS, Exhaust: Control Fault, Camshaft Stuck",
+      "touchscreen_message_ka": "გამშვები VANOS: რეგულირების ხარვეზი, ლილვი გაჭედილია",
+      "description_ka": "გამშვები VANOS აქტუატორი ვერ ცვლის ფაზას (B48/B58).",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე. 2. შეამოწმეთ/შეცვალეთ გამშვები VANOS აქტუატორი და ცენტრალური სარქველი."
+    },
+    {
+      "code": "130715",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VANOS, Intake: Control Fault, Camshaft Stuck",
+      "touchscreen_message_ka": "შემშვები VANOS: რეგულირების ხარვეზი, ლილვი გაჭედილია",
+      "description_ka": "შემშვები VANOS აქტუატორი ვერ რეაგირებს ბრძანებაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და სისუფთავე. 2. შეამოწმეთ შემშვები VANOS სოლენოიდი/აქტუატორი."
+    },
+    {
+      "code": "133E10",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Valvetronic System: Deactivated, Adjustment Fault Too Frequent",
+      "touchscreen_message_ka": "Valvetronic სისტემა გათიშულია — ხშირი რეგულირების შეცდომები",
+      "description_ka": "DME-მ გათიშა Valvetronic და გადავიდა დროსელით მართვაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ Valvetronic სერვოძრავა და ექსცენტრიული ლილვის სენსორი. 2. ჩაატარეთ ISTA ადაპტაცია."
+    },
+    {
+      "code": "140010",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Combustion Misfires, Several Cylinders Detected",
+      "touchscreen_message_ka": "წვის აცილება (misfire) რამდენიმე ცილინდრში",
+      "description_ka": "B58/N55/N20 ძრავზე მრავალცილინდრიანი misfire.",
+      "fix_steps_ka": "1. შეამოწმეთ სანთლები, კოჭები და საწვავის წნევა. 2. შეამოწმეთ შემშვები ჰაერის გაჟონვა."
+    },
+    {
+      "code": "140110",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Combustion Misfire, Cylinder 1 Detected",
+      "touchscreen_message_ka": "წვის აცილება (misfire) — ცილინდრი 1 (F/G სერია)",
+      "description_ka": "1-ლ ცილინდრში დაფიქსირდა წვის აცილება.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა და სანთელი. 2. შეამოწმეთ ინჟექტორი."
+    },
+    {
+      "code": "140210",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Combustion Misfire, Cylinder 2 Detected",
+      "touchscreen_message_ka": "წვის აცილება (misfire) — ცილინდრი 2 (F/G სერია)",
+      "description_ka": "მე-2 ცილინდრში დაფიქსირდა წვის აცილება.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი. 2. შეამოწმეთ ინჟექტორი."
+    },
+    {
+      "code": "140310",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Combustion Misfire, Cylinder 3 Detected",
+      "touchscreen_message_ka": "წვის აცილება (misfire) — ცილინდრი 3 (F/G სერია)",
+      "description_ka": "მე-3 ცილინდრში დაფიქსირდა წვის აცილება.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი. 2. შეამოწმეთ ინჟექტორი."
+    },
+    {
+      "code": "140410",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Combustion Misfire, Cylinder 4 Detected",
+      "touchscreen_message_ka": "წვის აცილება (misfire) — ცილინდრი 4 (F/G სერია)",
+      "description_ka": "მე-4 ცილინდრში დაფიქსირდა წვის აცილება.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი. 2. შეამოწმეთ ინჟექტორი."
+    },
+    {
+      "code": "140510",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Combustion Misfire, Cylinder 5 Detected",
+      "touchscreen_message_ka": "წვის აცილება (misfire) — ცილინდრი 5 (F/G სერია)",
+      "description_ka": "მე-5 ცილინდრში დაფიქსირდა წვის აცილება.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი. 2. შეამოწმეთ ინჟექტორი."
+    },
+    {
+      "code": "140610",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Combustion Misfire, Cylinder 6 Detected",
+      "touchscreen_message_ka": "წვის აცილება (misfire) — ცილინდრი 6 (F/G სერია)",
+      "description_ka": "მე-6 ცილინდრში დაფიქსირდა წვის აცილება.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი. 2. შეამოწმეთ ინჟექტორი."
+    },
+    {
+      "code": "180001",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Catalytic Converter: Efficiency Below Threshold",
+      "touchscreen_message_ka": "კატალიზატორი: ეფექტურობა ნორმაზე დაბალია",
+      "description_ka": "F/G სერიების (B48/B58/N55) კატალიზატორის ეფექტურობის კოდი.",
+      "fix_steps_ka": "1. შეამოწმეთ გამონაბოლქვის გაჟონვა და უკანა O2 სენსორი. 2. შეამოწმეთ კატალიზატორის მდგომარეობა."
+    },
+    {
+      "code": "190302",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Tank Ventilation System / Purge Valve — Micro Leak",
+      "touchscreen_message_ka": "ბენზინის ორთქლის სისტემა — მიკრო გაჟონვა",
+      "description_ka": "EVAP სისტემაში დაფიქსირდა მცირე გაჟონვა.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაკის ხუფის რეზინი. 2. შეამოწმეთ purge valve და შლანგები."
+    },
+    {
+      "code": "1F2108",
+      "ecu": "DME (Engine)",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "DME, Incorrect Data Record: Power Monitoring",
+      "touchscreen_message_ka": "DME მონაცემების შეუსაბამობა: სიმძლავრის მონიტორინგი",
+      "description_ka": "DME-ში ჩაწერილი სიმძლავრის/კონფიგურაციის ჩანაწერი არ ემთხვევა ავტომობილს (ხშირია DME-ის შეცვლის ან ჩიპ-ტუნინგის შემდეგ).",
+      "fix_steps_ka": "1. შეამოწმეთ DME-ის პროგრამული ვერსია და VIN/კოდირება. 2. საჭიროებისას გააკეთეთ ISTA პროგრამირება ან DME working hours-ის განულება."
+    },
+    {
+      "code": "CD9010",
+      "ecu": "DME (Engine)",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "LIN Bus Message, Electric Coolant Pump: Missing",
+      "touchscreen_message_ka": "LIN შინის შეტყობინება არ არის: ელექტრო წყლის ტუმბო",
+      "description_ka": "F-სერიის ძრავმა დაკარგა კავშირი ელექტრო წყლის ტუმბოსთან; ძრავი გადახურების რისკის ქვეშაა.",
+      "fix_steps_ka": "1. შეამოწმეთ ტუმბოს კონექტორზე +12V კვება, მასა და LIN სადენი. 2. შეამოწმეთ ტუმბოს დამცველი. 3. შეცვალეთ ელექტრო წყლის ტუმბო."
+    },
+    {
+      "code": "CDA904",
+      "ecu": "DME (Engine)",
+      "category": "U",
+      "severity": "info",
+      "touchscreen_message": "Message (Trailer Status, 0x2E4) Missing, Receiver DME, Transmitter AHM",
+      "touchscreen_message_ka": "AHM (მისაბმელის ბლოკის) შეტყობინება არ არის",
+      "description_ka": "DME ვერ იღებს მისაბმელის სტატუსის შეტყობინებას. F3x მოდელებზე ხშირია უვნებელი კოდი თუ მანქანას AHM არ აქვს.",
+      "fix_steps_ka": "1. თუ მისაბმელის კაუჭი არ გაქვთ, ეს კოდი ხშირად კოდირების შედეგია და არ ითხოვს რემონტს. 2. სცადეთ ვარიანტების/ადაპტაციების განულება ISTA-თი."
+    },
+    {
+      "code": "CD9304",
+      "ecu": "DME (Engine)",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "BSD Message, Generator: Missing",
+      "touchscreen_message_ka": "BSD შეტყობინება არ არის: გენერატორი",
+      "description_ka": "DME ვერ იღებს გენერატორის სტატუსს BSD ხაზით.",
+      "fix_steps_ka": "1. შეამოწმეთ დამუხტვის ძაბვა. 2. შეამოწმეთ BSD სადენი გენერატორზე და სხვა კვანძებზე."
+    },
+    {
+      "code": "CD9487",
+      "ecu": "DME (Engine)",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "PT-CAN Message Missing — DSC / Chassis",
+      "touchscreen_message_ka": "PT-CAN შეტყობინება არ არის DSC ბლოკიდან",
+      "description_ka": "ძრავის ბლოკმა დაკარგა CAN კავშირი სტაბილურობის სისტემასთან.",
+      "fix_steps_ka": "1. შეამოწმეთ DSC ბლოკის შეცდომები და კვება. 2. შეამოწმეთ PT-CAN გაყვანილობა."
+    },
+    {
+      "code": "480A",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Particulate Filter System — Heavily Loaded / Blocked",
+      "touchscreen_message_ka": "DPF ფილტრი გადავსებულია / გაჭედილია",
+      "description_ka": "დიზელის ნაწილაკების ფილტრში (DPF) საჟა აღემატება რეგენერაციის ზღვარს.",
+      "fix_steps_ka": "1. შეამოწმეთ თერმოსტატები (თუ ძრავი <75°C-ზეა რეგენერაცია არ ეშვება). 2. გაუშვით იძულებითი რეგენერაცია ISTA-თი ან გაიარეთ ტრასაზე."
+    },
+    {
+      "code": "4501",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust Gas Recirculation (EGR) — Control Deviation",
+      "touchscreen_message_ka": "EGR სარქვლის რეგულირების გადახრა (დიზელი)",
+      "description_ka": "EGR ნაკადი არ ემთხვევა სამიზნე მნიშვნელობას.",
+      "fix_steps_ka": "1. გაწმინდეთ EGR სარქველი და კოლექტორი ნადებისგან. 2. შეამოწმეთ ვაკუუმის მილები და EGR ქულერი."
+    },
+    {
+      "code": "4212",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Glow Plug Cylinder 1 — Activation Fault",
+      "touchscreen_message_ka": "სამთვლელი სანთელი (Glow Plug) — ცილინდრი 1",
+      "description_ka": "1-ლი ცილინდრის სანთელი ან მისი რელე გაუმართავია.",
+      "fix_steps_ka": "1. გაზომეთ წინაღობა სანთელზე. 2. თუ ყველა ცილინდრზეა კოდი, შეცვალეთ Glow Plug Controller ბლოკი."
+    },
+    {
+      "code": "4222",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Glow Plug Cylinder 2 — Activation Fault",
+      "touchscreen_message_ka": "სამთვლელი სანთელი (Glow Plug) — ცილინდრი 2",
+      "description_ka": "მე-2 ცილინდრის სანთლის წრედის ხარვეზი.",
+      "fix_steps_ka": "1. შეცვალეთ სანთელი ან შეამოწმეთ კონტროლერი."
+    },
+    {
+      "code": "4232",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Glow Plug Cylinder 3 — Activation Fault",
+      "touchscreen_message_ka": "სამთვლელი სანთელი (Glow Plug) — ცილინდრი 3",
+      "description_ka": "მე-3 ცილინდრის სანთლის წრედის ხარვეზი.",
+      "fix_steps_ka": "1. შეცვალეთ სანთელი ან შეამოწმეთ კონტროლერი."
+    },
+    {
+      "code": "4242",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Glow Plug Cylinder 4 — Activation Fault",
+      "touchscreen_message_ka": "სამთვლელი სანთელი (Glow Plug) — ცილინდრი 4",
+      "description_ka": "მე-4 ცილინდრის სანთლის წრედის ხარვეზი.",
+      "fix_steps_ka": "1. შეცვალეთ სანთელი ან შეამოწმეთ კონტროლერი."
+    },
+    {
+      "code": "4530",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Boost Pressure Control — Deviation / Too Low (Diesel)",
+      "touchscreen_message_ka": "ტურბო ბუსტის წნევის დაქვეითება (დიზელი)",
+      "description_ka": "დიზელის ტურბინა ვერ ავითარებს მოთხოვნილ წნევას.",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის შლანგები და VNT აქტუატორი. 2. შეამოწმეთ ინტერკულერის მილები."
+    },
+    {
+      "code": "4560",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Rail Pressure Plausibility — Delivery Volume Control",
+      "touchscreen_message_ka": "დიზელის რეილის წნევის სარწმუნოობის ხარვეზი",
+      "description_ka": "საწვავის წნევა არასაკმარისია ძრავის დატვირთვისთვის.",
+      "fix_steps_ka": "1. შეამოწმეთ საწვავის ფილტრი. 2. ჩაატარეთ ინჟექტორების უკუსვლის (leak-off) ტესტი. 3. შეამოწმეთ CP4/HPFP ტუმბო."
+    },
+    {
+      "code": "4B90",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Rail Pressure Monitoring at Engine Start",
+      "touchscreen_message_ka": "რეილის წნევის ნაკლებობა დაქოქვისას (დიზელი)",
+      "description_ka": "ძრავი ძნელად იქოქება ან არ იქოქება საწვავის წნევის ვარდნის გამო.",
+      "fix_steps_ka": "1. შეამოწმეთ დაბალი წნევის ტუმბო და ფილტრი. 2. შეამოწმეთ ინჟექტორები."
+    },
+    {
+      "code": "244C00",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Charging Pressure Control: Charging Pressure Too Low (F/G Diesel)",
+      "touchscreen_message_ka": "ბუსტის წნევა დაბალია (F/G სერიის დიზელი)",
+      "description_ka": "B47/N47/N57 დიზელზე დამტენი წნევა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეამოწმეთ ინტერკულერის მილი და EGR. 2. შეამოწმეთ ტურბინის გეომეტრიის აქტუატორი."
+    },
+    {
+      "code": "245700",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Particulate Filter System: Filter Heavily Loaded (F/G Diesel)",
+      "touchscreen_message_ka": "DPF ფილტრი გადავსებულია (F/G სერიის დიზელი)",
+      "description_ka": "F/G სერიის დიზელზე DPF ფილტრის სასწრაფო რეგენერაციაა საჭირო.",
+      "fix_steps_ka": "1. შეამოწმეთ ძრავის სამუშაო ტემპერატურა და დიფერენციალური წნევის სენსორი. 2. გაუშვით DPF რეგენერაცია."
+    },
+    {
+      "code": "255B00",
+      "ecu": "DDE (Diesel Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Exhaust Gas Recirculation Valve: Mechanical / Jammed",
+      "touchscreen_message_ka": "EGR სარქვლის მექანიკური გაჭედვა (F/G დიზელი)",
+      "description_ka": "EGR სარქველი გაჭედილია ნადებით.",
+      "fix_steps_ka": "1. გაწმინდეთ ან შეცვალეთ EGR სარქველი. 2. შეამოწმეთ BMW-ს EGR გახმობის/გაწვევის (recall) სტატუსი."
+    },
+    {
+      "code": "4F85",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Gear Ratio Monitoring — Clutch E (ZF 6HP)",
+      "touchscreen_message_ka": "გადაცემის თანაფარდობის ხარვეზი — ქლაჩი E (ZF 6HP)",
+      "description_ka": "ZF 6HP კოლოფზე ფიქსირდება მე-4/მე-5/მე-6 სიჩქარეში სრიალი (ცნობილი სიმპტომია: Gear fault).",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და მდგომარეობა (არასოდეს გააგრძელოთ ძლიერი გაზით მოძრაობა). 2. შეამოწმეთ მეხატრონიკის ბუჩქები (sleeve/bridge seals). 3. საჭიროებისას სოლენოიდები და ზეთის შეცვლა."
+    },
+    {
+      "code": "4F81",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Gear Ratio Monitoring — Clutch A (ZF 6HP)",
+      "touchscreen_message_ka": "გადაცემის თანაფარდობის ხარვეზი — ქლაჩი A",
+      "description_ka": "ქლაჩი A-ზე ფიქსირდება სრიალი სიჩქარეების გადართვისას.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და წნევა. 2. შეამოწმეთ მეხატრონიკის დალუქვები და სოლენოიდები."
+    },
+    {
+      "code": "4F82",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Gear Ratio Monitoring — Clutch B (ZF 6HP)",
+      "touchscreen_message_ka": "გადაცემის თანაფარდობის ხარვეზი — ქლაჩი B",
+      "description_ka": "ქლაჩი B-ზე გადაცემათა კოლოფი სრიალებს.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის მდგომარეობა და მეხატრონიკის სოლენოიდები."
+    },
+    {
+      "code": "4F83",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Gear Ratio Monitoring — Clutch C (ZF 6HP)",
+      "touchscreen_message_ka": "გადაცემის თანაფარდობის ხარვეზი — ქლაჩი C",
+      "description_ka": "ქლაჩი C-ზე სიჩქარის თანაფარდობა არ შეესაბამება მოსალოდნელს.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და მეხატრონიკი."
+    },
+    {
+      "code": "4F84",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Gear Ratio Monitoring — Clutch D (ZF 6HP)",
+      "touchscreen_message_ka": "გადაცემის თანაფარდობის ხარვეზი — ქლაჩი D",
+      "description_ka": "ქლაჩი D-ზე გადაცემის შეფერხებაა.",
+      "fix_steps_ka": "1. შეამოწმეთ კოლოფის ზეთი და სოლენოიდები."
+    },
+    {
+      "code": "4F53",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Lock-Up Clutch — Excessive Slip",
+      "touchscreen_message_ka": "ჰიდროტრანსფორმატორის ბლოკირების სრიალი",
+      "description_ka": "ბუბლიკის (torque converter) ბლოკირება ვერ იჭერს ბრუნვას.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის მდგომარეობა. 2. შესაძლოა საჭირო გახდეს ბუბლიკის რემონტი ან შეცვლა."
+    },
+    {
+      "code": "5088",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Position Switch — Signal Fault",
+      "touchscreen_message_ka": "კოლოფის სელექტორის პოზიციის სენსორის ხარვეზი",
+      "description_ka": "EGS ვერ კითხულობს P/R/N/D პოზიციის სწორ სიგნალს.",
+      "fix_steps_ka": "1. შეამოწმეთ სელექტორის კაბელი და შტეკერი. 2. შეამოწმეთ მეხატრონიკის პლატა."
+    },
+    {
+      "code": "511B",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "CAN Message Missing — Engine Torque / DME",
+      "touchscreen_message_ka": "EGS-მა დაკარგა CAN კავშირი ძრავის ბლოკთან",
+      "description_ka": "კოლოფი ვერ იღებს ძრავის ბრუნვის მომენტის მონაცემებს.",
+      "fix_steps_ka": "1. შეამოწმეთ DME ბლოკის შეცდომები. 2. შეამოწმეთ PT-CAN გაყვანილობა და კოლოფის მრგვალი შტეკერი."
+    },
+    {
+      "code": "420311",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Gear Ratio Monitoring: Gear 3/4 Transition (ZF 8HP)",
+      "touchscreen_message_ka": "გადაცემის თანაფარდობის ხარვეზი (ZF 8HP)",
+      "description_ka": "F/G სერიის ZF 8HP კოლოფზე სიჩქარის გადართვისას ფიქსირდება შეფერხება.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე (ZF Lifeguard 8). 2. შეამოწმეთ ადაპტაციის მნიშვნელობები ISTA/xHP-ით."
+    },
+    {
+      "code": "CF2101",
+      "ecu": "EGS (ZF Transmission)",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "CAN Message Missing: DME / Engine Speed (ZF 8HP)",
+      "touchscreen_message_ka": "CAN შეტყობინება არ არის DME-დან (ZF 8HP)",
+      "description_ka": "8HP კოლოფმა დაკარგა კავშირი ძრავის ბლოკთან.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის ძაბვა და კვების ხაზები. 2. შეამოწმეთ PT-CAN შინა."
+    },
+    {
+      "code": "5DF0",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "DSC Hydraulic Unit — Pump Motor Fault",
+      "touchscreen_message_ka": "DSC/ABS ჰიდრავლიკური ბლოკის ტუმბოს ხარვეზი (5DF0)",
+      "description_ka": "BMW E60/E90-ის კლასიკური პრობლემა: DSC ტუმბოს ნახშირები გაცვეთილია ან გაჭედილია.",
+      "fix_steps_ka": "1. შეამოწმეთ 40A/30A ABS დამცველები. 2. შეამოწმეთ ბლოკის კვება და მასა. 3. საჭიროა DSC ტუმბოს შეკეთება (ნახშირების შეცვლა) ან ბლოკის შეცვლა."
+    },
+    {
+      "code": "5DF1",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "DSC Hydraulic Unit — Connector / Internal Pump Fault",
+      "touchscreen_message_ka": "DSC/ABS ჰიდრავლიკური ბლოკის კონექტორის/შიდა ხარვეზი (5DF1)",
+      "description_ka": "ხშირად მოდის 5DF0-თან ერთად და მიუთითებს DSC ტუმბოს ელექტრო ხარვეზზე.",
+      "fix_steps_ka": "1. შეამოწმეთ DSC მრავალპინიანი შტეკერი კოროზიაზე. 2. გაარემონტეთ DSC ჰიდრომოდული."
+    },
+    {
+      "code": "5E20",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "DSC Pressure Sensor 1 — Hydraulic Pressure Fault",
+      "touchscreen_message_ka": "DSC მუხრუჭის წნევის სენსორი 1 — ხარვეზი (5E20)",
+      "description_ka": "ABS/DSC ბლოკი იღებს არასწორ ჰიდრავლიკურ წნევის სიგნალს (E46/E60/E90).",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის შტეკერი და მუხრუჭის სითხის დონე. 2. საჭიროებისას შეცვალეთ წნევის სენსორი (ან შეაკეთეთ DSC ბლოკი E90-ზე)."
+    },
+    {
+      "code": "5E21",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "DSC Pressure Sensor 2 — Hydraulic Pressure Fault",
+      "touchscreen_message_ka": "DSC მუხრუჭის წნევის სენსორი 2 — ხარვეზი (5E21)",
+      "description_ka": "მუხრუჭის მე-2 წნევის სენსორის შეცდომა.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა და სითხის დონე. 2. შეცვალეთ წნევის სენსორი."
+    },
+    {
+      "code": "5E24",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "DSC Pressure Sensor 1/2 — Plausibility",
+      "touchscreen_message_ka": "DSC წნევის სენსორების 1 და 2 შეუსაბამობა",
+      "description_ka": "ორივე წნევის სენსორის ჩვენება არ ემთხვევა ერთმანეთს.",
+      "fix_steps_ka": "1. შეამოწმეთ ჰაერი ხომ არ არის სამუხრუჭე სისტემაში. 2. გააკეთეთ სენსორის კალიბრაცია ISTA-თი."
+    },
+    {
+      "code": "5E38",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Yaw Rate Sensor — Signal / Calibration Fault",
+      "touchscreen_message_ka": "ბრუნვის კუთხის (Yaw Rate) სენსორის ხარვეზი",
+      "description_ka": "DSC ვერ ზომავს ავტომობილის გვერდით ბრუნვას.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი სავარძლის ქვეშ ტენიანობაზე. 2. გააკეთეთ კალიბრაცია."
+    },
+    {
+      "code": "5E43",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Steering Angle Sensor — Calibration / Internal Fault",
+      "touchscreen_message_ka": "საჭის კუთხის სენსორის (SAS) ხარვეზი",
+      "description_ka": "DSC-მ დაკარგა საჭის ნულოვანი წერტილი (ხშირად აკუმულატორის გათიშვის შემდეგ).",
+      "fix_steps_ka": "1. მოატრიალეთ საჭე ბოლომდე მარცხნივ და ბოლომდე მარჯვნივ. 2. თუ არ ქრება, გაწმინდეთ ოპტიკური დისკი ან გააკეთეთ კალიბრაცია."
+    },
+    {
+      "code": "5DF4",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "DSC System Voltage — Below 9V (Low Battery)",
+      "touchscreen_message_ka": "DSC სისტემური ძაბვა დაბალია (<9V)",
+      "description_ka": "აკუმულატორის დაჯდომისას ABS/DSC ითიშება პირველ რიგში.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და გენერატორი. 2. დამუხტვის შემდეგ წაშალეთ შეცდომა."
+    },
+    {
+      "code": "5DF7",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "DSC System Voltage — Too High (>16V)",
+      "touchscreen_message_ka": "DSC სისტემური ძაბვა მაღალია (>16V)",
+      "description_ka": "გენერატორის რეგულატორი აწვდის ჭარბ ძაბვას.",
+      "fix_steps_ka": "1. შეამოწმეთ ალტერნატორის ძაბვა. 2. შეცვალეთ ძაბვის რეგულატორი."
+    },
+    {
+      "code": "5E19",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "CAN DME/DDE — Engine Torque Not Adjustable",
+      "touchscreen_message_ka": "DSC-მ დაკარგა ძრავის ბრუნვის მომენტის კონტროლი",
+      "description_ka": "DME-ს შეცდომის გამო DSC ვერ ამცირებს სიმძლავრეს სრიალისას.",
+      "fix_steps_ka": "1. წაიკითხეთ შეცდომები DME ბლოკში. 2. ძრავის ხარვეზის მოგვარებისას კოდი გაქრება."
+    },
+    {
+      "code": "5D90",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Front Left — Electrical Fault",
+      "touchscreen_message_ka": "წინა მარცხენა ბორბლის სიჩქარის (ABS) სენსორი",
+      "description_ka": "დაზიანებულია ABS სენსორი ან მისი მაგნიტური რგოლი.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორის სადენი და კონექტორი. 2. შეცვალეთ ABS სენსორი."
+    },
+    {
+      "code": "5DA0",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Front Right — Electrical Fault",
+      "touchscreen_message_ka": "წინა მარჯვენა ბორბლის სიჩქარის (ABS) სენსორი",
+      "description_ka": "დაზიანებულია წინა მარჯვენა ABS სენსორი.",
+      "fix_steps_ka": "1. შეამოწმეთ სადენი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "5DB0",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Left — Electrical Fault",
+      "touchscreen_message_ka": "უკანა მარცხენა ბორბლის სიჩქარის (ABS) სენსორი",
+      "description_ka": "უკანა მარცხენა ABS სენსორის ან რელუქტორის რგოლის პრობლემა.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი და კბილანა/მაგნიტური რგოლი (ხშირად ჟანგი აწვება). 2. შეცვალეთ სენსორი."
+    },
+    {
+      "code": "5DC0",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Right — Electrical Fault",
+      "touchscreen_message_ka": "უკანა მარჯვენა ბორბლის სიჩქარის (ABS) სენსორი",
+      "description_ka": "უკანა მარჯვენა ABS სენსორის სიგნალის დაკარგვა.",
+      "fix_steps_ka": "1. შეამოწმეთ სადენი, სენსორი და მაგნიტური რგოლი."
+    },
+    {
+      "code": "480A11",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Brake Pad Wear Sensor: Front Axle — Worn / Open Circuit",
+      "touchscreen_message_ka": "წინა სამუხრუჭე ხუნდების ცვეთის სენსორი (480A11)",
+      "description_ka": "F/G სერიებზე წინა ხუნდები გაცვეთილია ან სენსორის სადენი გაწყვეტილია; CBS განულება არ გამოვა სენსორის შეცვლის გარეშე.",
+      "fix_steps_ka": "1. შეამოწმეთ წინა ხუნდების სისქე. 2. შეცვალეთ წინა ცვეთის სენსორი (და ხუნდები თუ <4მმ). 3. გააკეთეთ CBS განულება."
+    },
+    {
+      "code": "480A12",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Brake Pad Wear Sensor: Rear Axle — Worn / Open Circuit",
+      "touchscreen_message_ka": "უკანა სამუხრუჭე ხუნდების ცვეთის სენსორი (480A12)",
+      "description_ka": "უკანა ხუნდების ცვეთის სენსორი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ უკანა ხუნდები. 2. შეცვალეთ უკანა ცვეთის სენსორი და გაანულეთ სერვისი."
+    },
+    {
+      "code": "4809AB",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "DSC Control Unit: Undervoltage",
+      "touchscreen_message_ka": "DSC ბლოკის დაბალი ძაბვა (F/G სერია)",
+      "description_ka": "ძაბვის ვარდნა DSC მოდულში.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და მასის კაბელები. 2. დამუხტეთ აკუმულატორი და წაშალეთ კოდი."
+    },
+    {
+      "code": "4806DA",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Brake Fluid Level Low / Warning",
+      "touchscreen_message_ka": "სამუხრუჭე სითხის დაბალი დონე",
+      "description_ka": "სამუხრუჭე სითხის დონე ბაკში დაბალია.",
+      "fix_steps_ka": "1. შეამოწმეთ სისტემა გაჟონვაზე და ხუნდების ცვეთაზე. 2. შეავსეთ DOT4 LV სითხით."
+    },
+    {
+      "code": "480716",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Left — Signal Implausible (F/G)",
+      "touchscreen_message_ka": "უკანა მარცხენა ABS სენსორის არასარწმუნო სიგნალი",
+      "description_ka": "F/G სერიებზე ხშირია ბორბლის საკისრის მაგნიტური რგოლის ან სენსორის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი და საკისარი. 2. შეცვალეთ ABS სენსორი."
+    },
+    {
+      "code": "480717",
+      "ecu": "DSC / ABS",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Wheel Speed Sensor Rear Right — Signal Implausible (F/G)",
+      "touchscreen_message_ka": "უკანა მარჯვენა ABS სენსორის არასარწმუნო სიგნალი",
+      "description_ka": "ABS სენსორის სიგნალის დარღვევა F/G სერიაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი და გაყვანილობა."
+    },
+    {
+      "code": "93B2",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "BST (Battery Safety Terminal) — Trigger Circuit Fault",
+      "touchscreen_message_ka": "აკუმულატორის უსაფრთხოების კლემის (BST) წრედის ხარვეზი",
+      "description_ka": "ანთებს აირბაგისა და ღვედის ნათურას; დაზიანებულია პლიუსის კლემის პიროპატრონის წრედი ან კონექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის პლიუსის კლემის პატარა ორპინიანი შტეკერი (ხშირად იშლება). 2. შეამოწმეთ წინაღობა. 3. საჭიროებისას შეცვალეთ BST კაბელი."
+    },
+    {
+      "code": "93B4",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Driver Airbag Stage 1 — Resistance Too High",
+      "touchscreen_message_ka": "მძღოლის აირბაგი (საფეხური 1) — მაღალი წინაღობა",
+      "description_ka": "საჭის შლეიფის (clockspring) ან აირბაგის კონექტორის პრობლემა.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორები (აკუმულატორის გამორთვით!). 2. შეამოწმეთ საჭის შლეიფი."
+    },
+    {
+      "code": "93C3",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Passenger Seat Occupancy Mat (OC3) — Fault",
+      "touchscreen_message_ka": "მგზავრის სავარძლის დატვირთვის სენსორის (OC3) ხარვეზი",
+      "description_ka": "BMW-ს კლასიკური შეცდომა: სავარძლის ბალიშში წონის სენსორი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ სავარძლის ქვეშა შტეკერი. 2. შეცვალეთ OC3 სენსორი (ან გადააკოდირეთ)."
+    },
+    {
+      "code": "93A8",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Driver Airbag Stage 2 — Resistance Too High",
+      "touchscreen_message_ka": "მძღოლის აირბაგი (საფეხური 2) — მაღალი წინაღობა",
+      "description_ka": "საჭის აირბაგის მე-2 კონტურში წინაღობა მაღალია.",
+      "fix_steps_ka": "1. შეამოწმეთ საჭის შლეიფი და შტეკერი."
+    },
+    {
+      "code": "93AA",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Front Passenger Airbag — Resistance Too High",
+      "touchscreen_message_ka": "წინა მგზავრის აირბაგი — მაღალი წინაღობა",
+      "description_ka": "მგზავრის აირბაგის წრედში დაფიქსირდა გაწყვეტა.",
+      "fix_steps_ka": "1. შეამოწმეთ ბარდაჩოკის უკანა კონექტორი (გამორთულ აკუმულატორზე)."
+    },
+    {
+      "code": "93AD",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Driver Seat Belt Tensioner — Resistance Too High",
+      "touchscreen_message_ka": "მძღოლის უსაფრთხოების ღვედის დამჭიმის ხარვეზი",
+      "description_ka": "ღვედის პიროპატრონის წრედში მაღალი წინაღობაა.",
+      "fix_steps_ka": "1. შეამოწმეთ სავარძლის ქვეშ ყვითელი შტეკერი. 2. გაწმინდეთ პინები ან შეცვალეთ დამჭიმი."
+    },
+    {
+      "code": "93AE",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Passenger Seat Belt Tensioner — Resistance Too High",
+      "touchscreen_message_ka": "მგზავრის ღვედის დამჭიმის ხარვეზი",
+      "description_ka": "წინა მგზავრის ღვედის პიროპატრონის წრედი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ სავარძლის ქვეშ კონექტორი."
+    },
+    {
+      "code": "93D0",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "ACSM Supply Voltage — Too Low",
+      "touchscreen_message_ka": "აირბაგის ბლოკის (ACSM) დაბალი ძაბვა",
+      "description_ka": "დაჯდა აკუმულატორი და ACSM-მა ჩაწერა შეცდომა.",
+      "fix_steps_ka": "1. დამუხტეთ აკუმულატორი და წაშალეთ კოდი."
+    },
+    {
+      "code": "93090E",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "BST Battery Safety Terminal — Resistance Too High (F/G)",
+      "touchscreen_message_ka": "BST უსაფრთხოების კლემის მაღალი წინაღობა (F/G სერია)",
+      "description_ka": "F/G სერიაზე BST პიროპატრონის წრედის გაწყვეტა.",
+      "fix_steps_ka": "1. შეამოწმეთ BST კაბელის შტეკერი ბაგაჟნიკში აკუმულატორზე."
+    },
+    {
+      "code": "930988",
+      "ecu": "ACSM / SRS",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Seat Occupancy Detection Passenger — Signal Fault (F/G)",
+      "touchscreen_message_ka": "მგზავრის სავარძლის სენსორის ხარვეზი (F/G სერია)",
+      "description_ka": "მგზავრის წონის სენსორის სიგნალი არასწორია.",
+      "fix_steps_ka": "1. შეამოწმეთ სავარძლის შტეკერი და სენსორი."
+    },
+    {
+      "code": "A0B4",
+      "ecu": "CAS / FEM / BDC",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Engine Start — Starter Operation Fault (CAS)",
+      "touchscreen_message_ka": "სტარტერის ჩართვის ხარვეზი (A0B4)",
+      "description_ka": "CAS უშვებს ბრძანებას მაგრამ ძრავი არ ტრიალებს (სტარტერი ან ძრავის მასის კაბელი).",
+      "fix_steps_ka": "1. შეამოწმეთ ძრავის მასის კაბელი (ground strap) — BMW-ს კლასიკური პრობლემა! 2. შეამოწმეთ აკუმულატორი. 3. შეამოწმეთ სტარტერი."
+    },
+    {
+      "code": "A0B3",
+      "ecu": "CAS / FEM / BDC",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Starter Motor — Terminal 50 Fault",
+      "touchscreen_message_ka": "სტარტერის ტერმინალ 50-ის ხარვეზი",
+      "description_ka": "სტარტერის ჩამრთველ სადენზე სიგნალი არ გადის.",
+      "fix_steps_ka": "1. შეამოწმეთ კაბელი და სტარტერის რელე."
+    },
+    {
+      "code": "A0B5",
+      "ecu": "CAS / FEM / BDC",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Road Speed Signal — Missing",
+      "touchscreen_message_ka": "ავტომობილის სიჩქარის სიგნალი არ არის (CAS)",
+      "description_ka": "CAS ვერ იღებს სიჩქარის სიგნალს DSC-დან.",
+      "fix_steps_ka": "1. შეამოწმეთ DSC/ABS შეცდომები."
+    },
+    {
+      "code": "A0C1",
+      "ecu": "CAS / FEM / BDC",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Terminal 50 Output Stage Fault",
+      "touchscreen_message_ka": "ტერმინალ 50 გამომავალი საფეხურის ხარვეზი",
+      "description_ka": "CAS ვერ ააქტიურებს სტარტერის ხაზს.",
+      "fix_steps_ka": "1. შეამოწმეთ სტარტერის წინაღობა და გაყვანილობა."
+    },
+    {
+      "code": "A118",
+      "ecu": "CAS / FEM / BDC",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "ELV (Steering Column Lock) — Malfunction",
+      "touchscreen_message_ka": "საჭის ელექტრო ჩამკეტის (ELV) ხარვეზი",
+      "description_ka": "E90/E60-ზე წითელი საჭის საკეტის ნათურა; მანქანა შეიძლება არ დაიქოქოს.",
+      "fix_steps_ka": "1. სცადეთ საჭის მსუბუქად შერხევა დაქოქვისას. 2. გაანულეთ ELV counter ISTA-თი ან დააყენეთ ELV ემულატორი."
+    },
+    {
+      "code": "D90D02",
+      "ecu": "CAS / FEM / BDC",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "FEM/BDC — Remote Key Battery Weak / Signal Fault",
+      "touchscreen_message_ka": "გასაღების ბატარეა სუსტია / სიგნალის ხარვეზი",
+      "description_ka": "FEM/BDC ვერ ხედავს გასაღებს კარგად.",
+      "fix_steps_ka": "1. შეცვალეთ გასაღების CR2032/CR2450 ელემენტი. 2. სცადეთ გასაღების მიტანა საჭის სვეტის ხატულასთან."
+    },
+    {
+      "code": "8040B9",
+      "ecu": "CAS / FEM / BDC",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Terminal 30F Deactivated / Shutdown",
+      "touchscreen_message_ka": "ტერმინალ 30F გათიშვა — ენერგიის დაზოგვის რეჟიმი",
+      "description_ka": "FEM/BDC-მ გათიშა დამატებითი მომხმარებლები აკუმულატორის დაჯდომის გამო.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და გენერატორი. 2. შეამოწმეთ ძილის რეჟიმში დენის გაჟონვა (parasitic draw)."
+    },
+    {
+      "code": "8040BD",
+      "ecu": "CAS / FEM / BDC",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Terminal 30F Reset / Shutdown Due to Excessive Discharge",
+      "touchscreen_message_ka": "აკუმულატორის გადაჭარბებული განმუხტვა (FEM/BDC)",
+      "description_ka": "ავტომობილი კარგავს დენს გაჩერებულ მდგომარეობაში.",
+      "fix_steps_ka": "1. შეამოწმეთ IBS სენსორი და აკუმულატორის ასაკი. 2. შეამოწმეთ დამატებითი მოწყობილობები (დაშკამი, Comfort Access სახელურები)."
+    },
+    {
+      "code": "2E8B",
+      "ecu": "IBS / Battery",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "IBS (Intelligent Battery Sensor) — Signal Missing",
+      "touchscreen_message_ka": "IBS აკუმულატორის სენსორის სიგნალი არ არის",
+      "description_ka": "DME ვერ იღებს აკუმულატორის მდგომარეობას და ტემპერატურას BSD ხაზით.",
+      "fix_steps_ka": "1. შეამოწმეთ IBS სენსორი აკუმულატორის მინუს კლემაზე. 2. თუ წყლის ტუმბოს კოდიც ახლავს, შეამოწმეთ BSD ხაზი."
+    },
+    {
+      "code": "2E8C",
+      "ecu": "IBS / Battery",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "IBS — Function / Internal Fault",
+      "touchscreen_message_ka": "IBS აკუმულატორის სენსორის შიდა ხარვეზი",
+      "description_ka": "სენსორი არასწორად აფასებს აკუმულატორის დამუხტვას.",
+      "fix_steps_ka": "1. შეცვალეთ IBS სენსორი. 2. დაარეგისტრირეთ აკუმულატორი ISTA/BimmerLink-ით."
+    },
+    {
+      "code": "2E96",
+      "ecu": "IBS / Battery",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Generator / IBS — Charge Current / Overvoltage",
+      "touchscreen_message_ka": "აკუმულატორის დამუხტვის დენის/ძაბვის გადახრა",
+      "description_ka": "დამუხტვის მართვა არ მუშაობს გამართულად.",
+      "fix_steps_ka": "1. შეამოწმეთ გენერატორი და IBS. 2. გადაამოწმეთ აკუმულატორის რეგისტრაცია."
+    },
+    {
+      "code": "2DEB",
+      "ecu": "IBS / Battery",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Power Management: Closed-Circuit Current Violation",
+      "touchscreen_message_ka": "ენერგიის მართვა: გაჩერებულზე დენის გადაჭარბებული ხარჯვა",
+      "description_ka": "ავტომობილი არ იძინებს ან რომელიღაც ბლოკი ხარჯავს დენს.",
+      "fix_steps_ka": "1. შეამოწმეთ Comfort Access კარის სახელურები და არასტანდარტული აქსესუარები. 2. შეამოწმეთ დამცველების მიხედვით დენის გაჟონვა."
+    },
+    {
+      "code": "2DEC",
+      "ecu": "IBS / Battery",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Power Management: Battery Monitoring / Deep Discharge",
+      "touchscreen_message_ka": "ენერგიის მართვა: აკუმულატორის ღრმა განმუხტვა",
+      "description_ka": "აკუმულატორის მუხტი კრიტიკულად დაეცა.",
+      "fix_steps_ka": "1. დამუხტეთ აკუმულატორი AGM/შესაბამისი დამტენით. 2. შეამოწმეთ ტევადობა და საჭიროებისას შეცვალეთ/დაარეგისტრირეთ."
+    },
+    {
+      "code": "801C20",
+      "ecu": "CAS / FEM / BDC",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "ZGM / Central Gateway — Central Fault Memory Full",
+      "touchscreen_message_ka": "ZGM ბლოკი: ცენტრალური შეცდომების მეხსიერება სავსეა",
+      "description_ka": "F/G სერიაზე ძალიან ბევრი ინფორმაციული შეცდომა დაგროვდა.",
+      "fix_steps_ka": "1. გაასუფთავეთ შეცდომები ISTA/BimmerLink-ით და მოაგვარეთ აქტიური პრობლემები."
+    },
+    {
+      "code": "9CBD",
+      "ecu": "FRM (Footwell Module)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "FRM: Short Circuit Fault — Front Left Light Output",
+      "touchscreen_message_ka": "FRM: მოკლე ჩართვის ბლოკირება — წინა მარცხენა ფარი",
+      "description_ka": "FRM ბლოკი 50 მოკლე ჩართვის შემდეგ სამუდამოდ თიშავს გამოსასვლელს.",
+      "fix_steps_ka": "1. გამოცვალეთ ნათურა/შეამოწმეთ სადენი. 2. გაანულეთ short-circuit counter Tool32/ISTA-თი."
+    },
+    {
+      "code": "9CBE",
+      "ecu": "FRM (Footwell Module)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "FRM: Short Circuit Fault — Front Right Light Output",
+      "touchscreen_message_ka": "FRM: მოკლე ჩართვის ბლოკირება — წინა მარჯვენა ფარი",
+      "description_ka": "წინა მარჯვენა განათების არხი დაბლოკილია FRM-ში.",
+      "fix_steps_ka": "1. შეამოწმეთ ნათურა და გაყვანილობა. 2. გაანულეთ FRM short-circuit counter."
+    },
+    {
+      "code": "9CC0",
+      "ecu": "FRM (Footwell Module)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "FRM: Communication with Mirror Electronics Fault",
+      "touchscreen_message_ka": "FRM: გვერდითი სარკის ბლოკთან კავშირის ხარვეზი",
+      "description_ka": "დაკარგულია LIN კავშირი გვერდით სარკესთან.",
+      "fix_steps_ka": "1. შეამოწმეთ კარის გოფრეში სადენები. 2. შეამოწმეთ სარკის ბლოკი."
+    },
+    {
+      "code": "A8AC",
+      "ecu": "FRM (Footwell Module)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "FRM: Side Marker / Daytime Running Light Fault",
+      "touchscreen_message_ka": "FRM: დღის შუქის / ანგელოზის თვალების (Angel Eyes) ხარვეზი",
+      "description_ka": "გაბარიტის/Angel Eyes ნათურა არ მუშაობს.",
+      "fix_steps_ka": "1. შეცვალეთ H8/LED ნათურა. 2. საჭიროებისას გაანულეთ FRM მრიცხველი."
+    },
+    {
+      "code": "A8AD",
+      "ecu": "FRM (Footwell Module)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "FRM: Low Beam Left Fault",
+      "touchscreen_message_ka": "FRM: მარცხენა ახლო განათების ხარვეზი",
+      "description_ka": "მარცხენა ბლიჟნი ნათურა ან ქსენონის ბალასტი არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ ნათურა/ბალასტი (გადაანაცვლეთ მარჯვენაზე). 2. შეამოწმეთ კონექტორი."
+    },
+    {
+      "code": "A8AE",
+      "ecu": "FRM (Footwell Module)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "FRM: Low Beam Right Fault",
+      "touchscreen_message_ka": "FRM: მარჯვენა ახლო განათების ხარვეზი",
+      "description_ka": "მარჯვენა ახლო განათება გათიშულია.",
+      "fix_steps_ka": "1. შეამოწმეთ ნათურა და ბალასტი."
+    },
+    {
+      "code": "9CBC",
+      "ecu": "FRM (Footwell Module)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "FRM: Short Circuit Fault — Brake/Tail Light",
+      "touchscreen_message_ka": "FRM: მოკლე ჩართვის ბლოკირება — უკანა/სამუხრუჭე ნათურა",
+      "description_ka": "უკანა განათების არხი გათიშულია FRM-ის მიერ.",
+      "fix_steps_ka": "1. შეამოწმეთ უკანა ფარის პლატა და მასა. 2. გაანულეთ short-circuit counter."
+    },
+    {
+      "code": "E594",
+      "ecu": "FRM (Footwell Module)",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "FRM: Module No Communication (Bricked FRM3)",
+      "touchscreen_message_ka": "FRM3 ბლოკთან კავშირი დაკარგულია (დაბლოკილი EEPROM)",
+      "description_ka": "E90/E70/R56-ის ცნობილი პრობლემა: აკუმულატორის დაჯდომისას FRM3 ითიშება (შუქები სულ ანთია, ფანჯრები არ მუშაობს).",
+      "fix_steps_ka": "1. ნუ შეცვლით ბლოკს პირდაპირ — FRM3-ის აღდგენა შესაძლებელია EEPROM-ის გადაპროგრამირებით. 2. შეამოწმეთ კვება და დამცველები."
+    },
+    {
+      "code": "8041A8",
+      "ecu": "FRM (Footwell Module)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "FEM/FRM: Headlamp Vertical Aim Control (LWR) Fault",
+      "touchscreen_message_ka": "ფარების სიმაღლის რეგულირების (LWR) ხარვეზი",
+      "description_ka": "ფარების ავტომატური კორექტორი არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ სავალი ნაწილის სიმაღლის სენსორი (ride height sensor) ბორბალთან."
+    },
+    {
+      "code": "482394",
+      "ecu": "EPS (Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "EPS Control Unit: Torque Sensor Signal Fault (F/G)",
+      "touchscreen_message_ka": "ელექტრო საჭის (EPS) მომენტის სენსორის ხარვეზი",
+      "description_ka": "ელექტრო საჭე შეიძლება გახდეს მძიმე ან არათანაბარი.",
+      "fix_steps_ka": "1. შეამოწმეთ საჭის რეიკის შტეკერები ტენიანობაზე. 2. შეამოწმეთ EPS დამცველი და აკუმულატორი."
+    },
+    {
+      "code": "4823A0",
+      "ecu": "EPS (Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "EPS: Undervoltage / Power Supply Low",
+      "touchscreen_message_ka": "ელექტრო საჭის (EPS) დაბალი ძაბვა",
+      "description_ka": "ძაბვის ვარდნისას EPS ამცირებს დახმარებას.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორი და მასის კაბელები."
+    },
+    {
+      "code": "6EC4",
+      "ecu": "EPS (Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Steering Angle Sensor — Signal Invalid",
+      "touchscreen_message_ka": "საჭის კუთხის სენსორის არასწორი სიგნალი",
+      "description_ka": "EPS/DSC ვერ იღებს ზუსტ კუთხეს.",
+      "fix_steps_ka": "1. გააკეთეთ საჭის კუთხის კალიბრაცია."
+    },
+    {
+      "code": "6293",
+      "ecu": "EKPS (Fuel Pump)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "EKPS: Fuel Pump Control Current Too High",
+      "touchscreen_message_ka": "საწვავის ტუმბოს ბლოკის (EKPS) დენის გადაჭარბება",
+      "description_ka": "EKPS ბლოკი ხურდება ან LPFP ტუმბო გაცვეთილია და მეტ დენს მოიხმარს.",
+      "fix_steps_ka": "1. შეამოწმეთ საწვავის ტუმბოს დენის მოხმარება. 2. შეამოწმეთ EKPS ბლოკის გაგრილება/კონექტორი; საჭიროებისას შეცვალეთ LPFP და EKPS."
+    },
+    {
+      "code": "6294",
+      "ecu": "EKPS (Fuel Pump)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "EKPS: Fuel Pump Supply Voltage / Circuit Fault",
+      "touchscreen_message_ka": "EKPS საწვავის ტუმბოს კვების ხარვეზი",
+      "description_ka": "საწვავის ტუმბოზე ძაბვა არასტაბილურია.",
+      "fix_steps_ka": "1. შეამოწმეთ 20A დამცველი და EKPS კონექტორი."
+    },
+    {
+      "code": "CED4",
+      "ecu": "EKPS (Fuel Pump)",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "EKPS: No Message from DME (PT-CAN)",
+      "touchscreen_message_ka": "EKPS ბლოკმა დაკარგა კავშირი DME-სთან",
+      "description_ka": "ავზის ტუმბოს მოდული ვერ იღებს მართვის ბრძანებას.",
+      "fix_steps_ka": "1. შეამოწმეთ PT-CAN ხაზი და EKPS კვება."
+    },
+    {
+      "code": "9C54",
+      "ecu": "IHKA (Climate)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "AUC Sensor (Air Quality Sensor) — Fault",
+      "touchscreen_message_ka": "სალონის ჰაერის ხარისხის (AUC) სენსორის ხარვეზი",
+      "description_ka": "ავტომატური რეცირკულაციის სენსორი დაზიანებულია.",
+      "fix_steps_ka": "1. შეცვალეთ AUC სენსორი (ჩვეულებრივ რადიატორის ზემოთ)."
+    },
+    {
+      "code": "9C53",
+      "ecu": "IHKA (Climate)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Electric Auxiliary Heater — Fault",
+      "touchscreen_message_ka": "სალონის დამატებითი ელექტრო გამათბობლის ხარვეზი",
+      "description_ka": "დიზელის მოდელებზე სალონის სწრაფი გათბობის PTC გამათბობელი არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ კვების კაბელი და LIN სიგნალი."
+    },
+    {
+      "code": "8011C5",
+      "ecu": "IHKA (Climate)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "A/C Refrigerant Pressure Sensor — Low Pressure",
+      "touchscreen_message_ka": "კონდიციონერის ფრეონის დაბალი წნევა",
+      "description_ka": "სისტემაში ფრეონის ნაკლებობაა ან სენსორი გაუმართავია.",
+      "fix_steps_ka": "1. შეამოწმეთ ფრეონის წნევა და გაჟონვა. 2. შეავსეთ სისტემა."
+    },
+    {
+      "code": "E714",
+      "ecu": "IHKA (Climate)",
+      "category": "U",
+      "severity": "info",
+      "touchscreen_message": "IHKA: CAN Message Missing — Ambient Temperature",
+      "touchscreen_message_ka": "კლიმატ-კონტროლმა დაკარგა გარე ტემპერატურის სიგნალი",
+      "description_ka": "კომბინაციიდან არ მოდის გარე ტემპერატურა.",
+      "fix_steps_ka": "1. შეამოწმეთ გარე ტემპერატურის სენსორი წინა ბამპერში."
+    },
+    {
+      "code": "A559",
+      "ecu": "KOMBI (Cluster)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Instrument Cluster — Power Supply Cut-Off (Terminal 30g_f)",
+      "touchscreen_message_ka": "პრიბორების პანელმა დააფიქსირა კვების გათიშვა",
+      "description_ka": "აკუმულატორის დაჯდომის გამო ავტომობილმა გამორთო კვება.",
+      "fix_steps_ka": "1. შეამოწმეთ აკუმულატორის მდგომარეობა და დამუხტვა."
+    },
+    {
+      "code": "931D",
+      "ecu": "KOMBI (Cluster)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "KOMBI: System Voltage Too Low / High",
+      "touchscreen_message_ka": "პრიბორების პანელი: სისტემური ძაბვის გადახრა",
+      "description_ka": "ძაბვის არასტაბილურობა სალონში.",
+      "fix_steps_ka": "1. შეამოწმეთ გენერატორის დამუხტვა."
+    },
+    {
+      "code": "A6D1",
+      "ecu": "IHKA (Climate)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Auxiliary Water Pump — Open Circuit / Fault",
+      "touchscreen_message_ka": "ფეჩის დამატებითი წყლის ტუმბოს ხარვეზი",
+      "description_ka": "უქმად სვლაზე სალონის გათბობა სუსტია დამხმარე ტუმბოს გაჭედვის გამო.",
+      "fix_steps_ka": "1. შეამოწმეთ დამატებითი ტუმბოს ნახშირები/კვება ან შეცვალეთ ტუმბო."
+    },
+    {
+      "code": "29F1",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Pressure, Plausibility (N54/N55 HPFP)",
+      "touchscreen_message_ka": "საწვავის წნევის სარწმუნოობა — HPFP (29F1)",
+      "description_ka": "HPFP წნევა დაეცა ნორმაზე დაბლა.",
+      "fix_steps_ka": "1. შეამოწმეთ LPFP და HPFP წნევა. 2. შეცვალეთ HPFP."
+    },
+    {
+      "code": "29F2",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Fuel High-Pressure System — Fuel Pressure Too Low (29F2)",
+      "touchscreen_message_ka": "მაღალი წნევის საწვავის სისტემა — წნევა ძალიან დაბალია",
+      "description_ka": "HPFP ვერ ქმნის სამუშაო წნევას; ძრავი გადადის საავარიო რეჟიმში.",
+      "fix_steps_ka": "1. შეამოწმეთ რეილის წნევის სენსორი და LPFP. 2. შეცვალეთ HPFP."
+    },
+    {
+      "code": "2C6A",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensors Behind Cat — Swapped",
+      "touchscreen_message_ka": "უკანა ლამბდა-ზონდები არეულია (Swapped)",
+      "description_ka": "ბანკი 1-ისა და ბანკი 2-ის უკანა O2 სენსორების შტეკერები შეცვლილია.",
+      "fix_steps_ka": "1. გადაანაცვლეთ უკანა O2 სენსორების კონექტორები (ნაცრისფერი/შავი)."
+    },
+    {
+      "code": "2C7E",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor After Cat (Bank 1) — Trimming Control",
+      "touchscreen_message_ka": "უკანა ლამბდა-ზონდის კორექცია (ბანკი 1)",
+      "description_ka": "უკანა O2 სენსორი აფიქსირებს გადახრას ნარევში.",
+      "fix_steps_ka": "1. შეამოწმეთ გამონაბოლქვის გაჟონვა და კატალიზატორი."
+    },
+    {
+      "code": "2C7F",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor After Cat (Bank 2) — Trimming Control",
+      "touchscreen_message_ka": "უკანა ლამბდა-ზონდის კორექცია (ბანკი 2)",
+      "description_ka": "ბანკი 2-ის უკანა ლამბდა-ზონდის გადახრა.",
+      "fix_steps_ka": "1. შეამოწმეთ კატალიზატორი და გამონაბოლქვის ჰერმეტულობა."
+    },
+    {
+      "code": "2D18",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass Sensor — Signal Plausibility",
+      "touchscreen_message_ka": "ჰაერის მასის სენსორის სიგნალის შეუსაბამობა",
+      "description_ka": "MAF სენსორის ჩვენება გადახრილია.",
+      "fix_steps_ka": "1. გაწმინდეთ MAF და შეამოწმეთ შემშვები მილები."
+    },
+    {
+      "code": "2D5A",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Control Motor Torque Limitation",
+      "touchscreen_message_ka": "ძრავის ბრუნვის მომენტის შეზღუდვა",
+      "description_ka": "DME ზღუდავს სიმძლავრეს თანმხლები შეცდომის გამო.",
+      "fix_steps_ka": "1. წაიკითხეთ და მოაგვარეთ პირველადი კოდები."
+    },
+    {
+      "code": "2F6C",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Exhaust Flap Activation — Open Circuit / Fault",
+      "touchscreen_message_ka": "გამონაბოლქვის კლაპანის (Exhaust Flap) ხარვეზი",
+      "description_ka": "გლუშიტელის ჟალუზის მართვის სოლენოიდი გათიშულია (ხშირად Golf Tee მოდის გამო).",
+      "fix_steps_ka": "1. შეამოწმეთ ბაგაჟნიკში/უკანა ფართან სოლენოიდის შტეკერი. 2. კოდი უვნებელია ძრავისთვის."
+    },
+    {
+      "code": "2E30",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Fuel Injector Cylinder 1 — Activation Fault",
+      "touchscreen_message_ka": "ინჟექტორი ცილინდრი 1 — მართვის ხარვეზი",
+      "description_ka": "1-ლი ცილინდრის ინჟექტორის წრედი ან პიეზო ელემენტი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ ინჟექტორის კონექტორი. 2. შეცვალეთ ინჟექტორი და ჩაუწერეთ ახალი ინდექსის კოდი ISTA-თი."
+    },
+    {
+      "code": "2E31",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Fuel Injector Cylinder 2 — Activation Fault",
+      "touchscreen_message_ka": "ინჟექტორი ცილინდრი 2 — მართვის ხარვეზი",
+      "description_ka": "მე-2 ცილინდრის ინჟექტორის ელექტრო ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და DME MOSFET. 2. შეცვალეთ ინჟექტორი და დააკოდირეთ."
+    },
+    {
+      "code": "2E32",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Fuel Injector Cylinder 3 — Activation Fault",
+      "touchscreen_message_ka": "ინჟექტორი ცილინდრი 3 — მართვის ხარვეზი",
+      "description_ka": "მე-3 ცილინდრის ინჟექტორის ელექტრო ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და შეცვალეთ ინჟექტორი."
+    },
+    {
+      "code": "2E33",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Fuel Injector Cylinder 4 — Activation Fault",
+      "touchscreen_message_ka": "ინჟექტორი ცილინდრი 4 — მართვის ხარვეზი",
+      "description_ka": "მე-4 ცილინდრის ინჟექტორის ელექტრო ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და შეცვალეთ ინჟექტორი."
+    },
+    {
+      "code": "2E34",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Fuel Injector Cylinder 5 — Activation Fault",
+      "touchscreen_message_ka": "ინჟექტორი ცილინდრი 5 — მართვის ხარვეზი",
+      "description_ka": "მე-5 ცილინდრის ინჟექტორის ელექტრო ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და შეცვალეთ ინჟექტორი."
+    },
+    {
+      "code": "2E35",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Fuel Injector Cylinder 6 — Activation Fault",
+      "touchscreen_message_ka": "ინჟექტორი ცილინდრი 6 — მართვის ხარვეზი",
+      "description_ka": "მე-6 ცილინდრის ინჟექტორის ელექტრო ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და შეცვალეთ ინჟექტორი."
+    },
+    {
+      "code": "2B57",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Limp Home Mode Active (S65/S85/N52)",
+      "touchscreen_message_ka": "ძრავი საავარიო რეჟიმშია (Limp Home)",
+      "description_ka": "ძრავის სიმძლავრე შეზღუდულია დაცვითი ალგორითმით.",
+      "fix_steps_ka": "1. წაიკითხეთ თანმხლები კოდები (ხშირად Throttle Actuator S65/S85 ან Valvetronic)."
+    },
+    {
+      "code": "2B15",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Throttle Valve Actuator — Bank 1 Fault (S65/S85 M3/M5)",
+      "touchscreen_message_ka": "დროსელის აქტუატორის ხარვეზი — ბანკი 1 (M3/M5)",
+      "description_ka": "S65/S85 M-ძრავების კლასიკური პრობლემა: პლასტმასის კბილანების ცვეთა ან MOSFET დაზიანება.",
+      "fix_steps_ka": "1. შეცვალეთ Throttle Actuator (ორივე ბანკის შეცვლა ან განახლება რეკომენდებულია)."
+    },
+    {
+      "code": "2B16",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Throttle Valve Actuator — Bank 2 Fault (S65/S85 M3/M5)",
+      "touchscreen_message_ka": "დროსელის აქტუატორის ხარვეზი — ბანკი 2 (M3/M5)",
+      "description_ka": "მე-2 ბანკის დროსელის აქტუატორის გაუმართაობა.",
+      "fix_steps_ka": "1. შეცვალეთ ბანკი 2-ის დროსელის აქტუატორი."
+    },
+    {
+      "code": "2796",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Valve — Adaptation Values / Contamination (MINI/N46)",
+      "touchscreen_message_ka": "დროსელის ადაპტაციის ან დაბინძურების ხარვეზი",
+      "description_ka": "MINI R56/BMW N46-ზე დროსელის ფრთა დაბინძურებულია.",
+      "fix_steps_ka": "1. გაწმინდეთ დროსელი და გააკეთეთ ადაპტაცია."
+    },
+    {
+      "code": "2885",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Boost Pressure Control Deviation — Low (MINI Cooper S N14/N18)",
+      "touchscreen_message_ka": "ტურბო ბუსტის წნევის ვარდნა (MINI Cooper S)",
+      "description_ka": "MINI R56 N14/N18 ძრავის კლასიკური კოდი: diverter valve, ვაკუუმის მილები ან ტურბინის wastegate.",
+      "fix_steps_ka": "1. შეამოწმეთ diverter valve-ის მემბრანა. 2. შეამოწმეთ chargepipe და wastegate."
+    },
+    {
+      "code": "2845",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VANOS Exhaust Actuator — Movement (MINI N14/N18)",
+      "touchscreen_message_ka": "VANOS გამშვები აქტუატორის ხარვეზი (MINI)",
+      "description_ka": "MINI Cooper S-ზე გამშვები/შემშვები VANOS სოლენოიდის გაჭედვა.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე (N14/N18 ჭამს ზეთს). 2. გაწმინდეთ/შეცვალეთ VANOS სოლენოიდი."
+    },
+    {
+      "code": "2774",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass Sensor — Volume / Plausibility (E46/E39 M54)",
+      "touchscreen_message_ka": "ჰაერის მასის სენსორის ხარვეზი (M54)",
+      "description_ka": "M54 ძრავზე MAF-ის შემდეგ გოფრირებული მილის ბზარი ან სენსორის ცვეთა.",
+      "fix_steps_ka": "1. შეამოწმეთ რეზინის intake boot ბზარებზე. 2. შეამოწმეთ DISA სარქველი."
+    },
+    {
+      "code": "2882",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Trim Bank 1 — Lean (M54)",
+      "touchscreen_message_ka": "ღარიბი ნარევი ბანკი 1-ზე (M54)",
+      "description_ka": "M54 ძრავის კლასიკური CCV/ვაკუუმის გაჟონვა.",
+      "fix_steps_ka": "1. შეამოწმეთ CCV კარტერის ვენტილაციის მილები და ვაკუუმის შლანგები."
+    },
+    {
+      "code": "2883",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Trim Bank 2 — Lean (M54)",
+      "touchscreen_message_ka": "ღარიბი ნარევი ბანკი 2-ზე (M54)",
+      "description_ka": "2882-თან ერთად მიუთითებს საერთო ვაკუუმის გაჟონვაზე.",
+      "fix_steps_ka": "1. ჩაატარეთ smoke test შემშვებ კოლექტორზე."
+    },
+    {
+      "code": "29F3",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Low-Pressure Sensor — Electrical / Plausibility",
+      "touchscreen_message_ka": "დაბალი წნევის საწვავის სენსორის ხარვეზი",
+      "description_ka": "LPFP სენსორი აჩვენებს არასწორ წნევას.",
+      "fix_steps_ka": "1. შეცვალეთ დაბალი წნევის საწვავის სენსორი."
+    },
+    {
+      "code": "2E1C",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Ignition Coil Cylinder 1 — Activation / Misfire",
+      "touchscreen_message_ka": "ანთების კოჭა — ცილინდრი 1",
+      "description_ka": "1-ლი ცილინდრის კოჭის გაუმართაობა.",
+      "fix_steps_ka": "1. შეცვალეთ კოჭა (Bosch/Eldor)."
+    },
+    {
+      "code": "2E1D",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Ignition Coil Cylinder 2 — Activation / Misfire",
+      "touchscreen_message_ka": "ანთების კოჭა — ცილინდრი 2",
+      "description_ka": "მე-2 ცილინდრის კოჭის გაუმართაობა.",
+      "fix_steps_ka": "1. შეცვალეთ კოჭა."
+    },
+    {
+      "code": "2E1E",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Ignition Coil Cylinder 3 — Activation / Misfire",
+      "touchscreen_message_ka": "ანთების კოჭა — ცილინდრი 3",
+      "description_ka": "მე-3 ცილინდრის კოჭის გაუმართაობა.",
+      "fix_steps_ka": "1. შეცვალეთ კოჭა."
+    },
+    {
+      "code": "2E1F",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Ignition Coil Cylinder 4 — Activation / Misfire",
+      "touchscreen_message_ka": "ანთების კოჭა — ცილინდრი 4",
+      "description_ka": "მე-4 ცილინდრის კოჭის გაუმართაობა.",
+      "fix_steps_ka": "1. შეცვალეთ კოჭა."
+    },
+    {
+      "code": "2E20",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Ignition Coil Cylinder 5 — Activation / Misfire",
+      "touchscreen_message_ka": "ანთების კოჭა — ცილინდრი 5",
+      "description_ka": "მე-5 ცილინდრის კოჭის გაუმართაობა.",
+      "fix_steps_ka": "1. შეცვალეთ კოჭა."
+    },
+    {
+      "code": "2E21",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Ignition Coil Cylinder 6 — Activation / Misfire",
+      "touchscreen_message_ka": "ანთების კოჭა — ცილინდრი 6",
+      "description_ka": "მე-6 ცილინდრის კოჭის გაუმართაობა.",
+      "fix_steps_ka": "1. შეცვალეთ კოჭა."
+    },
+    {
+      "code": "134F04",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Valvetronic Servomotor: Phase/Position Fault (F/G)",
+      "touchscreen_message_ka": "Valvetronic სერვოძრავის პოზიციის ხარვეზი (F/G)",
+      "description_ka": "N55/N20/B48/B58-ზე სერვოძრავა ვერ აფიქსირებს სწორ პოზიციას.",
+      "fix_steps_ka": "1. შეამოწმეთ სერვოძრავის შტეკერი და კვება. 2. შეცვალეთ სერვოძრავა (Valvetronic eccentric shaft-თან ერთად ცვეთისას)."
+    },
+    {
+      "code": "12B104",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Heating Before Cat — Open Circuit (F/G)",
+      "touchscreen_message_ka": "წინა ლამბდა-ზონდის გამათბობლის გაწყვეტა (F/G)",
+      "description_ka": "წინა O2 სენსორის გათბობის წრედი არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი და შეცვალეთ O2 სენსორი."
+    },
+    {
+      "code": "128901",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Before Cat — Signal Stuck / Slow Response",
+      "touchscreen_message_ka": "წინა ლამბდა-ზონდის ნელი რეაქცია (F/G)",
+      "description_ka": "სენსორი დაბინძურებულია ან დაბერებულია.",
+      "fix_steps_ka": "1. შეცვალეთ წინა O2 სენსორი."
+    },
+    {
+      "code": "1D2008",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Map-Controlled Thermostat — Stuck Open / Cooling Slow (F/G)",
+      "touchscreen_message_ka": "ელექტრო თერმოსტატი ღიად არის გაჭედილი (F/G)",
+      "description_ka": "ძრავი ვერ აღწევს სამუშაო ტემპერატურას ნორმალურ დროში.",
+      "fix_steps_ka": "1. შეცვალეთ თერმოსტატი (ხშირად წყლის ტუმბოსთან ერთად)."
+    },
+    {
+      "code": "1A2108",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Electric Coolant Fan — Control Fault (F/G)",
+      "touchscreen_message_ka": "რადიატორის ელექტრო ვენტილატორის ხარვეზი (F/G)",
+      "description_ka": "ვენტილატორი არ ირთვება DME-ის ბრძანებით.",
+      "fix_steps_ka": "1. შეამოწმეთ ვენტილატორის დამცველი და კონექტორი. 2. შეცვალეთ ვენტილატორი."
+    },
+    {
+      "code": "138102",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Exhaust Flap — Short Circuit / Open (F/G)",
+      "touchscreen_message_ka": "გამონაბოლქვის კლაპანის აქტუატორის ხარვეზი (F/G)",
+      "description_ka": "გლუშიტელის ელექტრო კლაპანი არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ უკანა კლაპანის შტეკერი და ზამბარა."
+    },
+    {
+      "code": "150A02",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Ignition Coil Cylinder 1 — Electrical Fault (F/G)",
+      "touchscreen_message_ka": "ანთების კოჭა ცილინდრი 1 — ელექტრო ხარვეზი (F/G)",
+      "description_ka": "1-ლი ცილინდრის კოჭის წრედის გაწყვეტა ან მოკლე ჩართვა.",
+      "fix_steps_ka": "1. გადაანაცვლეთ/შეცვალეთ კოჭა."
+    },
+    {
+      "code": "28A0",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Air Mass System — Plausibility (N55 Intake Leak)",
+      "touchscreen_message_ka": "ჰაერის მასის სისტემის ხარვეზი — N55 (28A0)",
+      "description_ka": "N55 ძრავის ცნობილი კოდი: ვაკუუმის გაჟონვა, chargepipe ან PCV მემბრანა.",
+      "fix_steps_ka": "1. შეამოწმეთ chargepipe და PCV სისტემა. 2. ჩაატარეთ smoke test."
+    },
+    {
+      "code": "29E2",
+      "ecu": "DME (Engine)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Injection Rail Pressure Sensor — Signal",
+      "touchscreen_message_ka": "მაღალი წნევის რეილის სენსორის სიგნალი",
+      "description_ka": "DME იღებს არასტაბილურ სიგნალს საწვავის რეილიდან.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და შეცვალეთ რეილის სენსორი."
+    }
+  ]
+}
