@@ -1,0 +1,2059 @@
+{
+  "metadata": {
+    "name": "Toyota / Lexus Manufacturer-Specific Diagnostic DB",
+    "name_ka": "Toyota / Lexus-ის სპეციფიკური კოდების ქართული ბაზა (Hybrid & ICE)",
+    "brand": "Toyota / Lexus",
+    "standard": "Toyota Techstream / OBD-II Manufacturer Specific",
+    "schema_version": "2.0.0",
+    "language": "ka+en",
+    "stats": {
+      "total_unique_codes": 185,
+      "translated_to_ka": 185,
+      "diagnostic_patterns_count": 10,
+      "categories": {
+        "B": 18,
+        "C": 41,
+        "P": 122,
+        "U": 4
+      },
+      "severities": {
+        "critical": 39,
+        "info": 20,
+        "stop_immediately": 6,
+        "warning": 120
+      }
+    }
+  },
+  "diagnostic_patterns": [
+    {
+      "pattern_id": "toyota_hv_battery_weak_block",
+      "title_ka": "ჰიბრიდული ბატარეის სუსტი ბლოკი (P0A80 + P3011–P3024)",
+      "related_codes": [
+        "P0A80",
+        "P0A7F",
+        "P3000",
+        "P3011",
+        "P3012",
+        "P3013",
+        "P3014",
+        "P3015",
+        "P3016",
+        "P3017",
+        "P3018",
+        "P3019",
+        "P3020",
+        "P3021",
+        "P3022",
+        "P3023",
+        "P3024"
+      ],
+      "analysis_ka": "როცა P0A80-თან ერთად მოდის P3011–P3024, პრობლემა კონკრეტულ ბლოკ(ებ)შია (განსაკუთრებით ცენტრალურ ბლოკებში, რომლებიც ყველაზე მეტად ცხელდება).",
+      "recommended_steps_ka": [
+        "1. Dr. Prius / Techstream-ით გაზომეთ 14-ვე ბლოკის ძაბვა დატვირთვის ქვეშ.",
+        "2. აუცილებლად გაწმინდეთ HV ბატარეის ქულერი და ფილტრი.",
+        "3. შეცვალეთ სუსტი მოდულები და გაასუფთავეთ დაჟანგული სპილენძის ხიდები (busbars) ან შეცვალეთ სრული პაკეტი."
+      ]
+    },
+    {
+      "pattern_id": "toyota_abs_booster_accumulator",
+      "title_ka": "ABS ბუსტერი და წნევის აკუმულატორი (C1391 + C1252 + C1256)",
+      "related_codes": [
+        "C1391",
+        "C1252",
+        "C1253",
+        "C1256",
+        "C1364",
+        "C1345"
+      ],
+      "analysis_ka": "Prius/Camry/RX ჰიბრიდების კლასიკური სამუხრუჭე ხარვეზი: ბუსტერი ვერ ინარჩუნებს წნევას და ტუმბო განუწყვეტლივ ზუზუნებს.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ რამდენ წამში ერთხელ ირთვება ბუსტერის ტუმბო (თუ 5–15 წამში ერთხელ — შიდა გაჟონვაა).",
+        "2. შეცვალეთ ორივე: ABS Brake Booster + Pump Accumulator წყვილად.",
+        "3. აუცილებლად ჩაატარეთ ჰაერის გამოდევნა და Linear Solenoid Valve Calibration Techstream-ით."
+      ]
+    },
+    {
+      "pattern_id": "toyota_inverter_water_pump",
+      "title_ka": "ინვერტორის წყლის ტუმბო / გადახურება (P0A93 + P0A94)",
+      "related_codes": [
+        "P0A93",
+        "P0A94",
+        "P0A78",
+        "U0293"
+      ],
+      "analysis_ka": "P0A93 ინვერტორის პომპის გაჩერების ნიშანია. თუ დროულად არ შეიცვალა, ინვერტორი გადახურდება და დაზიანდება (P0A94/P0A78).",
+      "recommended_steps_ka": [
+        "1. READY რეჟიმში ჩახედეთ ინვერტორის ანტიფრიზის ბაკში — სითხე უნდა მოძრაობდეს!",
+        "2. შეამოწმეთ AM2 15A დამცველი (პომპის მოკლე ჩართვა წვავს AM2-ს და იწვევს U0293-ს).",
+        "3. შეცვალეთ ინვერტორის პომპა (OEM) და შეავსეთ Toyota SLLC ვარდისფერი ანტიფრიზით."
+      ]
+    },
+    {
+      "pattern_id": "toyota_hybrid_no_start",
+      "title_ka": "ჰიბრიდი არ იქოქება (P0A0F + P3190 + P3191 + P3193)",
+      "related_codes": [
+        "P0A0F",
+        "P3190",
+        "P3191",
+        "P3193",
+        "P0A7D"
+      ],
+      "analysis_ka": "ბენზინის ძრავი ვერ დაიქოქა ან ჩაქრა. ზედიზედ ბევრი მცდელობა სწრაფად დასვამს HV ბატარეას!",
+      "recommended_steps_ka": [
+        "1. ჯერ შეამოწმეთ რეალურად არის თუ არა ბენზინი ბაკში (P3193).",
+        "2. გაწმინდეთ MAF სენსორი და დროსელის კორპუსი.",
+        "3. შეამოწმეთ საწვავის ტუმბო, სანთლები და კოჭები.",
+        "4. არ იაროთ EV რეჟიმში დარჩენილი HV მუხტით."
+      ]
+    },
+    {
+      "pattern_id": "toyota_startability_rough_idle",
+      "title_ka": "მძიმე დაქოქვა + ვიბრაცია (P1604 + P1605 + P3190)",
+      "related_codes": [
+        "P1604",
+        "P1605",
+        "P1603",
+        "P3190",
+        "P0101"
+      ],
+      "analysis_ka": "Prius Gen 3/CT200h-ზე ცივი დაქოქვისას ძლიერი ბრახუნი და P1604/P1605 მიუთითებს დაბინძურებულ MAF/დროსელზე, გაჭედილ EGR-ზე ან გალოვკის პრაკლადკის გაჟონვაზე.",
+      "recommended_steps_ka": [
+        "1. შეამოწმეთ ანტიფრიზის დონე ბაკში.",
+        "2. გაწმინდეთ MAF სენსორი, დროსელი, EGR სისტემა და შემშვები კოლექტორი.",
+        "3. შეამოწმეთ სანთლები და კოჭები."
+      ]
+    },
+    {
+      "pattern_id": "toyota_c1201_domino",
+      "title_ka": "C1201 — ძრავის შეცდომის დომინოს ეფექტი",
+      "related_codes": [
+        "C1201",
+        "C1223",
+        "C1310",
+        "P0AC4"
+      ],
+      "analysis_ka": "Toyota/Lexus-ზე C1201 არ ნიშნავს ABS-ის დაზიანებას! როცა ძრავში ან ჰიბრიდში ინთება Check Engine, მანქანა ავტომატურად თიშავს VSC/Traction-ს და აგდებს C1201-ს.",
+      "recommended_steps_ka": [
+        "1. არ შეცვალოთ ABS ბლოკი C1201-ის გამო.",
+        "2. წაიკითხეთ და მოაგვარეთ პირველადი კოდები Engine / Hybrid ბლოკში.",
+        "3. ძრავის პრობლემის მოგვარებისას C1201 ავტომატურად გაქრება."
+      ]
+    },
+    {
+      "pattern_id": "toyota_p261b_water_pump_overheat",
+      "title_ka": "ელექტრო წყლის ტუმბო და გადახურება (P261B + P0300)",
+      "related_codes": [
+        "P261B",
+        "P261A",
+        "P261C",
+        "P0300",
+        "P0301",
+        "P0302"
+      ],
+      "analysis_ka": "Prius Gen 3/CT200h-ზე ელექტრო წყლის ტუმბოს (P261B) გაჩერება სწრაფად იწვევს ძრავის გადახურებას და გალოვკის პრაკლადკის დაწვას (ცილინდრები 1–2 misfire).",
+      "recommended_steps_ka": [
+        "1. დაუყოვნებლივ შეცვალეთ ძრავის ელექტრო წყლის ტუმბო (Aisin WPT-190 / OEM).",
+        "2. გადახურების შემთხვევაში ჩაატარეთ ანტიფრიზში CO2 გაზის ტესტი (block test)."
+      ]
+    },
+    {
+      "pattern_id": "toyota_hv_isolation_leak",
+      "title_ka": "HV იზოლაციის გაჟონვა (P0AA6 + P3009 + B1423)",
+      "related_codes": [
+        "P0AA6",
+        "P3009",
+        "B1423"
+      ],
+      "analysis_ka": "მაღალი ძაბვის გაჟონვა ძარაზე ხშირად გამოწვეულია საბარგულში წყლის ჩასვლით, HV ბატარეის ელექტროლიტის ჟონვით ან კონდიციონერში არასწორი ზეთის (არა ND-OIL 11) ჩასხმით.",
+      "recommended_steps_ka": [
+        "1. Techstream-ით წაიკითხეთ P0AA6-ის ქვე-კოდი (INF 526/611/612/613/614).",
+        "2. შეამოწმეთ HV ბატარეის ნიშა ტენიანობაზე.",
+        "3. A/C სერვისის შემდეგ გაჩენილ P0AA6-ზე შეამოწმეთ კონდიციონერის კომპრესორის იზოლაცია."
+      ]
+    },
+    {
+      "pattern_id": "toyota_egr_clog_head_gasket",
+      "title_ka": "EGR გაჭედვა და შემშვები კოლექტორი (P0401 + P1605 + P0301)",
+      "related_codes": [
+        "P0401",
+        "P0403",
+        "P0404",
+        "P1605",
+        "P0300",
+        "P0301",
+        "P0302"
+      ],
+      "analysis_ka": "1.8L (2ZR-FXE) ჰიბრიდებზე EGR ქულერის გაჭედვა იწვევს არათანაბარ მუშაობას და გალოვკის პრაკლადკის დაზიანების მთავარ რისკს.",
+      "recommended_steps_ka": [
+        "1. სრულად გაწმინდეთ EGR სარქველი, EGR მილი, EGR ქულერი და შემშვები კოლექტორის 4-ვე არხი.",
+        "2. შეამოწმეთ ანტიფრიზის დონე და ჩაატარეთ სისტემის წნევის ტესტი."
+      ]
+    },
+    {
+      "pattern_id": "toyota_spiral_cable_srs",
+      "title_ka": "საჭის შლეიფის (Spiral Cable) გაწყვეტა (B1801 + B1811)",
+      "related_codes": [
+        "B1801",
+        "B1806",
+        "B1811"
+      ],
+      "analysis_ka": "როცა აირბაგის ნათურასთან ერთად B1801/B1811 მოდის და სიგნალი ან საჭის ღილაკები არ მუშაობს, მიზეზი საჭის შლეიფის გაწყვეტაა.",
+      "recommended_steps_ka": [
+        "1. გამორთეთ 12V აკუმულატორი 90 წამით უსაფრთხოებისთვის.",
+        "2. შეცვალეთ საჭის შლეიფი (Spiral Cable / Clockspring OEM)."
+      ]
+    }
+  ],
+  "codes": [
+    {
+      "code": "P0A80",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Replace Hybrid Battery Pack",
+      "touchscreen_message_ka": "შეცვალეთ ჰიბრიდული ბატარეა (Check Hybrid System)",
+      "description_ka": "Toyota/Lexus ჰიბრიდების ყველაზე ცნობილი კოდი: HV ბატარეის ბლოკებს შორის ძაბვის სხვაობა აჭარბებს დასაშვებ ზღვარს (>0.3V–1.2V). ავტომობილი მოძრაობს, მაგრამ საწვავის ხარჯი იზრდება და ქულერი ხმამაღლა მუშაობს.",
+      "fix_steps_ka": "1. წაიკითხეთ ბლოკების ძაბვები Dr. Prius / Techstream-ით და იპოვეთ სუსტი ბლოკები (P3011–P3024). 2. გაწმინდეთ HV ბატარეის გამაგრილებელი ვენტილატორი და ფილტრი. 3. შეცვალეთ დაზიანებული მოდულები ან მთლიანი ბატარეის პაკეტი."
+    },
+    {
+      "code": "P0A7F",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Hybrid Battery Pack Deterioration",
+      "touchscreen_message_ka": "ჰიბრიდული ბატარეის რესურსის ამოწურვა / დაბერება",
+      "description_ka": "HV ბატარეის შიდა წინაღობა გაზრდილია და ტევადობა დაქვეითებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ HV ბატარეის ბლოკების ძაბვა დატვირთვის ქვეშ. 2. გაწმინდეთ ქულერი და დაგეგმეთ ბატარეის აღდგენა ან შეცვლა."
+    },
+    {
+      "code": "P0A93",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Inverter Cooling System Performance",
+      "touchscreen_message_ka": "ინვერტორის გაგრილების სისტემის ხარვეზი (ინვერტორის პომპა — P0A93)",
+      "description_ka": "Prius Gen 2/3, Camry და RX ჰიბრიდების კლასიკური შეცდომა: ინვერტორის ელექტრო წყლის ტუმბო გაჩერდა. ინვერტორის გადახურებამ შეიძლება დაწვას IPM ტრანზისტორები!",
+      "fix_steps_ka": "1. გახსენით კაპოტი და დაქოქილ მანქანაში (READY რეჟიმი) ჩახედეთ ინვერტორის ვარდისფერი ანტიფრიზის ბაკში — თუ სითხე არ ბრუნავს/არ ბუყბუყებს, ტუმბო მკვდარია! 2. შეამოწმეთ AM2 15A დამცველი. 3. შეცვალეთ ინვერტორის პომპა (G9020-47031/OEM)."
+    },
+    {
+      "code": "P0A94",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "DC/DC Converter Performance (Inverter Failure)",
+      "touchscreen_message_ka": "ინვერტორის / DC-DC კონვერტორის ხარვეზი (P0A94)",
+      "description_ka": "ინვერტორის შიდა სიმძლავრის მოდულის (IPM) ან DC/DC კონვერტორის გადახურება/დაზიანება (Prius Gen 3 recall).",
+      "fix_steps_ka": "1. დაუყოვნებლივ გააჩერეთ ავტომობილი! 2. შეამოწმეთ ინვერტორის გაგრილების პომპა (P0A93) და ანტიფრიზის დონე. 3. შეამოწმეთ Toyota-ს ინვერტორის გაფართოებული გარანტია / შეცვალეთ ინვერტორის ბლოკი."
+    },
+    {
+      "code": "P0A0F",
+      "ecu": "Hybrid Control",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Engine Failed to Start (Hybrid System)",
+      "touchscreen_message_ka": "ბენზინის ძრავი ვერ დაიქოქა (P0A0F)",
+      "description_ka": "ჰიბრიდულმა სისტემამ სცადა ძრავის დატრიალება MG1-ით, მაგრამ ძრავი არ გაეშვა (ხშირად მოდის P3190/P3191/P3193-თან ერთად).",
+      "fix_steps_ka": "1. შეამოწმეთ საწვავის დონე ბაკში (P3193 — ცარიელი ბაკი!). 2. შეამოწმეთ MAF სენსორი, დროსელი, სანთლები და საწვავის ტუმბო. 3. გახსენით 12V კლემა მხოლოდ მიზეზის პოვნის შემდეგ (არ დააჯინოთ HV ბატარეა განმეორებითი ცდებით)."
+    },
+    {
+      "code": "P0A0D",
+      "ecu": "Hybrid Control",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "High Voltage System Interlock Circuit High",
+      "touchscreen_message_ka": "მაღალი ძაბვის (HV) ბლოკირების წრედის გაწყვეტა (Service Plug!)",
+      "description_ka": "ნარინჯისფერი სერვის-პლაგი ბოლომდე არ არის ჩასმული და დაკეტილი ან ინვერტორის ხუფი გახსნილია; მანქანა არ გადავა READY რეჟიმში.",
+      "fix_steps_ka": "1. შეამოწმეთ HV ბატარეის ნარინჯისფერი სერვის-პლაგი — ჩასვით, გადაკეცეთ სახელური და აუცილებლად ჩამოწიეთ ქვემოთ/გვერდით სანამ არ დააწკაპუნებს! 2. შეამოწმეთ ინვერტორის ზედა ხუფის კონექტორი."
+    },
+    {
+      "code": "P0AA6",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Hybrid Battery Voltage System Isolation Fault",
+      "touchscreen_message_ka": "მაღალი ძაბვის სისტემის იზოლაციის გაჟონვა (P0AA6)",
+      "description_ka": "HV წრედსა და ძარას შორის დაფიქსირდა დენის გაჟონვა (დაჟანგული ბატარეის კონტაქტები, წყალი საბარგულში, HV კაბელი ან კონდიციონერის კომპრესორი).",
+      "fix_steps_ka": "1. არ გააკეთოთ განულება უმიზეზოდ — დაფიქსირდით INF ქვე-კოდზე (526, 611, 612, 613, 614). 2. შეამოწმეთ საბარგულში HV ბატარეის ნიშა წყალზე და კოროზიაზე. 3. შეამოწმეთ A/C კომპრესორის იზოლაცია (ხშირად არასწორი ზეთის ჩასხმისას!)."
+    },
+    {
+      "code": "P0A1D",
+      "ecu": "Hybrid Control",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Hybrid Powertrain Control Module (HV ECU) Internal Fault",
+      "touchscreen_message_ka": "ჰიბრიდის მართვის ბლოკის (HV ECU) შიდა ხარვეზი",
+      "description_ka": "ჰიბრიდული მართვის კომპიუტერის შიდა შეცდომა ან 12V კვების მძიმე ვარდნა.",
+      "fix_steps_ka": "1. შეამოწმეთ 12V აკუმულატორის ძაბვა და HV ECU დამცველები. 2. წაიკითხეთ INF ქვე-კოდები Techstream-ით."
+    },
+    {
+      "code": "P0A2B",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Drive Motor 'A' Temperature Sensor Circuit Range/Performance",
+      "touchscreen_message_ka": "MG1/MG2 ელექტროძრავის ტემპერატურის სენსორის ხარვეზი",
+      "description_ka": "ტრანსმისიაში არსებული ელექტროძრავის ტემპერატურის სენსორი არასწორად ზომავს.",
+      "fix_steps_ka": "1. შეამოწმეთ ტრანსმისიის ზეთი (Toyota ATF WS) და ინვერტორის გაგრილება. 2. შეამოწმეთ სტატორის გაყვანილობა."
+    },
+    {
+      "code": "P0A3F",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Drive Motor 'A' Position Sensor Circuit",
+      "touchscreen_message_ka": "MG1 ელექტროძრავის პოზიციის სენსორის (Resolver) ხარვეზი",
+      "description_ka": "რეზოლვერის სიგნალის დაკარგვა.",
+      "fix_steps_ka": "1. შეამოწმეთ ინვერტორის კონექტორები და კაბელი."
+    },
+    {
+      "code": "P0A4B",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Generator Position Sensor Circuit",
+      "touchscreen_message_ka": "გენერატორის (MG1) პოზიციის სენსორის ხარვეზი",
+      "description_ka": "MG1 რეზოლვერის წრედის გაუმართაობა.",
+      "fix_steps_ka": "1. შეამოწმეთ კაბელი და ინვერტორის შტეკერი."
+    },
+    {
+      "code": "P0A51",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Drive Motor 'A' Current Sensor Circuit Range/Performance",
+      "touchscreen_message_ka": "ელექტროძრავის დენის სენსორის ხარვეზი",
+      "description_ka": "ინვერტორში არსებული დენის სენსორის გადახრა.",
+      "fix_steps_ka": "1. შეამოწმეთ ინვერტორის მდგომარეობა და კვება."
+    },
+    {
+      "code": "P0A78",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Drive Motor 'A' Inverter Performance",
+      "touchscreen_message_ka": "MG2 ინვერტორის სიმძლავრის მოდულის ხარვეზი (P0A78)",
+      "description_ka": "მთავარი ტრანზისტორის მოდული ან ინვერტორი დაზიანებულია.",
+      "fix_steps_ka": "1. გააჩერეთ ავტომობილი. 2. შეამოწმეთ ინვერტორის გაგრილების ტუმბო და IPM მოდული."
+    },
+    {
+      "code": "P0A7A",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Generator Inverter Performance",
+      "touchscreen_message_ka": "MG1 გენერატორის ინვერტორის ხარვეზი",
+      "description_ka": "გენერატორის მხარის ინვერტორის დაზიანება.",
+      "fix_steps_ka": "1. გააჩერეთ ავტომობილი და შეამოწმეთ ინვერტორის ბლოკი."
+    },
+    {
+      "code": "P0A84",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Hybrid Battery Pack Cooling Fan 1 Control Circuit Low",
+      "touchscreen_message_ka": "HV ბატარეის გამაგრილებელი ვენტილატორის ხარვეზი (P0A84)",
+      "description_ka": "ბატარეის ქულერი გაჭედილია ან მისი რელე/გაყვანილობა დაზიანებულია; ბატარეა ხურდება.",
+      "fix_steps_ka": "1. გაწმინდეთ ქულერი და ფილტრი მტვრისა და ბეწვისგან. 2. შეამოწმეთ ქულერის რელე და ძაბვა."
+    },
+    {
+      "code": "P0A90",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Drive Motor 'A' Performance (MG2)",
+      "touchscreen_message_ka": "მთავარი ელექტროძრავის (MG2) ხარვეზი",
+      "description_ka": "სავარაუდოა გადაცემათა კოლოფის/MG2-ის იზოლაციის ან მექანიკური დაზიანება.",
+      "fix_steps_ka": "1. გააჩერეთ მანქანა და გადაიყვანეთ ევაკუატორით სერვისში."
+    },
+    {
+      "code": "P0A92",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Hybrid Generator Performance (MG1)",
+      "touchscreen_message_ka": "ჰიბრიდული გენერატორის (MG1) ხარვეზი",
+      "description_ka": "MG1 ვერ მუხტავს ბატარეას ან ვერ ქოქავს ძრავს.",
+      "fix_steps_ka": "1. შეამოწმეთ ინვერტორი და MG1 კაბელები."
+    },
+    {
+      "code": "P0A95",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Fuse Blown",
+      "touchscreen_message_ka": "მაღალი ძაბვის (HV) მთავარი დამცველი დამწვარია",
+      "description_ka": "სერვის-პლაგის შიდა დამცველი გაწყვეტილია.",
+      "fix_steps_ka": "1. არ ჩასვათ ახალი დამცველი მოკლე ჩართვის მიზეზის პოვნის გარეშე!"
+    },
+    {
+      "code": "P0AC0",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Hybrid Battery Pack Current Sensor 'A' Circuit Range/Performance",
+      "touchscreen_message_ka": "HV ბატარეის დენის სენსორის ხარვეზი",
+      "description_ka": "HV ბატარეის ბლოკში დენის სენსორი არასწორად ზომავს.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი და კონექტორი HV ბატარეის გვერდით."
+    },
+    {
+      "code": "P0AC4",
+      "ecu": "Hybrid Control",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "Hybrid Powertrain Control Module Requested MIL Illumination",
+      "touchscreen_message_ka": "ჰიბრიდის ბლოკმა მოითხოვა Check Engine ნათურის ანთება",
+      "description_ka": "მეორადი ინფორმაციული კოდი; რეალური მიზეზი წერია HV კონტროლერში.",
+      "fix_steps_ka": "1. წაიკითხეთ შეცდომები Hybrid Control ბლოკში (არა მხოლოდ Engine-ში)."
+    },
+    {
+      "code": "P0AE1",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Hybrid Battery Precharge Contactor Circuit Stuck Closed",
+      "touchscreen_message_ka": "HV ბატარეის წინასწარი დამუხტვის კონტაქტორი გაჭედილია",
+      "description_ka": "მაღალი ძაბვის რელეს კონტაქტები ჩადუღდა.",
+      "fix_steps_ka": "1. საჭიროა HV ბატარეის რელე-ბლოკის (junction block) შემოწმება/შეცვლა."
+    },
+    {
+      "code": "P0B24",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Hybrid Battery 'A' Voltage Unstable",
+      "touchscreen_message_ka": "HV ბატარეის ძაბვის არასტაბილურობა",
+      "description_ka": "ერთ-ერთი მოდულის ძაბვა მკვეთრად თამაშობს.",
+      "fix_steps_ka": "1. შეამოწმეთ ბატარეის სპილენძის ხიდები (busbars) კოროზიაზე და ბლოკების ძაბვები."
+    },
+    {
+      "code": "P3000",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Control System Malfunction",
+      "touchscreen_message_ka": "HV ბატარეის მართვის სისტემის ხარვეზი (P3000)",
+      "description_ka": "HV ECU აფიქსირებს პრობლემას Battery ECU-ში (ხშირად მოდის P0A80-თან ან P3011-P3024-თან ერთად).",
+      "fix_steps_ka": "1. წაიკითხეთ Battery ECU-ის ქვე-კოდები (მაგ. P3011–P3024). 2. შეამოწმეთ ბატარეის კომპიუტერის კონექტორი კოროზიაზე."
+    },
+    {
+      "code": "P3004",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Power Cable Malfunction (High Voltage)",
+      "touchscreen_message_ka": "მაღალი ძაბვის (HV) კვების კაბელის ხარვეზი",
+      "description_ka": "ინვერტორსა და ბატარეას შორის მაღალი ძაბვის კავშირი დარღვეულია.",
+      "fix_steps_ka": "1. შეამოწმეთ ნარინჯისფერი სერვის-პლაგი და HV კაბელის კონექტორები."
+    },
+    {
+      "code": "P3006",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery SOC Are Uneven",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკების დამუხტვა არათანაბარია",
+      "description_ka": "ბლოკებს შორის SOC სხვაობა დიდია.",
+      "fix_steps_ka": "1. ჩაატარეთ HV ბატარეის ბალანსირება ან შეცვალეთ სუსტი მოდულები."
+    },
+    {
+      "code": "P3009",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "High Voltage Leak Detected (Prius Gen 1/2 — P3009)",
+      "touchscreen_message_ka": "მაღალი ძაბვის გაჟონვა (იზოლაციის ხარვეზი — P3009)",
+      "description_ka": "ძველი თაობის Prius-ზე P0AA6-ის ანალოგი: HV გაჟონვა კორპუსზე.",
+      "fix_steps_ka": "1. შეამოწმეთ ბატარეის მოდულები მჟავას/ელექტროლიტის გაჟონვაზე. 2. შეამოწმეთ სპილენძის busbars და MG1/MG2 იზოლაცია."
+    },
+    {
+      "code": "P3011",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 1 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №1 დასუსტებულია",
+      "description_ka": "ბლოკი 1-ის ძაბვა ჩამორჩება სხვა ბლოკებს (ჩვეულებრივ ახლავს P0A80).",
+      "fix_steps_ka": "1. გაზომეთ ბლოკი 1-ის ძაბვა დატვირთვაზე. 2. შეცვალეთ სუსტი მოდულები და გაწმინდეთ busbar-ები."
+    },
+    {
+      "code": "P3012",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 2 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №2 დასუსტებულია",
+      "description_ka": "ბლოკი 2-ის ძაბვა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 2-ის მოდულები და გააკეთეთ ბალანსირება."
+    },
+    {
+      "code": "P3013",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 3 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №3 დასუსტებულია",
+      "description_ka": "ბლოკი 3-ის ძაბვა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 3-ის მოდულები და გააკეთეთ ბალანსირება."
+    },
+    {
+      "code": "P3014",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 4 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №4 დასუსტებულია",
+      "description_ka": "ბლოკი 4-ის ძაბვა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 4-ის მოდულები და გააკეთეთ ბალანსირება."
+    },
+    {
+      "code": "P3015",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 5 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №5 დასუსტებულია",
+      "description_ka": "ბლოკი 5-ის ძაბვა ნორმაზე დაბალია (შუა ბლოკები ყველაზე მეტად ცხელდება).",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 5-ის მოდულები და გაწმინდეთ ქულერი."
+    },
+    {
+      "code": "P3016",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 6 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №6 დასუსტებულია",
+      "description_ka": "ბლოკი 6-ის ძაბვა ნორმაზე დაბალია (შუა ზონა).",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 6-ის მოდულები და გაწმინდეთ ქულერი."
+    },
+    {
+      "code": "P3017",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 7 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №7 დასუსტებულია",
+      "description_ka": "ბლოკი 7-ის ძაბვა ნორმაზე დაბალია (ბატარეის ცენტრში).",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 7-ის მოდულები და გაწმინდეთ busbar-ები."
+    },
+    {
+      "code": "P3018",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 8 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №8 დასუსტებულია",
+      "description_ka": "ბლოკი 8-ის ძაბვა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 8-ის მოდულები და გაწმინდეთ ქულერი."
+    },
+    {
+      "code": "P3019",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 9 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №9 დასუსტებულია",
+      "description_ka": "ბლოკი 9-ის ძაბვა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 9-ის მოდულები და გააკეთეთ ბალანსირება."
+    },
+    {
+      "code": "P3020",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 10 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №10 დასუსტებულია",
+      "description_ka": "ბლოკი 10-ის ძაბვა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 10-ის მოდულები და გააკეთეთ ბალანსირება."
+    },
+    {
+      "code": "P3021",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 11 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №11 დასუსტებულია",
+      "description_ka": "ბლოკი 11-ის ძაბვა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 11-ის მოდულები და გააკეთეთ ბალანსირება."
+    },
+    {
+      "code": "P3022",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 12 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №12 დასუსტებულია",
+      "description_ka": "ბლოკი 12-ის ძაბვა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 12-ის მოდულები და გააკეთეთ ბალანსირება."
+    },
+    {
+      "code": "P3023",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 13 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №13 დასუსტებულია",
+      "description_ka": "ბლოკი 13-ის ძაბვა ნორმაზე დაბალია.",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 13-ის მოდულები და გააკეთეთ ბალანსირება."
+    },
+    {
+      "code": "P3024",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Block 14 Becomes Weak",
+      "touchscreen_message_ka": "HV ბატარეის ბლოკი №14 დასუსტებულია",
+      "description_ka": "ბლოკი 14-ის ძაბვა ნორმაზე დაბალია (Prius Gen 2/3 ბოლო ბლოკი).",
+      "fix_steps_ka": "1. შეცვალეთ ბლოკი 14-ის მოდულები და გაწმინდეთ voltage sense კონექტორი."
+    },
+    {
+      "code": "P3030",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "High Voltage Line Snapped (Voltage Sense Harness)",
+      "touchscreen_message_ka": "HV ბატარეის ძაბვის გაზომვის სადენის გაწყვეტა (P3030)",
+      "description_ka": "სპილენძის busbar-ებზე მიმავალი თხელი სენსორის სადენი დაჟანგდა ან გაწყდა.",
+      "fix_steps_ka": "1. შეამოწმეთ voltage sense harness ბატარეის შიგნით და გაასუფთავეთ/შეცვალეთ კოროზირებული მავთულები."
+    },
+    {
+      "code": "P3102",
+      "ecu": "Hybrid Control",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Transmission Control Malfunction (Hybrid Transaxle)",
+      "touchscreen_message_ka": "ჰიბრიდული ტრანსმისიის მართვის ხარვეზი (P3102)",
+      "description_ka": "ჰიბრიდის კოლოფის/ინვერტორის კონტროლის შეცდომა (შეამოწმეთ INF ქვე-კოდი).",
+      "fix_steps_ka": "1. წაიკითხეთ INF ქვე-კოდი Techstream-ით. 2. შეამოწმეთ 12V კვება და კოლოფის კონექტორი."
+    },
+    {
+      "code": "P3107",
+      "ecu": "Hybrid Control",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Airbag / SRS Communication Fault (Hybrid Control)",
+      "touchscreen_message_ka": "ჰიბრიდის ბლოკს არ აქვს კავშირი აირბაგის ბლოკთან",
+      "description_ka": "შეამოწმეთ SRS ბლოკი და CAN ხაზი.",
+      "fix_steps_ka": "1. წაიკითხეთ შეცდომები SRS ბლოკში."
+    },
+    {
+      "code": "P3108",
+      "ecu": "Hybrid Control",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "A/C System Communication Fault (Hybrid Control)",
+      "touchscreen_message_ka": "ჰიბრიდის ბლოკს არ აქვს კავშირი კლიმატთან",
+      "description_ka": "შეამოწმეთ A/C დამცველი და CAN ხაზი.",
+      "fix_steps_ka": "1. წაიკითხეთ შეცდომები A/C ბლოკში."
+    },
+    {
+      "code": "P3110",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "HV Battery Cooling Fan Speed Control Fault",
+      "touchscreen_message_ka": "HV ბატარეის ქულერის ბრუნვის კონტროლის ხარვეზი",
+      "description_ka": "ქულერი არ მუშაობს სწორ სიჩქარეზე.",
+      "fix_steps_ka": "1. გაწმინდეთ ქულერი და შეამოწმეთ რელე/კონექტორი."
+    },
+    {
+      "code": "P3120",
+      "ecu": "Hybrid Control",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Hybrid Transaxle Malfunction",
+      "touchscreen_message_ka": "ჰიბრიდული ტრანსმისიის შიდა ხარვეზი",
+      "description_ka": "შესაძლოა MG1/MG2 ან პლანეტარული მექანიზმის პრობლემა.",
+      "fix_steps_ka": "1. შეამოწმეთ ATF WS ზეთი მეტალის ნაქლიბზე."
+    },
+    {
+      "code": "P3125",
+      "ecu": "Hybrid Control / Inverter",
+      "category": "P",
+      "severity": "stop_immediately",
+      "touchscreen_message": "Converter & Inverter Assembly Malfunction",
+      "touchscreen_message_ka": "ინვერტორისა და კონვერტორის ბლოკის ხარვეზი",
+      "description_ka": "Prius Gen 1/2 ინვერტორის სერიოზული გაუმართაობა.",
+      "fix_steps_ka": "1. გააჩერეთ ავტომობილი; შეამოწმეთ ინვერტორის გაგრილების ტუმბო და ბლოკი."
+    },
+    {
+      "code": "P3190",
+      "ecu": "Hybrid Control / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Poor Engine Power (Hybrid System)",
+      "touchscreen_message_ka": "ძრავის დაბალი სიმძლავრე (P3190)",
+      "description_ka": "ჰიბრიდულმა სისტემამ დააფიქსირა, რომ ბენზინის ძრავი ვერ გამოიმუშავებს საჭირო სიმძლავრეს (ან ჩაქრა).",
+      "fix_steps_ka": "1. შეამოწმეთ საწვავის დონე ბაკში! 2. გაწმინდეთ MAF სენსორი და დროსელის კორპუსი. 3. შეამოწმეთ სანთლები, კოჭები და საწვავის წნევა."
+    },
+    {
+      "code": "P3191",
+      "ecu": "Hybrid Control / Engine",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Engine Does Not Start (Hybrid System)",
+      "touchscreen_message_ka": "ბენზინის ძრავი არ იქოქება (P3191)",
+      "description_ka": "ძრავი დატრიალდა მაგრამ არ დაიქოქა; ავტომობილი მხოლოდ HV ბატარეაზე მუშაობს სანამ არ დაჯდება!",
+      "fix_steps_ka": "1. არ გააგრძელოთ მგზავრობა EV რეჟიმში, თორემ HV ბატარეა სრულად დაჯდება. 2. შეამოწმეთ ბენზინი, MAF, დროსელი და საწვავის ტუმბო."
+    },
+    {
+      "code": "P3193",
+      "ecu": "Hybrid Control / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Fuel Run Out (Hybrid System)",
+      "touchscreen_message_ka": "საწვავი გათავდა (P3193)",
+      "description_ka": "Toyota-ს ჰიბრიდების კლასიკური კოდი: ბაკში საწვავი ამოიწურა.",
+      "fix_steps_ka": "1. ჩაასხით მინიმუმ 10 ლიტრი ბენზინი. 2. ჩართეთ/გამორთეთ ზაჟიგანია 3-ჯერ და წაშალეთ კოდები."
+    },
+    {
+      "code": "P3196",
+      "ecu": "Hybrid Control / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Warm-Up Fault (Hybrid System)",
+      "touchscreen_message_ka": "ძრავის გათბობის პროცესის ხარვეზი",
+      "description_ka": "ცივი დაქოქვისას ძრავი არათანაბრად მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ გაგრილების სითხის ტემპერატურის სენსორი და თერმოსტატი."
+    },
+    {
+      "code": "P3210",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Pack Internal Resistance Too High",
+      "touchscreen_message_ka": "HV ბატარეის შიდა წინაღობა ძალიან მაღალია",
+      "description_ka": "ბატარეის მოდულები დაბერებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ ბლოკების შიდა წინაღობა Dr. Prius-ით."
+    },
+    {
+      "code": "C1201",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "info",
+      "touchscreen_message": "Engine Control System Malfunction (ABS/VSC Domino Code)",
+      "touchscreen_message_ka": "ძრავის მართვის სისტემის ხარვეზი — დომინო კოდი (C1201)",
+      "description_ka": "Toyota/Lexus-ზე C1201 თითქმის არასდროს ნიშნავს ABS-ის გაფუჭებას! ეს არის საპასუხო კოდი, რომელიც ინთება Check Engine/VSC-სთან ერთად ნებისმიერი ძრავის შეცდომის გამო.",
+      "fix_steps_ka": "1. უგულებელყავით ABS-ის შეცვლა — ჯერ წაიკითხეთ Engine/Hybrid კოდები. 2. ძრავის პრობლემის მოგვარების შემდეგ C1201 თავისით გაქრება!"
+    },
+    {
+      "code": "C1202",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Master Reservoir Level Low / Open Circuit",
+      "touchscreen_message_ka": "სამუხრუჭე სითხის დაბალი დონე (C1202)",
+      "description_ka": "სამუხრუჭე ბაკში სითხის დონე დაბალია ან სენსორი გაუმართავია.",
+      "fix_steps_ka": "1. შეამოწმეთ სითხის დონე და სისტემა გაჟონვაზე. 2. შეავსეთ DOT3/DOT4 სითხით."
+    },
+    {
+      "code": "C1203",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "ECM Communication Circuit Malfunction",
+      "touchscreen_message_ka": "ABS-სა და ძრავის ბლოკს შორის კავშირის ხარვეზი",
+      "description_ka": "ხშირია ძრავის შეცდომის ან აკუმულატორის დაჯდომისას.",
+      "fix_steps_ka": "1. შეამოწმეთ Engine კოდები და 12V აკუმულატორი."
+    },
+    {
+      "code": "C1223",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "ABS Control System Malfunction",
+      "touchscreen_message_ka": "ABS სისტემის ზოგადი ხარვეზი (C1223)",
+      "description_ka": "VSC/ABS-ის მეორადი შეცდომა — ეძებეთ სხვა C12xx/C13xx კოდები.",
+      "fix_steps_ka": "1. წაიკითხეთ დანარჩენი ABS კოდები."
+    },
+    {
+      "code": "C1235",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Foreign Object Attached on Tip of Front Right Speed Sensor",
+      "touchscreen_message_ka": "წინა მარჯვენა ABS სენსორზე მეტალის ნაჭერი/ჭუჭყი",
+      "description_ka": "სენსორი დაბინძურებულია ან დაზიანებულია.",
+      "fix_steps_ka": "1. მოხსენით და გაწმინდეთ ABS სენსორი."
+    },
+    {
+      "code": "C1236",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Foreign Object Attached on Tip of Front Left Speed Sensor",
+      "touchscreen_message_ka": "წინა მარცხენა ABS სენსორზე ჭუჭყი",
+      "description_ka": "სენსორის სიგნალი დაბლოკილია.",
+      "fix_steps_ka": "1. გაწმინდეთ ABS სენსორი და მაგნიტური რგოლი."
+    },
+    {
+      "code": "C1241",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Low Battery Positive Voltage or Abnormally High Positive Voltage",
+      "touchscreen_message_ka": "ABS ბლოკის დაბალი/არასტაბილური ძაბვა (C1241)",
+      "description_ka": "Toyota/Lexus-ზე ერთ-ერთი ყველაზე ხშირი კოდი: 12V აკუმულატორი სუსტია ან კლემები დაჟანგულია.",
+      "fix_steps_ka": "1. გაზომეთ 12V აკუმულატორის ძაბვა დატვირთვის ქვეშ. 2. გაწმინდეთ კლემები და შეამოწმეთ გენერატორი/DC-DC."
+    },
+    {
+      "code": "C1242",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Open Circuit in IG1/IG2 Power Source",
+      "touchscreen_message_ka": "ABS კვების ხაზის (IG) გაწყვეტა",
+      "description_ka": "შეამოწმეთ ABS დამცველი და რელე.",
+      "fix_steps_ka": "1. შეამოწმეთ ABS-ის დამცველები კაპოტის კოლოფში."
+    },
+    {
+      "code": "C1246",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Master Cylinder Pressure Sensor Malfunction",
+      "touchscreen_message_ka": "მუხრუჭის მთავარი ცილინდრის წნევის სენსორის ხარვეზი",
+      "description_ka": "წნევის სენსორი არასწორად ზომავს პედლის ძალას.",
+      "fix_steps_ka": "1. შეამოწმეთ ბუსტერის კონექტორი. 2. შეცვალეთ ბუსტერი/სენსორი."
+    },
+    {
+      "code": "C1249",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Open Circuit in Stop Light Switch Circuit",
+      "touchscreen_message_ka": "მუხრუჭის სინათლის სვიჩის წრედის გაწყვეტა (C1249)",
+      "description_ka": "სტოპ-სიგნალის ნათურები დამწვარია ან მუხრუჭის სვიჩი არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ უკანა სტოპ-ნათურები და დამცველი. 2. შეცვალეთ მუხრუჭის სვიჩი პედალზე."
+    },
+    {
+      "code": "C1252",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Hydro-Booster Pump Motor Malfunction (ABS Booster)",
+      "touchscreen_message_ka": "ABS ბუსტერის ტუმბოს ძრავის ხარვეზი (C1252)",
+      "description_ka": "Prius/Camry/RX ჰიბრიდების კლასიკური პრობლემა: აკუმულატორი/ბუსტერი კარგავს წნევას და ტუმბო გადახურდა.",
+      "fix_steps_ka": "1. შეამოწმეთ ხშირად ხომ არ ზუზუნებს ბუსტერი. 2. შეამოწმეთ ABS-1/ABS-2 რელე და დამცველები. 3. ჩვეულებრივ საჭიროა ABS ბუსტერისა და წნევის აკუმულატორის შეცვლა (წყვილად!)."
+    },
+    {
+      "code": "C1253",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Hydro-Booster Pump Motor Relay Malfunction",
+      "touchscreen_message_ka": "ABS ბუსტერის ტუმბოს რელეს ხარვეზი (C1253)",
+      "description_ka": "ბუსტერის ტუმბოს რელე დაზიანებულია ან გადატვირთულია.",
+      "fix_steps_ka": "1. შეამოწმეთ და შეცვალეთ ABS რელე. 2. თუ C1252/C1256-თან ერთად მოდის, შეცვალეთ ბუსტერი."
+    },
+    {
+      "code": "C1256",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Accumulator Low Pressure (ABS Brake Booster)",
+      "touchscreen_message_ka": "ABS წნევის აკუმულატორში დაბალი წნევა (C1256)",
+      "description_ka": "Prius/Camry/RX-ზე ბუსტერი ვერ ინარჩუნებს სამუხრუჭე წნევას — მუხრუჭის პედალი შეიძლება გამაგრდეს!",
+      "fix_steps_ka": "1. არ გააგრძელოთ სწრაფი მოძრაობა! 2. შეამოწმეთ გაჟონვა სამუხრუჭე სისტემაში. 3. შეცვალეთ ABS ბუსტერი და აკუმულატორი, შემდეგ გააკეთეთ ჰაერის გამოდევნა და linear solenoid valve calibration."
+    },
+    {
+      "code": "C1259",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "info",
+      "touchscreen_message": "HV System Regenerative Malfunction",
+      "touchscreen_message_ka": "რეგენერაციული დამუხრუჭების ხარვეზი (HV სისტემა)",
+      "description_ka": "მეორადი კოდი ჰიბრიდული სისტემის შეცდომის გამო (მაგ. P0A80).",
+      "fix_steps_ka": "1. მოაგვარეთ შეცდომები Hybrid Control ბლოკში."
+    },
+    {
+      "code": "C1310",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "info",
+      "touchscreen_message": "HV System Malfunction (ABS Companion Code)",
+      "touchscreen_message_ka": "ჰიბრიდული სისტემის შეცდომა — ABS თანმხლები კოდი (C1310)",
+      "description_ka": "მეორადი კოდი: ABS ითიშება რეგენერაციის დაკარგვის გამო.",
+      "fix_steps_ka": "1. წაიკითხეთ და მოაგვარეთ კოდები Hybrid Control ბლოკში."
+    },
+    {
+      "code": "C1330",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Open Circuit in Front Right Speed Sensor Circuit",
+      "touchscreen_message_ka": "წინა მარჯვენა ABS სენსორის გაწყვეტა",
+      "description_ka": "სენსორი ან მისი სადენი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ სადენი და შეცვალეთ ABS სენსორი."
+    },
+    {
+      "code": "C1331",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Open Circuit in Front Left Speed Sensor Circuit",
+      "touchscreen_message_ka": "წინა მარცხენა ABS სენსორის გაწყვეტა",
+      "description_ka": "სენსორი ან კაბელი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ სადენი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C1332",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Open Circuit in Rear Right Speed Sensor Circuit",
+      "touchscreen_message_ka": "უკანა მარჯვენა ABS სენსორის გაწყვეტა",
+      "description_ka": "ხშირია საკისარში ინტეგრირებული ABS სენსორის დაზიანება.",
+      "fix_steps_ka": "1. შეამოწმეთ სადენი და შეცვალეთ უკანა სენსორი/საკისარი."
+    },
+    {
+      "code": "C1333",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Open Circuit in Rear Left Speed Sensor Circuit",
+      "touchscreen_message_ka": "უკანა მარცხენა ABS სენსორის გაწყვეტა",
+      "description_ka": "უკანა მარცხენა ABS სენსორის პრობლემა.",
+      "fix_steps_ka": "1. შეამოწმეთ სადენი და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "C1345",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Linear Solenoid Valve Offset Learning Undone",
+      "touchscreen_message_ka": "ABS ბუსტერის ხაზოვანი სოლენოიდის კალიბრაცია არ ჩატარებულა (C1345)",
+      "description_ka": "ჩნდება ბუსტერის შეცვლის ან არასწორი განულების შემდეგ.",
+      "fix_steps_ka": "1. ჩაატარეთ Linear Solenoid Valve Calibration Techstream-ით (სწორ ადგილზე, გათიშული P-დან N/P პროცედურით)."
+    },
+    {
+      "code": "C1364",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Wheel Cylinder Pressure Sensor Malfunction",
+      "touchscreen_message_ka": "ბორბლის ცილინდრის წნევის სენსორის ხარვეზი (C1364)",
+      "description_ka": "ABS აქტუატორის შიდა წნევის სენსორი გაუმართავია.",
+      "fix_steps_ka": "1. შეამოწმეთ ბუსტერის კონექტორი. 2. ჩვეულებრივ საჭიროა ABS აქტუატორის შეცვლა."
+    },
+    {
+      "code": "C1377",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Capacitor Malfunction (ABS Backup Power)",
+      "touchscreen_message_ka": "ABS სარეზერვო კონდენსატორის ბლოკის ხარვეზი (C1377)",
+      "description_ka": "სარეზერვო კვების ბლოკი (საბარგულში 12V აკუმულატორთან) დაზიანებულია ან დაჯდა.",
+      "fix_steps_ka": "1. შეამოწმეთ 12V აკუმულატორი და კონდენსატორის კონექტორი. 2. შეცვალეთ Brake Control Power Supply."
+    },
+    {
+      "code": "C1378",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Capacitor Communication Malfunction",
+      "touchscreen_message_ka": "ABS სარეზერვო კვების ბლოკთან კავშირის ხარვეზი",
+      "description_ka": "საკაბელო კავშირი ABS-სა და სარეზერვო კონდენსატორს შორის დარღვეულია.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი საბარგულში."
+    },
+    {
+      "code": "C1391",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Abnormal Leak in Accumulator (ABS Brake Booster)",
+      "touchscreen_message_ka": "ABS ბუსტერის აკუმულატორის შიდა გაჟონვა (C1391)",
+      "description_ka": "Prius Gen 3/CT200h/Camry/RX-ის ყველაზე ცნობილი ABS შეცდომა: ბუსტერი ყოველ 5–10 წამში ხმამაღლა ბზუის (ზუზუნებს).",
+      "fix_steps_ka": "1. დააკვირდით ხშირად ირთვება თუ არა ტუმბო (ნორმაა >1 წუთში ერთხელ). 2. შეცვალეთ ორივე: ABS Brake Booster + Pump Accumulator (წყვილად) და გააკეთეთ კალიბრაცია."
+    },
+    {
+      "code": "P1346",
+      "ecu": "Engine / VVT-i",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVT Sensor/Camshaft Position Sensor Circuit Range/Performance (Bank 1)",
+      "touchscreen_message_ka": "VVT-i გამანაწილებელი ლილვის სენსორის ხარვეზი (ბანკი 1)",
+      "description_ka": "VVT-i სისტემაში ფაზის სენსორის ან ჯაჭვის შეუსაბამობა.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე და VVT-i OCV სოლენოიდი. 2. შეამოწმეთ ლილვის სენსორი და დროის მეტკები."
+    },
+    {
+      "code": "P1349",
+      "ecu": "Engine / VVT-i",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVT System Malfunction (Bank 1)",
+      "touchscreen_message_ka": "VVT-i სისტემის გაუმართაობა (ბანკი 1 — P1349)",
+      "description_ka": "Toyota/Lexus-ის კლასიკური კოდი: VVT-i ზეთის სარქველი (OCV) გაჭედილია ან მისი პატარა ბადე-ფილტრი დაბინძურებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე. 2. მოხსენით და გაწმინდეთ VVT-i OCV სოლენოიდი და მისი ბადე-ფილტრი. 3. საჭიროებისას შეცვალეთ სოლენოიდი."
+    },
+    {
+      "code": "P1351",
+      "ecu": "Engine / VVT-i",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVT Sensor/Camshaft Position Sensor Circuit Range/Performance (Bank 2)",
+      "touchscreen_message_ka": "VVT-i ლილვის სენსორის ხარვეზი (ბანკი 2)",
+      "description_ka": "V6/V8 ძრავებზე ბანკი 2-ის VVT-i ფაზის შეუსაბამობა.",
+      "fix_steps_ka": "1. შეამოწმეთ ბანკი 2-ის OCV სოლენოიდი და ლილვის სენსორი."
+    },
+    {
+      "code": "P1354",
+      "ecu": "Engine / VVT-i",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "VVT System Malfunction (Bank 2)",
+      "touchscreen_message_ka": "VVT-i სისტემის გაუმართაობა (ბანკი 2 — P1354)",
+      "description_ka": "V6/V8 (RX330/RX350/Camry V6) ძრავებზე ბანკი 2-ის VVT-i სარქველი გაჭედილია.",
+      "fix_steps_ka": "1. გაწმინდეთ ან შეცვალეთ ბანკი 2-ის OCV სოლენოიდი და ზეთის ფილტრი."
+    },
+    {
+      "code": "P1604",
+      "ecu": "Engine (Toyota)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Startability Malfunction (Toyota/Lexus)",
+      "touchscreen_message_ka": "დაქოქვის გაძნელება / შეფერხება (P1604)",
+      "description_ka": "ძრავი ძნელად დაიქოქა ან რამდენიმე წამით დაიგვიანა (ხშირია P3190-თან ან სუსტ ბატარეასთან ერთად).",
+      "fix_steps_ka": "1. შეამოწმეთ 12V აკუმულატორი, საწვავის წნევა და MAF სენსორი. 2. შეამოწმეთ დროსელის სისუფთავე და სანთლები."
+    },
+    {
+      "code": "P1605",
+      "ecu": "Engine (Toyota)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Rough Idling (Toyota/Lexus)",
+      "touchscreen_message_ka": "არასტაბილური უქმად სვლა / ვიბრაცია (P1605)",
+      "description_ka": "Prius Gen 3-ზე ცივი დაქოქვისას ძლიერი ბრახუნი (death rattle) — ხშირად EGR გაჭედვის ან გალოვკის პრაკლადკის გაჟონვის ნიშანი!",
+      "fix_steps_ka": "1. შეამოწმეთ ანტიფრიზის დონე (ხომ არ იკლებს). 2. გაწმინდეთ EGR სისტემა, EGR ქულერი და შემშვები კოლექტორი. 3. შეამოწმეთ სანთლები/კოჭები."
+    },
+    {
+      "code": "P1603",
+      "ecu": "Engine (Toyota)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine Stall History",
+      "touchscreen_message_ka": "ძრავის ჩაქრობის ისტორია (P1603)",
+      "description_ka": "ECU-მ დააფიქსირა ძრავის მოულოდნელი ჩაქრობა.",
+      "fix_steps_ka": "1. წაიკითხეთ თანმხლები კოდები (P1604/P1605/P3190)."
+    },
+    {
+      "code": "P2195",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 / A/F Sensor Signal Biased/Stuck Lean (Bank 1 Sensor 1)",
+      "touchscreen_message_ka": "წინა A/F სენსორი გაყინულია ღარიბ ნარევზე (ბანკი 1)",
+      "description_ka": "ჰაერ-საწვავის სენსორი (A/F) აჩვენებს მუდმივად ღარიბ ნარევს.",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის გაჟონვა და MAF. 2. შეცვალეთ წინა A/F სენსორი (Denso OEM)."
+    },
+    {
+      "code": "P2196",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 / A/F Sensor Signal Biased/Stuck Rich (Bank 1 Sensor 1)",
+      "touchscreen_message_ka": "წინა A/F სენსორი გაყინულია მდიდარ ნარევზე (ბანკი 1)",
+      "description_ka": "A/F სენსორი გაყინულია მდიდარ ნარევზე.",
+      "fix_steps_ka": "1. შეამოწმეთ ინჟექტორები და შეცვალეთ Denso A/F სენსორი."
+    },
+    {
+      "code": "P2197",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 / A/F Sensor Signal Biased/Stuck Lean (Bank 2 Sensor 1)",
+      "touchscreen_message_ka": "წინა A/F სენსორი გაყინულია ღარიბ ნარევზე (ბანკი 2)",
+      "description_ka": "ბანკი 2-ის წინა A/F სენსორის პრობლემა.",
+      "fix_steps_ka": "1. შეამოწმეთ ვაკუუმის გაჟონვა და შეცვალეთ სენსორი."
+    },
+    {
+      "code": "P2198",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 / A/F Sensor Signal Biased/Stuck Rich (Bank 2 Sensor 1)",
+      "touchscreen_message_ka": "წინა A/F სენსორი გაყინულია მდიდარ ნარევზე (ბანკი 2)",
+      "description_ka": "ბანკი 2-ის წინა A/F სენსორი გაყინულია მდიდარ ნარევზე.",
+      "fix_steps_ka": "1. შეამოწმეთ ინჟექტორები და შეცვალეთ A/F სენსორი."
+    },
+    {
+      "code": "P261B",
+      "ecu": "Engine / Cooling",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Coolant Pump 'B' Control Circuit Range/Performance (Electric Water Pump)",
+      "touchscreen_message_ka": "ძრავის ელექტრო წყლის ტუმბოს ხარვეზი (P261B)",
+      "description_ka": "Prius Gen 3/CT200h-ის კლასიკური შეცდომა: ძრავის ელექტრო პომპა გაჭედილია და ძრავი გადახურდება (გალოვკის პრაკლადკის დაწვის რისკი!).",
+      "fix_steps_ka": "1. დაუყოვნებლივ აკონტროლეთ ძრავის ტემპერატურა; ნუ გააგრძელებთ მოძრაობას თუ წითელი ტემპერატურის ნათურა აინთო! 2. შეცვალეთ ძრავის ელექტრო წყლის ტუმბო (Aisin WPT-190 / OEM)."
+    },
+    {
+      "code": "P261A",
+      "ecu": "Engine / Cooling",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Coolant Pump 'B' Control Circuit Open",
+      "touchscreen_message_ka": "ძრავის ელექტრო წყლის ტუმბოს წრედის გაწყვეტა",
+      "description_ka": "ტუმბოს შტეკერი ან კვების წრედი გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და დამცველი. 2. შეცვალეთ ტუმბო."
+    },
+    {
+      "code": "P261C",
+      "ecu": "Engine / Cooling",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Coolant Pump 'B' Control Circuit Low",
+      "touchscreen_message_ka": "ძრავის ელექტრო წყლის ტუმბოს მოკლე ჩართვა მასაზე",
+      "description_ka": "ტუმბოს მართვის წრედში დაფიქსირდა მოკლე მასაზე.",
+      "fix_steps_ka": "1. შეამოწმეთ გაყვანილობა და შეცვალეთ ტუმბო."
+    },
+    {
+      "code": "P0401",
+      "ecu": "Engine / EGR (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "EGR Flow Insufficient Detected (Toyota Prius / CT200h)",
+      "touchscreen_message_ka": "EGR ნაკადი არასაკმარისია — გაჭედილი ქულერი/კოლექტორი (P0401)",
+      "description_ka": "Prius Gen 3 / CT200h-ის ცნობილი პრობლემა: EGR ქულერი, მილი და შემშვები კოლექტორის პატარა არხები ნახშირბადით იჭედება, რაც ზრდის წვის ტემპერატურას და წვავს გალოვკის პრაკლადკას!",
+      "fix_steps_ka": "1. გაწმინდეთ EGR სარქველი, EGR მილი, EGR ქულერი და აუცილებლად შემშვები კოლექტორის 4-ვე არხი. 2. დააყენეთ Oil Catch Can პრევენციისთვის."
+    },
+    {
+      "code": "P0403",
+      "ecu": "Engine / EGR (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "EGR Control Circuit Malfunction",
+      "touchscreen_message_ka": "EGR სარქვლის მართვის წრედის ხარვეზი",
+      "description_ka": "EGR სარქვლის ძრავი ან შტეკერი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და შეცვალეთ EGR სარქველი."
+    },
+    {
+      "code": "P0404",
+      "ecu": "Engine / EGR (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "EGR Control Circuit Range/Performance",
+      "touchscreen_message_ka": "EGR სარქველი გაჭედილია ნადებით",
+      "description_ka": "სარქვლის ფრთა ვერ იღება/ვერ იკეტება სრულად.",
+      "fix_steps_ka": "1. გაწმინდეთ EGR სარქველი და გაატარეთ ადაპტაცია."
+    },
+    {
+      "code": "P0420",
+      "ecu": "Engine / Emissions (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Catalyst System Efficiency Below Threshold (Bank 1)",
+      "touchscreen_message_ka": "კატალიზატორის ეფექტურობა ნორმაზე დაბალია (P0420)",
+      "description_ka": "Toyota/Lexus-ზე ძალიან ხშირია (განსაკუთრებით Prius/Camry/RX). შეამოწმეთ A/F და O2 სენსორები სანამ კატალიზატორს შეცვლით.",
+      "fix_steps_ka": "1. შეამოწმეთ გამონაბოლქვის გაჟონვა კატალიზატორთან. 2. შეამოწმეთ უკანა O2 სენსორი და ზეთის ხარჯვა. 3. საჭიროებისას შეცვალეთ კატალიზატორი."
+    },
+    {
+      "code": "P0430",
+      "ecu": "Engine / Emissions (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Catalyst System Efficiency Below Threshold (Bank 2)",
+      "touchscreen_message_ka": "კატალიზატორის ეფექტურობა დაბალია (ბანკი 2)",
+      "description_ka": "V6/V8 Toyota/Lexus ძრავებზე ბანკი 2-ის კატალიზატორის პრობლემა.",
+      "fix_steps_ka": "1. შეამოწმეთ გამონაბოლქვის გაჟონვა და უკანა O2 სენსორი."
+    },
+    {
+      "code": "P1135",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "A/F Sensor Heater Circuit Malfunction (Bank 1 Sensor 1)",
+      "touchscreen_message_ka": "წინა A/F სენსორის გამათბობლის ხარვეზი (ბანკი 1)",
+      "description_ka": "Denso A/F სენსორის გამათბობლის ხვია დაიწვა.",
+      "fix_steps_ka": "1. გაზომეთ წინაღობა გამათბობლის ფეხებზე. 2. შეცვალეთ Denso A/F სენსორი."
+    },
+    {
+      "code": "P1155",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "A/F Sensor Heater Circuit Malfunction (Bank 2 Sensor 1)",
+      "touchscreen_message_ka": "წინა A/F სენსორის გამათბობლის ხარვეზი (ბანკი 2)",
+      "description_ka": "ბანკი 2-ის A/F სენსორის გამათბობელი არ მუშაობს.",
+      "fix_steps_ka": "1. შეცვალეთ ბანკი 2-ის Denso A/F სენსორი."
+    },
+    {
+      "code": "P2102",
+      "ecu": "Engine / Throttle",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Actuator Control Motor Circuit Low",
+      "touchscreen_message_ka": "დროსელის აქტუატორის წრედის დაბალი სიგნალი",
+      "description_ka": "დროსელის ძრავის წრედში დაფიქსირდა მოკლე ჩართვა.",
+      "fix_steps_ka": "1. შეამოწმეთ ETCS დამცველი (10A) და კონექტორი."
+    },
+    {
+      "code": "P2103",
+      "ecu": "Engine / Throttle",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Actuator Control Motor Circuit High",
+      "touchscreen_message_ka": "დროსელის აქტუატორის წრედის მაღალი სიგნალი",
+      "description_ka": "დროსელის კვების ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი და გაწმინდეთ დროსელი."
+    },
+    {
+      "code": "P2118",
+      "ecu": "Engine / Throttle",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle Actuator Control Motor Current Range/Performance",
+      "touchscreen_message_ka": "დროსელის ძრავის დენის გადახრა (ETCS დამცველი!)",
+      "description_ka": "ხშირად დამწვარია 10A ETCS დამცველი კაპოტის კოლოფში.",
+      "fix_steps_ka": "1. შეამოწმეთ ETCS 10A დამცველი. 2. გაწმინდეთ დროსელი."
+    },
+    {
+      "code": "P2757",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Clutch Pressure Control Solenoid Performance",
+      "touchscreen_message_ka": "ჰიდროტრანსფორმატორის სოლენოიდის (SLU) ხარვეზი",
+      "description_ka": "Toyota/Lexus ავტომატურ კოლოფზე ბუბლიკის ბლოკირების სოლენოიდი იჭედება.",
+      "fix_steps_ka": "1. შეამოწმეთ ATF WS ზეთის დონე და მდგომარეობა. 2. შეცვალეთ SLU სოლენოიდი."
+    },
+    {
+      "code": "P2714",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Pressure Control Solenoid 'D' Performance or Stuck Off (SLT)",
+      "touchscreen_message_ka": "წნევის სოლენოიდის (SLT) ხარვეზი",
+      "description_ka": "კოლოფში სიჩქარეების გადართვის უხეშობა ან სრიალი.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთი და სოლენოიდი."
+    },
+    {
+      "code": "P2770",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Clutch Solenoid Circuit High",
+      "touchscreen_message_ka": "ბუბლიკის სოლენოიდის წრედის მაღალი სიგნალი",
+      "description_ka": "წრედის გაწყვეტა ან სოლენოიდის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი და სოლენოიდი."
+    },
+    {
+      "code": "C1515",
+      "ecu": "EPS (Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Torque Sensor Zero Point Adjustment Undone",
+      "touchscreen_message_ka": "ელექტრო საჭის (EPS) ნულოვანი წერტილის კალიბრაცია არ ჩატარებულა",
+      "description_ka": "საჭე შეიძლება ერთ მხარეს იწევდეს ან მძიმე იყოს (ჩნდება ბატარეის ან რეიკის შეცვლის შემდეგ).",
+      "fix_steps_ka": "1. Techstream-ით გაუშვით Torque Sensor Zero Point Calibration სწორ ზედაპირზე."
+    },
+    {
+      "code": "C1516",
+      "ecu": "EPS (Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Torque Sensor Zero Point Adjustment Incomplete",
+      "touchscreen_message_ka": "EPS ნულოვანი წერტილის კალიბრაცია არ დასრულდა",
+      "description_ka": "კალიბრაციის პროცესი შეწყდა.",
+      "fix_steps_ka": "1. გაიმეორეთ კალიბრაცია სწორად გასწორებულ ბორბლებზე."
+    },
+    {
+      "code": "C1524",
+      "ecu": "EPS (Steering)",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Motor Circuit Malfunction / Abnormal Terminal Voltage (EPS)",
+      "touchscreen_message_ka": "ელექტრო საჭის (EPS) ძრავის წრედის ხარვეზი (C1524)",
+      "description_ka": "EPS ძრავის კვების წრედში დაფიქსირდა მოკლე ჩართვა ან გაწყვეტა; საჭე ხდება მძიმე.",
+      "fix_steps_ka": "1. შეამოწმეთ EPS 60A/80A მთავარი დამცველი. 2. შეამოწმეთ კაბელები და EPS ბლოკი."
+    },
+    {
+      "code": "C1554",
+      "ecu": "EPS (Steering)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Power Supply Relay Failure (EPS)",
+      "touchscreen_message_ka": "EPS კვების რელეს ხარვეზი",
+      "description_ka": "ელექტრო საჭის კვების რელე არ ირთვება.",
+      "fix_steps_ka": "1. შეამოწმეთ EPS რელე და კვების ძაბვა."
+    },
+    {
+      "code": "C1555",
+      "ecu": "EPS (Steering)",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Motor Relay Welding Failure (EPS ECU)",
+      "touchscreen_message_ka": "EPS ძრავის რელეს ჩადუღება (C1555)",
+      "description_ka": "EPS ბლოკის შიდა რელე გაიჭედა ჩართულ მდგომარეობაში.",
+      "fix_steps_ka": "1. საჭიროა EPS მართვის ბლოკის შეცვლა."
+    },
+    {
+      "code": "B1421",
+      "ecu": "A/C (Climate Control)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Solar Sensor Circuit (Passenger Side)",
+      "touchscreen_message_ka": "მზის სენსორის ხარვეზი (მგზავრის მხარე — B1421)",
+      "description_ka": "Toyota/Lexus-ზე სრულიად ნორმალური კოდია თუ დიაგნოსტიკა ჩრდილში ან ღამით ტარდება!",
+      "fix_steps_ka": "1. თუ კლიმატი მუშაობს, უგულებელყავით — გაანათეთ ფარანი ტორპედოს სენსორზე და კოდი გაქრება."
+    },
+    {
+      "code": "B1424",
+      "ecu": "A/C (Climate Control)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Solar Sensor Circuit (Driver Side)",
+      "touchscreen_message_ka": "მზის სენსორის ხარვეზი (მძღოლის მხარე)",
+      "description_ka": "ჩრდილში/ღამით სტანდარტული ცრუ კოდია.",
+      "fix_steps_ka": "1. არ საჭიროებს რემონტს თუ მზის შუქზე ქრება."
+    },
+    {
+      "code": "B1423",
+      "ecu": "A/C (Climate Control)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Pressure Sensor Circuit / Low Refrigerant Pressure",
+      "touchscreen_message_ka": "კონდიციონერის ფრეონის წნევის სენსორის ხარვეზი (B1423)",
+      "description_ka": "სისტემაში ფრეონი ცოტაა ან წნევის სენსორი გაუმართავია; კომპრესორი არ ირთვება.",
+      "fix_steps_ka": "1. შეამოწმეთ ფრეონის წნევა და გაჟონვა. 2. ჰიბრიდებზე აუცილებლად გამოიყენეთ ND-OIL 11 (დიელექტრიკული ზეთი!) — ჩვეულებრივი ზეთი წვავს კომპრესორს და აგდებს P0AA6-ს!"
+    },
+    {
+      "code": "B1441",
+      "ecu": "A/C (Climate Control)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Air Mix Damper Control Servo Motor Circuit (Passenger Side)",
+      "touchscreen_message_ka": "კლიმატის ფრთის სერვოძრავის ხარვეზი (მგზავრის მხარე — B1441)",
+      "description_ka": "მგზავრის მხარეს ტემპერატურა არ იცვლება სერვოძრავის გაჭედვის გამო.",
+      "fix_steps_ka": "1. შეამოწმეთ ფრთის სერვოძრავა ბარდაჩოკის უკან. 2. შეცვალეთ სერვოძრავა."
+    },
+    {
+      "code": "B1442",
+      "ecu": "A/C (Climate Control)",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Air Inlet Damper Control Servo Motor Circuit",
+      "touchscreen_message_ka": "რეცირკულაციის ფრთის სერვოძრავის ხარვეზი",
+      "description_ka": "გარე/შიდა ჰაერის გადამრთველი ფრთა გაჭედილია.",
+      "fix_steps_ka": "1. შეამოწმეთ სერვოძრავა სალონის ფილტრის გვერდით."
+    },
+    {
+      "code": "B1479",
+      "ecu": "A/C (Climate Control)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Flow Sensor Circuit (A/C Compressor)",
+      "touchscreen_message_ka": "კონდიციონერის კომპრესორის ნაკადის სენსორის ხარვეზი",
+      "description_ka": "კომპრესორი არ მუშაობს გამართულად.",
+      "fix_steps_ka": "1. შეამოწმეთ კომპრესორის სენსორი და ფრეონის წნევა."
+    },
+    {
+      "code": "B1650",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Occupant Classification System Malfunction",
+      "touchscreen_message_ka": "მგზავრის წონის სენსორის (OCS) ხარვეზი (B1650)",
+      "description_ka": "მგზავრის სავარძლის წონის კლასიფიკაციის სისტემა საჭიროებს კალიბრაციას ან სენსორის შეცვლას.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი სავარძლის ქვეშ. 2. გააკეთეთ Zero Point Calibration Techstream-ით."
+    },
+    {
+      "code": "B1801",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Open in Driver Side Squib Circuit (Spiral Cable / Clockspring)",
+      "touchscreen_message_ka": "მძღოლის აირბაგის წრედის გაწყვეტა — საჭის შლეიფი (B1801)",
+      "description_ka": "Toyota/Lexus-ის კლასიკური შეცდომა: საჭის შლეიფი (Spiral Cable) გაწყვეტილია (ხშირად აღარ მუშაობს სიგნალი და საჭის ღილაკები).",
+      "fix_steps_ka": "1. გამორთეთ 12V აკუმულატორი 90 წამით. 2. შეცვალეთ საჭის შლეიფი (Spiral Cable / Clockspring OEM)."
+    },
+    {
+      "code": "B1806",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Open in Front Passenger Side Squib Circuit",
+      "touchscreen_message_ka": "წინა მგზავრის აირბაგის წრედის გაწყვეტა (B1806)",
+      "description_ka": "მგზავრის აირბაგის კონექტორი ან გაყვანილობა გაწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ ყვითელი კონექტორი ბარდაჩოკის უკან (გამორთულ აკუმულატორზე)."
+    },
+    {
+      "code": "B1811",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Open in Driver Side Squib 2nd Step Circuit (Spiral Cable)",
+      "touchscreen_message_ka": "მძღოლის აირბაგის მე-2 საფეხურის გაწყვეტა (B1811)",
+      "description_ka": "B1801-თან ერთად ადასტურებს საჭის შლეიფის (spiral cable) დაზიანებას.",
+      "fix_steps_ka": "1. შეცვალეთ საჭის შლეიფი (OEM)."
+    },
+    {
+      "code": "B1821",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Open in Side Squib (RH) Circuit",
+      "touchscreen_message_ka": "მარჯვენა გვერდითი აირბაგის გაწყვეტა",
+      "description_ka": "მარჯვენა სავარძლის აირბაგის კონექტორის პრობლემა.",
+      "fix_steps_ka": "1. შეამოწმეთ ყვითელი შტეკერი სავარძლის ქვეშ."
+    },
+    {
+      "code": "B1826",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Open in Side Squib (LH) Circuit",
+      "touchscreen_message_ka": "მარცხენა გვერდითი აირბაგის გაწყვეტა",
+      "description_ka": "მარცხენა სავარძლის აირბაგის კონექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ ყვითელი შტეკერი სავარძლის ქვეშ."
+    },
+    {
+      "code": "B1901",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Open in Front Pretensioner (RH) Squib Circuit",
+      "touchscreen_message_ka": "წინა მარჯვენა ღვედის დამჭიმის გაწყვეტა",
+      "description_ka": "პიროპატრონის წრედი დაზიანებულია.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი ღვედის მექანიზმთან."
+    },
+    {
+      "code": "B1906",
+      "ecu": "SRS / Airbag",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Open in Front Pretensioner (LH) Squib Circuit",
+      "touchscreen_message_ka": "წინა მარცხენა ღვედის დამჭიმის გაწყვეტა",
+      "description_ka": "მძღოლის ღვედის პიროპატრონის გაწყვეტა.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი."
+    },
+    {
+      "code": "U0100",
+      "ecu": "CAN / Network (Toyota)",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication with ECM/PCM 'A'",
+      "touchscreen_message_ka": "CAN კავშირის დაკარგვა ძრავის ბლოკთან",
+      "description_ka": "შეამოწმეთ EFI მთავარი რელე და 12V კვება.",
+      "fix_steps_ka": "1. შეამოწმეთ EFI Main Relay და დამცველები."
+    },
+    {
+      "code": "U0101",
+      "ecu": "CAN / Network (Toyota)",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication with TCM",
+      "touchscreen_message_ka": "CAN კავშირის დაკარგვა კოლოფის ბლოკთან",
+      "description_ka": "კოლოფის მოდულთან კავშირი გაწყდა.",
+      "fix_steps_ka": "1. შეამოწმეთ კოლოფის დამცველი და კონექტორი."
+    },
+    {
+      "code": "U0293",
+      "ecu": "CAN / Network (Toyota)",
+      "category": "U",
+      "severity": "critical",
+      "touchscreen_message": "Lost Communication with Hybrid Vehicle Control System",
+      "touchscreen_message_ka": "CAN კავშირის დაკარგვა ჰიბრიდის ბლოკთან (U0293)",
+      "description_ka": "ხშირია 12V აკუმულატორის დაჯდომისას ან AM2 დამცველის დაწვისას.",
+      "fix_steps_ka": "1. შეამოწმეთ 12V აკუმულატორი და AM2 15A დამცველი (ინვერტორის პომპის მოკლე ჩართვა ხშირად წვავს AM2-ს!)."
+    },
+    {
+      "code": "U0129",
+      "ecu": "CAN / Network (Toyota)",
+      "category": "U",
+      "severity": "warning",
+      "touchscreen_message": "Lost Communication with Brake System Control Module",
+      "touchscreen_message_ka": "CAN კავშირის დაკარგვა ABS/VSC ბლოკთან",
+      "description_ka": "შეამოწმეთ ABS დამცველები და კონექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ კვება და CAN ხაზი."
+    },
+    {
+      "code": "P0101",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "MAF Sensor Circuit Range/Performance (Prius/Camry)",
+      "touchscreen_message_ka": "MAF ჰაერის მასის სენსორის ხარვეზი",
+      "description_ka": "დაბინძურებული MAF სენსორი ხშირად იწვევს P3190/P1604-საც!",
+      "fix_steps_ka": "1. გაწმინდეთ MAF სენსორი სპეციალური სპრეით (არ შეეხოთ ძაფს)."
+    },
+    {
+      "code": "P0171",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Lean (Bank 1 — Toyota MAF/Intake Gasket)",
+      "touchscreen_message_ka": "ღარიბი ნარევი (ბანკი 1 — Toyota/Lexus)",
+      "description_ka": "Toyota/Lexus-ზე ხშირია დაბინძურებული MAF ან შემშვები კოლექტორის ნარინჯისფერი პრაკლადკა.",
+      "fix_steps_ka": "1. გაწმინდეთ MAF სენსორი. 2. შეამოწმეთ ვაკუუმის შლანგები და შემშვები პრაკლადკა."
+    },
+    {
+      "code": "P0174",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Too Lean (Bank 2 — Toyota/Lexus V6/V8)",
+      "touchscreen_message_ka": "ღარიბი ნარევი (ბანკი 2 — Toyota/Lexus)",
+      "description_ka": "P0171-თან ერთად მიუთითებს საერთო ვაკუუმის გაჟონვაზე ან MAF-ზე.",
+      "fix_steps_ka": "1. გაწმინდეთ MAF და ჩაატარეთ smoke test."
+    },
+    {
+      "code": "P0300",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Random/Multiple Cylinder Misfire (Prius Gen 3 Head Gasket / EGR)",
+      "touchscreen_message_ka": "მრავალცილინდრიანი misfire (Prius Gen 3/CT200h)",
+      "description_ka": "Prius Gen 3-ზე ცივ დაქოქვაზე misfire ხშირად გაჭედილი EGR-ის ან გალოვკის პრაკლადკის გაჟონვის ნიშანია.",
+      "fix_steps_ka": "1. შეამოწმეთ ანტიფრიზის დონე. 2. გაწმინდეთ EGR ქულერი და შემშვები კოლექტორი. 3. შეამოწმეთ სანთლები და კოჭები."
+    },
+    {
+      "code": "P0301",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Cylinder 1 Misfire (Prius Gen 3 Head Gasket #1 Suspect)",
+      "touchscreen_message_ka": "1-ლი ცილინდრის misfire (Prius Gen 3 — პრაკლადკის რისკი)",
+      "description_ka": "Prius Gen 3-ზე გალოვკის პრაკლადკა თითქმის ყოველთვის 1-ლ და მე-2 ცილინდრს შორის იწვება!",
+      "fix_steps_ka": "1. შეამოწმეთ ანტიფრიზის დონე და ჩაატარეთ ბლოკის გაზის ტესტი (block test). 2. გადაანაცვლეთ კოჭა/სანთელი."
+    },
+    {
+      "code": "P0302",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Cylinder 2 Misfire (Prius Gen 3)",
+      "touchscreen_message_ka": "მე-2 ცილინდრის misfire (Prius Gen 3)",
+      "description_ka": "გადაანაცვლეთ კოჭა/სანთელი და გამორიცხეთ გალოვკის პრაკლადკა.",
+      "fix_steps_ka": "1. შეამოწმეთ კოჭა, სანთელი და ანტიფრიზი."
+    },
+    {
+      "code": "P0303",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Cylinder 3 Misfire",
+      "touchscreen_message_ka": "მე-3 ცილინდრის misfire",
+      "description_ka": "შეამოწმეთ კოჭა, სანთელი და EGR არხი.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი."
+    },
+    {
+      "code": "P0304",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Cylinder 4 Misfire",
+      "touchscreen_message_ka": "მე-4 ცილინდრის misfire",
+      "description_ka": "შეამოწმეთ კოჭა, სანთელი და EGR არხი.",
+      "fix_steps_ka": "1. გადაანაცვლეთ კოჭა/სანთელი."
+    },
+    {
+      "code": "P0505",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Idle Control System Malfunction",
+      "touchscreen_message_ka": "უქმად სვლის რეგულირების ხარვეზი",
+      "description_ka": "დაბინძურებული დროსელის კორპუსი.",
+      "fix_steps_ka": "1. გაწმინდეთ დროსელი და გააკეთეთ ადაპტაცია."
+    },
+    {
+      "code": "P0517",
+      "ecu": "Battery / Hybrid",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery Temperature Sensor Circuit High (12V)",
+      "touchscreen_message_ka": "12V აკუმულატორის ტემპერატურის სენსორის ხარვეზი",
+      "description_ka": "საბარგულში 12V ბატარეის გვერდით სენსორის გაწყვეტა.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი 12V ბატარეასთან."
+    },
+    {
+      "code": "P0606",
+      "ecu": "Engine (Toyota Context)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "ECM/PCM Processor Fault (Often A/F Sensor Short!)",
+      "touchscreen_message_ka": "ECM პროცესორის შეცდომა (Toyota-ზე ხშირად A/F სენსორი!)",
+      "description_ka": "Toyota/Lexus-ზე P0606 ხშირად გამოწვეულია არა კომპიუტერის, არამედ O2/A/F სენსორის შიდა მოკლე ჩართვით!",
+      "fix_steps_ka": "1. სანამ ECM-ს შეცვლით, აუცილებლად შეამოწმეთ წინა და უკანა O2/A/F სენსორები!"
+    },
+    {
+      "code": "P101D",
+      "ecu": "Engine / Valvematic",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Valvematic System Malfunction (Corolla/RAV4)",
+      "touchscreen_message_ka": "Valvematic კონტროლერის ხარვეზი",
+      "description_ka": "სარქველების აწევის Valvematic ბლოკი გაუმართავია.",
+      "fix_steps_ka": "1. საჭიროა Valvematic კონტროლერის შეცვლა."
+    },
+    {
+      "code": "P1251",
+      "ecu": "Engine / Diesel (D-4D)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Turbocharger Overboost Condition (D-4D)",
+      "touchscreen_message_ka": "ტურბინის გადაბუსტვა (Toyota D-4D დიზელი)",
+      "description_ka": "გაჭედილი VNT გეომეტრიის ფრთები.",
+      "fix_steps_ka": "1. გაწმინდეთ ტურბინის გეომეტრია."
+    },
+    {
+      "code": "P1600",
+      "ecu": "Engine (Toyota)",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "ECM BATT Malfunction (Memory Lost)",
+      "touchscreen_message_ka": "12V აკუმულატორის გათიშვის კვალი (P1600)",
+      "description_ka": "ECM-ის მუდმივი კვება შეწყდა.",
+      "fix_steps_ka": "1. შეამოწმეთ 12V აკუმულატორის კლემები."
+    },
+    {
+      "code": "P2121",
+      "ecu": "Engine / Pedal",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Throttle/Pedal Position Sensor 'D' Circuit Range/Performance",
+      "touchscreen_message_ka": "გაზის პედლის პოზიციის სენსორის ხარვეზი",
+      "description_ka": "პედლის სენსორის გადახრა.",
+      "fix_steps_ka": "1. შეამოწმეთ პედლის შტეკერი."
+    },
+    {
+      "code": "P2238",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 / A/F Sensor Pumping Current Circuit Low (Bank 1 Sensor 1)",
+      "touchscreen_message_ka": "წინა A/F სენსორის წრედის დაბალი სიგნალი",
+      "description_ka": "Denso A/F სენსორის ხარვეზი.",
+      "fix_steps_ka": "1. შეცვალეთ წინა Denso A/F სენსორი."
+    },
+    {
+      "code": "P2241",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 / A/F Sensor Pumping Current Circuit Low (Bank 2 Sensor 1)",
+      "touchscreen_message_ka": "წინა A/F სენსორის დაბალი სიგნალი (ბანკი 2)",
+      "description_ka": "ბანკი 2-ის წინა A/F სენსორის ხარვეზი.",
+      "fix_steps_ka": "1. შეცვალეთ ბანკი 2-ის Denso A/F სენსორი."
+    },
+    {
+      "code": "P2401",
+      "ecu": "Engine / EVAP",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "EVAP System Leak Detection Pump Stuck Off",
+      "touchscreen_message_ka": "EVAP გაჟონვის ტუმბო გაჭედილია",
+      "description_ka": "ბენზინის ორთქლის დიაგნოსტიკური ტუმბო არ მუშაობს.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაკის ხუფი და canister ტუმბო."
+    },
+    {
+      "code": "P2420",
+      "ecu": "Engine / EVAP",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "EVAP System Switching Valve Stuck Open",
+      "touchscreen_message_ka": "EVAP გადამრთველი სარქველი ღიად გაჭედილია",
+      "description_ka": "კანისტრის სარქველი არ იკეტება.",
+      "fix_steps_ka": "1. შეამოწმეთ EVAP canister."
+    },
+    {
+      "code": "C1260",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Steering Angle Sensor Malfunction",
+      "touchscreen_message_ka": "საჭის კუთხის სენსორის ხარვეზი",
+      "description_ka": "აკუმულატორის გათიშვის შემდეგ საჭიროებს კალიბრაციას.",
+      "fix_steps_ka": "1. ჩაატარეთ Zero Point Calibration Techstream-ით."
+    },
+    {
+      "code": "C1288",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Pressure Sensor Signal Malfunction",
+      "touchscreen_message_ka": "ABS წნევის სენსორის სიგნალის ხარვეზი",
+      "description_ka": "მუხრუჭის წნევის სენსორი არასწორად ზომავს.",
+      "fix_steps_ka": "1. შეამოწმეთ სენსორი და ბუსტერი."
+    },
+    {
+      "code": "C1300",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "critical",
+      "touchscreen_message": "Skid Control ECU Malfunction",
+      "touchscreen_message_ka": "ABS/VSC მართვის ბლოკის ხარვეზი",
+      "description_ka": "Skid Control ECU-ის შიდა შეცდომა.",
+      "fix_steps_ka": "1. შეამოწმეთ 12V კვება და დამცველები."
+    },
+    {
+      "code": "C1340",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Open Circuit in Center Differential Lock",
+      "touchscreen_message_ka": "ცენტრალური დიფერენციალის ბლოკირების ხარვეზი (Prado/LX/GX)",
+      "description_ka": "4WD ბლოკირების სენსორი ან აქტუატორი.",
+      "fix_steps_ka": "1. შეამოწმეთ კონექტორი რაზდატკაზე."
+    },
+    {
+      "code": "C1368",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Linear Solenoid Valve Offset Calibration Undone",
+      "touchscreen_message_ka": "ხაზოვანი სოლენოიდის ოფსეტის კალიბრაცია არ ჩატარებულა",
+      "description_ka": "საჭიროებს Techstream კალიბრაციას.",
+      "fix_steps_ka": "1. გაუშვით Linear Solenoid Valve Calibration."
+    },
+    {
+      "code": "C1392",
+      "ecu": "ABS / VSC / Brake",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Zero Point Calibration of Stroke Sensor Undone",
+      "touchscreen_message_ka": "სამუხრუჭე პედლის სვლის სენსორის კალიბრაცია არ ჩატარებულა",
+      "description_ka": "ჩნდება ბუსტერის შეცვლის შემდეგ.",
+      "fix_steps_ka": "1. გააკეთეთ Stroke Sensor Zero Point Calibration."
+    },
+    {
+      "code": "B1000",
+      "ecu": "Body / SRS / Immobilizer",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "Airbag / Body ECU Internal Fault",
+      "touchscreen_message_ka": "ძარის/აირბაგის ბლოკის შიდა ხარვეზი",
+      "description_ka": "კვების ვარდნა ან ბლოკის შიდა შეცდომა.",
+      "fix_steps_ka": "1. შეამოწმეთ 12V კვება და წაშალეთ კოდი."
+    },
+    {
+      "code": "B1200",
+      "ecu": "Body / Smart Key",
+      "category": "B",
+      "severity": "info",
+      "touchscreen_message": "Smart Key / Body ECU Communication Fault",
+      "touchscreen_message_ka": "Smart Key ბლოკთან კავშირის ხარვეზი",
+      "description_ka": "სუსტი გასაღების ელემენტი ან კავშირის ხარვეზი.",
+      "fix_steps_ka": "1. შეცვალეთ გასაღების CR2032/CR1632 ელემენტი."
+    },
+    {
+      "code": "B2799",
+      "ecu": "Immobilizer (Toyota/Lexus)",
+      "category": "B",
+      "severity": "critical",
+      "touchscreen_message": "Engine Immobilizer System Malfunction",
+      "touchscreen_message_ka": "იმობილაიზერის სისტემის ხარვეზი (არ იქოქება — B2799)",
+      "description_ka": "ძრავი ბრუნავს მაგრამ არ იქოქება ან ქრება 2 წამში (გასაღები/ECU სინქრონიზაცია).",
+      "fix_steps_ka": "1. შეამოწმეთ სხვა გასაღებით. 2. ჩაატარეთ Immobilizer sync (OBD 4+13 პინის 30-წუთიანი პროცედურა ან Techstream)."
+    },
+    {
+      "code": "B2281",
+      "ecu": "Smart Key (Toyota/Lexus)",
+      "category": "B",
+      "severity": "warning",
+      "touchscreen_message": "P Position Switch Malfunction",
+      "touchscreen_message_ka": "P პოზიციის სვიჩის ხარვეზი",
+      "description_ka": "მანქანა ვერ ხედავს, რომ გადაცემათა კოლოფი P-შია.",
+      "fix_steps_ka": "1. შეამოწმეთ P ღილაკი და სელექტორის კონექტორი."
+    },
+    {
+      "code": "C1718",
+      "ecu": "Air Suspension (Lexus GX/LX/RX)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Height Control Sensor Signal (Rear)",
+      "touchscreen_message_ka": "უკანა სიმაღლის სენსორის ხარვეზი (Lexus პნევმო)",
+      "description_ka": "პნევმოპადვესკის სიმაღლის სენსორი დაჟანგდა ან ბერკეტი გატყდა.",
+      "fix_steps_ka": "1. შეამოწმეთ სიმაღლის სენსორი უკანა ხიდთან."
+    },
+    {
+      "code": "C1751",
+      "ecu": "Air Suspension (Lexus GX/LX/RX)",
+      "category": "C",
+      "severity": "warning",
+      "touchscreen_message": "Height Control Compressor Relay Fault",
+      "touchscreen_message_ka": "პნევმოკომპრესორის რელეს ხარვეზი (Lexus)",
+      "description_ka": "კომპრესორი არ ირთვება.",
+      "fix_steps_ka": "1. შეამოწმეთ რელე და ბალიშები გაჟონვაზე."
+    },
+    {
+      "code": "C2121",
+      "ecu": "TPMS (Toyota/Lexus)",
+      "category": "C",
+      "severity": "info",
+      "touchscreen_message": "No Signal from Transmitter ID1 (Tire Pressure Sensor)",
+      "touchscreen_message_ka": "საბურავის წნევის სენსორის (TPMS) სიგნალი არ არის",
+      "description_ka": "სენსორის ბატარეა დაჯდა (ჩვეულებრივ 7–10 წელიწადში).",
+      "fix_steps_ka": "1. შეცვალეთ დაზიანებული TPMS სენსორი და დააკლონეთ ID."
+    },
+    {
+      "code": "C2122",
+      "ecu": "TPMS (Toyota/Lexus)",
+      "category": "C",
+      "severity": "info",
+      "touchscreen_message": "No Signal from Transmitter ID2",
+      "touchscreen_message_ka": "TPMS სენსორი #2 — სიგნალი არ არის",
+      "description_ka": "მე-2 ბორბლის TPMS სენსორის ელემენტი დაჯდა.",
+      "fix_steps_ka": "1. შეცვალეთ TPMS სენსორი."
+    },
+    {
+      "code": "C2123",
+      "ecu": "TPMS (Toyota/Lexus)",
+      "category": "C",
+      "severity": "info",
+      "touchscreen_message": "No Signal from Transmitter ID3",
+      "touchscreen_message_ka": "TPMS სენსორი #3 — სიგნალი არ არის",
+      "description_ka": "მე-3 ბორბლის TPMS სენსორის ელემენტი დაჯდა.",
+      "fix_steps_ka": "1. შეცვალეთ TPMS სენსორი."
+    },
+    {
+      "code": "C2124",
+      "ecu": "TPMS (Toyota/Lexus)",
+      "category": "C",
+      "severity": "info",
+      "touchscreen_message": "No Signal from Transmitter ID4",
+      "touchscreen_message_ka": "TPMS სენსორი #4 — სიგნალი არ არის",
+      "description_ka": "მე-4 ბორბლის TPMS სენსორის ელემენტი დაჯდა.",
+      "fix_steps_ka": "1. შეცვალეთ TPMS სენსორი."
+    },
+    {
+      "code": "P0016",
+      "ecu": "Engine / VVT-i (Toyota)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Crankshaft — Camshaft Position Correlation (Bank 1)",
+      "touchscreen_message_ka": "მუხლა და გამანაწილებელი ლილვების სინქრონიზაცია",
+      "description_ka": "გაწელილი დროის ჯაჭვი ან VVT-i ფაზის პრობლემა.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის დონე, VVT-i OCV სოლენოიდი და დროის ჯაჭვის მეტკები."
+    },
+    {
+      "code": "P0012",
+      "ecu": "Engine / VVT-i (Toyota)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Camshaft Position 'A' Timing Over-Retarded (Bank 1)",
+      "touchscreen_message_ka": "VVT-i შემშვები ლილვის ფაზა დაგვიანებულია",
+      "description_ka": "OCV სოლენოიდი გაჭედილია ან ზეთის არხის ბადე დაბინძურებულია.",
+      "fix_steps_ka": "1. გაწმინდეთ VVT-i OCV სოლენოიდი და შეამოწმეთ ზეთი."
+    },
+    {
+      "code": "P0031",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "HO2S / A/F Heater Control Circuit Low (Bank 1 Sensor 1)",
+      "touchscreen_message_ka": "წინა A/F სენსორის გამათბობლის დაბალი სიგნალი",
+      "description_ka": "A/F სენსორის გამათბობელი გაუმართავია.",
+      "fix_steps_ka": "1. შეცვალეთ Denso A/F სენსორი."
+    },
+    {
+      "code": "P0037",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "HO2S Heater Control Circuit Low (Bank 1 Sensor 2)",
+      "touchscreen_message_ka": "უკანა O2 სენსორის გამათბობლის დაბალი სიგნალი",
+      "description_ka": "უკანა ლამბდა-ზონდის გამათბობელი დაიწვა.",
+      "fix_steps_ka": "1. შეცვალეთ უკანა Denso O2 სენსორი."
+    },
+    {
+      "code": "P0138",
+      "ecu": "Engine / Emissions",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "O2 Sensor Circuit High Voltage (Bank 1 Sensor 2)",
+      "touchscreen_message_ka": "უკანა O2 სენსორის მაღალი ძაბვა",
+      "description_ka": "სენსორი დაზიანებულია ან წრედში მოკლეა.",
+      "fix_steps_ka": "1. შეამოწმეთ შტეკერი და შეცვალეთ უკანა O2 სენსორი."
+    },
+    {
+      "code": "P0441",
+      "ecu": "Engine / EVAP",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "EVAP System Incorrect Purge Flow",
+      "touchscreen_message_ka": "EVAP ვენტილაციის არასწორი ნაკადი",
+      "description_ka": "ბაკის ხუფი არ არის კარგად დაკეტილი ან purge valve გაჭედილია.",
+      "fix_steps_ka": "1. გადაუჭირეთ ბენზინის ბაკის ხუფი და შეამოწმეთ რეზინი."
+    },
+    {
+      "code": "P0455",
+      "ecu": "Engine / EVAP",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "EVAP System Leak Detected (Gross Leak)",
+      "touchscreen_message_ka": "EVAP სისტემაში დიდი გაჟონვა",
+      "description_ka": "ჩვეულებრივ ღია ან გაფუჭებული ბაკის ხუფი.",
+      "fix_steps_ka": "1. შეამოწმეთ/შეცვალეთ ბაკის ხუფი (OEM)."
+    },
+    {
+      "code": "P0456",
+      "ecu": "Engine / EVAP",
+      "category": "P",
+      "severity": "info",
+      "touchscreen_message": "EVAP System Leak Detected (Very Small Leak)",
+      "touchscreen_message_ka": "EVAP სისტემაში მცირე გაჟონვა",
+      "description_ka": "ბაკის ხუფის რეზინი ან EVAP შლანგი.",
+      "fix_steps_ka": "1. შეამოწმეთ ბაკის ხუფი და ჩაატარეთ smoke test."
+    },
+    {
+      "code": "P0500",
+      "ecu": "Engine / Speed",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Vehicle Speed Sensor 'A' (Often ABS Wheel Sensor!)",
+      "touchscreen_message_ka": "ავტომობილის სიჩქარის სენსორის ხარვეზი",
+      "description_ka": "Toyota/Lexus-ზე სიჩქარის სიგნალი მოდის ABS ბლოკიდან.",
+      "fix_steps_ka": "1. შეამოწმეთ ABS სენსორების კოდები."
+    },
+    {
+      "code": "P0560",
+      "ecu": "Engine / Voltage",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "System Voltage Malfunction",
+      "touchscreen_message_ka": "სისტემური ძაბვის არასტაბილურობა",
+      "description_ka": "დამჯდარი 12V აკუმულატორი ან გენერატორის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ 12V აკუმულატორი და დამუხტვა."
+    },
+    {
+      "code": "P0705",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Range Sensor Circuit Malfunction (PRNDL)",
+      "touchscreen_message_ka": "კოლოფის სელექტორის პოზიციის სენსორი (PRNDL)",
+      "description_ka": "კოლოფის გვერდითი სენსორი დაჟანგულია.",
+      "fix_steps_ka": "1. გაწმინდეთ ან შეცვალეთ neutral safety switch."
+    },
+    {
+      "code": "P0710",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Transmission Fluid Temperature Sensor 'A' Circuit",
+      "touchscreen_message_ka": "კოლოფის ზეთის ტემპერატურის სენსორის ხარვეზი",
+      "description_ka": "შეამოწმეთ კაბელი და კოლოფის კონექტორი.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთის ტემპერატურის სენსორი."
+    },
+    {
+      "code": "P0741",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Torque Converter Clutch Circuit Performance / Stuck Off",
+      "touchscreen_message_ka": "ბუბლიკის ბლოკირების ხარვეზი",
+      "description_ka": "სრიალებს ან არ ირთვება TCC ბლოკირება.",
+      "fix_steps_ka": "1. შეამოწმეთ ATF WS ზეთი და SLU სოლენოიდი."
+    },
+    {
+      "code": "P0776",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Pressure Control Solenoid 'B' Performance / Stuck Off (SL2)",
+      "touchscreen_message_ka": "წნევის სოლენოიდი 'B' (SL2) გაჭედილია",
+      "description_ka": "სიჩქარეების გადართვის შეფერხება.",
+      "fix_steps_ka": "1. შეამოწმეთ ზეთი და შეცვალეთ SL2 სოლენოიდი."
+    },
+    {
+      "code": "P0793",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Intermediate Shaft Speed Sensor 'A' No Signal",
+      "touchscreen_message_ka": "შუალედური ლილვის სიჩქარის სენსორი — სიგნალი არ არის",
+      "description_ka": "შეამოწმეთ კოლოფის გარე სენსორის შტეკერი.",
+      "fix_steps_ka": "1. შეცვალეთ სიჩქარის სენსორი."
+    },
+    {
+      "code": "P0983",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Shift Solenoid 'D' Control Circuit High",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი 'D' — მაღალი სიგნალი",
+      "description_ka": "სოლენოიდის წრედის გაწყვეტა.",
+      "fix_steps_ka": "1. შეამოწმეთ კაბელი და სოლენოიდი."
+    },
+    {
+      "code": "P0986",
+      "ecu": "Transmission (Toyota/Lexus)",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Shift Solenoid 'E' Control Circuit High",
+      "touchscreen_message_ka": "გადართვის სოლენოიდი 'E' — მაღალი სიგნალი",
+      "description_ka": "სოლენოიდის წრედის გაწყვეტა.",
+      "fix_steps_ka": "1. შეამოწმეთ/შეცვალეთ სოლენოიდი."
+    },
+    {
+      "code": "P0A08",
+      "ecu": "Hybrid Control / DC-DC",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "DC/DC Converter Status Circuit (12V Not Charging!)",
+      "touchscreen_message_ka": "DC/DC კონვერტორი არ მუხტავს 12V აკუმულატორს",
+      "description_ka": "ჰიბრიდში გენერატორის ნაცვლად 12V-ს DC/DC მუხტავს; გაფუჭებისას მანქანა მალე გაჩერდება.",
+      "fix_steps_ka": "1. შეამოწმეთ 12V ძაბვა READY რეჟიმში (უნდა იყოს ~13.8–14.4V). 2. შეამოწმეთ DC/DC დამცველები და ინვერტორი."
+    },
+    {
+      "code": "P0A09",
+      "ecu": "Hybrid Control / DC-DC",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "DC/DC Converter Status Circuit Low",
+      "touchscreen_message_ka": "DC/DC კონვერტორის სტატუსის დაბალი სიგნალი",
+      "description_ka": "12V დამუხტვა შეწყვეტილია.",
+      "fix_steps_ka": "1. შეამოწმეთ ინვერტორის კვება და DC/DC მოდული."
+    },
+    {
+      "code": "P0A10",
+      "ecu": "Hybrid Control / DC-DC",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "DC/DC Converter Status Circuit High",
+      "touchscreen_message_ka": "DC/DC კონვერტორის სტატუსის მაღალი სიგნალი",
+      "description_ka": "DC/DC სისტემის ხარვეზი.",
+      "fix_steps_ka": "1. შეამოწმეთ ინვერტორი."
+    },
+    {
+      "code": "P0A7D",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Hybrid Battery Pack State of Charge Low",
+      "touchscreen_message_ka": "HV ბატარეის მუხტი კრიტიკულად დაბალია",
+      "description_ka": "ძრავი ვერ იქოქება ან დიდხანს იყო დამდგარი; საჭიროა სპეციალური დამტენით დამუხტვა.",
+      "fix_steps_ka": "1. არ სცადოთ მუდმივად დაქოქვა — შეამოწმეთ ბენზინის დონე და მოაგვარეთ P3190/P3191. 2. დამუხტეთ HV ბატარეა."
+    },
+    {
+      "code": "P3001",
+      "ecu": "Hybrid Control / HV Battery",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Battery ECU Malfunction",
+      "touchscreen_message_ka": "HV ბატარეის კომპიუტერის (Battery ECU) ხარვეზი",
+      "description_ka": "შეამოწმეთ კონექტორი კოროზიაზე.",
+      "fix_steps_ka": "1. გაწმინდეთ ან შეცვალეთ Battery ECU."
+    },
+    {
+      "code": "P3101",
+      "ecu": "Hybrid Control / Engine",
+      "category": "P",
+      "severity": "warning",
+      "touchscreen_message": "Engine System Malfunction (Hybrid Gen 1)",
+      "touchscreen_message_ka": "ძრავის სისტემის ხარვეზი (ჰიბრიდი)",
+      "description_ka": "შეამოწმეთ Engine კოდები.",
+      "fix_steps_ka": "1. წაიკითხეთ Engine ECU."
+    },
+    {
+      "code": "P3140",
+      "ecu": "Hybrid Control",
+      "category": "P",
+      "severity": "critical",
+      "touchscreen_message": "Interlock Switch Malfunction",
+      "touchscreen_message_ka": "HV ბლოკირების ჩამრთველის ხარვეზი",
+      "description_ka": "ნარინჯისფერი სერვის-პლაგი ან ინვერტორის ხუფი.",
+      "fix_steps_ka": "1. გადაამოწმეთ სერვის-პლაგი და ჩაკეტეთ ბოლომდე."
+    }
+  ]
+}
