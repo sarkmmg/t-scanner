@@ -66,6 +66,7 @@ import com.example.ui.theme.CriticalRedText
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.ElectricCyanContainer
 import com.example.ui.theme.TextSecondary
+import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.sin
@@ -124,6 +125,13 @@ fun VoiceDictationButton(
         activeRecognizer = null
         phase = DictationPhase.IDLE
         rmsNormalized = 0.15f
+        latestOnStateChanged(
+            VoiceDictationState(
+                phase = DictationPhase.IDLE,
+                rmsNormalized = 0.15f,
+                partialPreview = ""
+            )
+        )
         if (recognizer != null) {
             runCatching {
                 if (cancelActive) recognizer.cancel() else recognizer.stopListening()
@@ -132,9 +140,31 @@ fun VoiceDictationButton(
         }
     }
 
+    LaunchedEffect(phase) {
+        if (phase == DictationPhase.TRANSCRIBING) {
+            delay(4500L)
+            if (phase == DictationPhase.TRANSCRIBING) {
+                val partial = latestPartialText.trim()
+                latestPartialText = ""
+                releaseRecognizer(cancelActive = true)
+                if (partial.isNotEmpty()) {
+                    latestOnTranscribed(partial)
+                }
+            }
+        }
+    }
+
     fun stopListeningAndProcess() {
         val recognizer = activeRecognizer
         val partial = latestPartialText.trim()
+        if (phase == DictationPhase.TRANSCRIBING) {
+            latestPartialText = ""
+            releaseRecognizer(cancelActive = true)
+            if (partial.isNotEmpty()) {
+                latestOnTranscribed(partial)
+            }
+            return
+        }
         if (recognizer != null && partial.isEmpty()) {
             phase = DictationPhase.TRANSCRIBING
             runCatching { recognizer.stopListening() }.onFailure {
@@ -231,10 +261,12 @@ fun VoiceDictationButton(
                 override fun onBufferReceived(buffer: ByteArray?) {}
 
                 override fun onEndOfSpeech() {
+                    if (activeRecognizer !== recognizer) return
                     phase = DictationPhase.TRANSCRIBING
                 }
 
                 override fun onPartialResults(partialResults: Bundle?) {
+                    if (activeRecognizer !== recognizer) return
                     val partial = partialResults
                         ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         ?.firstOrNull()
@@ -246,6 +278,7 @@ fun VoiceDictationButton(
                 }
 
                 override fun onResults(results: Bundle?) {
+                    if (activeRecognizer !== recognizer) return
                     val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     val spoken = matches?.firstOrNull()?.trim().orEmpty()
                         .ifEmpty { latestPartialText.trim() }
@@ -259,6 +292,7 @@ fun VoiceDictationButton(
                 }
 
                 override fun onError(error: Int) {
+                    if (activeRecognizer !== recognizer) return
                     val partial = latestPartialText.trim()
                     latestPartialText = ""
 

@@ -83,8 +83,25 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     val settings: StateFlow<AppSettings> = repository.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
 
-    val activeVehicle: StateFlow<VehicleEntity?> = combine(vehicles, settings) { list, prefs ->
-        list.firstOrNull { it.id == prefs.activeVehicleId } ?: list.firstOrNull()
+    private val _oneTimeVehicle = MutableStateFlow<VehicleEntity?>(null)
+    val oneTimeVehicle: StateFlow<VehicleEntity?> = _oneTimeVehicle.asStateFlow()
+
+    val isOneTimeSession: StateFlow<Boolean> = _oneTimeVehicle
+        .map { it != null }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    private val _ephemeralScan = MutableStateFlow<DiagnosticScanEntity?>(null)
+
+    val activeVehicle: StateFlow<VehicleEntity?> = combine(
+        vehicles,
+        settings,
+        _oneTimeVehicle
+    ) { list, prefs, oneTime ->
+        when {
+            oneTime != null -> oneTime
+            prefs.activeVehicleId == NO_VEHICLE_SELECTED_ID -> null
+            else -> list.firstOrNull { it.id == prefs.activeVehicleId } ?: list.firstOrNull()
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private val _selectedTab = MutableStateFlow(AppTab.SCANNER)
@@ -92,6 +109,19 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
 
     private val _scannerDraft = MutableStateFlow(ScannerDraftState())
     val scannerDraft: StateFlow<ScannerDraftState> = _scannerDraft.asStateFlow()
+
+    val activeScannerScan: StateFlow<DiagnosticScanEntity?> = combine(
+        allScans,
+        _scannerDraft,
+        _ephemeralScan
+    ) { scans, draft, ephemeral ->
+        val scanId = draft.activeScanId ?: return@combine null
+        if (scanId < 0L) {
+            ephemeral?.takeIf { it.id == scanId }
+        } else {
+            scans.firstOrNull { it.id == scanId }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     private val _vehicleEditor = MutableStateFlow(VehicleEditorState())
     val vehicleEditor: StateFlow<VehicleEditorState> = _vehicleEditor.asStateFlow()
@@ -203,10 +233,85 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun selectActiveVehicle(vehicleId: Long) {
+        clearDraftAndEphemeralInternal()
+        _oneTimeVehicle.value = null
         viewModelScope.launch {
             repository.preferences.setActiveVehicleId(vehicleId)
-            _scannerDraft.update { it.copy(activeScanId = null, errorMessage = null) }
         }
+    }
+
+    fun startOneTimeSession(model: String, year: String) {
+        val cleanModel = model.trim()
+        val cleanYear = year.trim()
+        if (cleanModel.isBlank() || cleanYear.isBlank()) {
+            postMessage("აირჩიეთ როგორც მოდელი, ისე გამოშვების წელი")
+            return
+        }
+        clearDraftAndEphemeralInternal()
+        _oneTimeVehicle.value = TeslaVinDecoder.createOneTimeVehicle(cleanModel, cleanYear)
+        postMessage("ერთჯერადი სესია გაიხსნა: $cleanModel $cleanYear (გარაჟში არ ინახება)")
+    }
+
+    fun clearActiveVehicleSession() {
+        val wasOneTime = _oneTimeVehicle.value != null
+        clearDraftAndEphemeralInternal()
+        _oneTimeVehicle.value = null
+        if (!wasOneTime) {
+            viewModelScope.launch {
+                repository.preferences.setActiveVehicleId(NO_VEHICLE_SELECTED_ID)
+            }
+            postMessage("მანქანის არჩევა გასუფთავდა")
+        } else {
+            viewModelScope.launch {
+                repository.preferences.setActiveVehicleId(NO_VEHICLE_SELECTED_ID)
+            }
+            postMessage("ერთჯერადი სესია დაიხურა და გასუფთავდა")
+        }
+    }
+
+    fun quickAddVehicleByVin(
+        rawVin: String,
+        customName: String = "",
+        onComplete: (Boolean, String?) -> Unit
+    ) {
+        val cleanVin = TeslaVinDecoder.normalizeVin(rawVin)
+        if (!TeslaVinDecoder.isValidVinFormat(cleanVin)) {
+            onComplete(false, "შეიყვანეთ სწორი 17-სიმბოლოიანი VIN კოდი (I, O, Q ასოების გარეშე).")
+            return
+        }
+        viewModelScope.launch {
+            try {
+                val decoded = runCatching {
+                    repository.decodeVinProfile(cleanVin)
+                }.getOrElse {
+                    TeslaVinDecoder.decodeLocally(cleanVin)
+                }
+                val finalDraft = decoded.copy(
+                    vin = cleanVin,
+                    customName = customName.trim().ifBlank { decoded.customName }
+                )
+                clearDraftAndEphemeralInternal()
+                _oneTimeVehicle.value = null
+                repository.saveVehicle(finalDraft, existingId = 0L)
+                postMessage("${finalDraft.customName} გაიშიფრა და შეინახა გარაჟში")
+                onComplete(true, null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Quick VIN add failed", e)
+                onComplete(false, e.localizedMessage ?: "VIN კოდის გაშიფვრა და შენახვა ვერ მოხერხდა.")
+            }
+        }
+    }
+
+    private fun clearDraftAndEphemeralInternal() {
+        val current = _scannerDraft.value
+        if (current.activeScanId == null || current.activeScanId < 0L) {
+            current.photoPaths.forEach { repository.imageHelper.deletePhotoFile(it) }
+        }
+        _ephemeralScan.value?.photoPaths()?.forEach { repository.imageHelper.deletePhotoFile(it) }
+        _ephemeralScan.value = null
+        _scannerDraft.value = ScannerDraftState()
     }
 
     // --- Vehicle Editor & VIN Decoding ---
@@ -315,6 +420,8 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
                 } else {
                     state.draft.copy(vin = cleanVin)
                 }
+                clearDraftAndEphemeralInternal()
+                _oneTimeVehicle.value = null
                 repository.saveVehicle(draftToSave, existingId = state.editingVehicleId)
                 _vehicleEditor.value = VehicleEditorState()
                 postMessage("ავტომობილი შენახულია გარაჟში")
@@ -438,18 +545,14 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun clearScannerDraft() {
-        val current = _scannerDraft.value
-        if (current.activeScanId == null) {
-            current.photoPaths.forEach { repository.imageHelper.deletePhotoFile(it) }
-        }
-        _scannerDraft.value = ScannerDraftState()
+        clearDraftAndEphemeralInternal()
     }
 
     fun runDiagnosticAnalysis() {
         val vehicle = activeVehicle.value
         if (vehicle == null) {
             _scannerDraft.update {
-                it.copy(errorMessage = "სკანირებამდე დაამატეთ Tesla გარაჟში.")
+                it.copy(errorMessage = "სკანირებამდე აირჩიეთ მანქანა ან გახსენით ერთჯერადი სესია ზედა პანელიდან.")
             }
             return
         }
@@ -466,10 +569,15 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
                     manualCodes = draft.manualCodes,
                     userNotes = draft.userNotes
                 )
-                _scannerDraft.value = ScannerDraftState(
-                    activeScanId = savedScan.id
-                )
-                postMessage("AI დიაგნოსტიკა დასრულდა და შეინახა ისტორიაში")
+                if (savedScan.id < 0L) {
+                    _ephemeralScan.value = savedScan
+                    _scannerDraft.value = ScannerDraftState(activeScanId = savedScan.id)
+                    postMessage("ერთჯერადი AI დიაგნოსტიკა დასრულდა (გარაჟში არ ინახება)")
+                } else {
+                    _ephemeralScan.value = null
+                    _scannerDraft.value = ScannerDraftState(activeScanId = savedScan.id)
+                    postMessage("AI დიაგნოსტიკა დასრულდა და შეინახა ისტორიაში")
+                }
                 val prefs = repository.preferences.getSettingsSnapshot()
                 if (prefs.autoReadResponses && !voiceService.isMuted.value) {
                     val parsed = runCatching { DiagnosticJsonCodec.decodeAnalysis(savedScan.analysisJson) }.getOrNull()
@@ -506,6 +614,13 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun updateScanStatus(scanId: Long, status: ScanStatus) {
+        if (scanId < 0L) {
+            _ephemeralScan.update { scan ->
+                if (scan?.id == scanId) scan.copy(status = status.storageKey) else scan
+            }
+            postMessage("სტატუსი განახლდა: ${status.georgianLabel}")
+            return
+        }
         viewModelScope.launch {
             repository.updateScanStatus(scanId, status)
             postMessage("სტატუსი განახლდა: ${status.georgianLabel}")
@@ -530,7 +645,21 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             _isAskingFollowUp.value = true
             try {
-                val entry = repository.askSecondOpinion(scanId, question)
+                val entry = if (scanId < 0L) {
+                    val epScan = _ephemeralScan.value
+                        ?: throw IllegalStateException("სესიის დიაგნოსტიკა ვერ მოიძებნა.")
+                    val epVehicle = _oneTimeVehicle.value
+                        ?: throw IllegalStateException("ერთჯერადი მანქანის სესია აქტიური არ არის.")
+                    val (updatedScan, followUp) = repository.askSecondOpinionEphemeral(
+                        vehicle = epVehicle,
+                        scan = epScan,
+                        question = question
+                    )
+                    _ephemeralScan.value = updatedScan
+                    followUp
+                } else {
+                    repository.askSecondOpinion(scanId, question)
+                }
                 val prefs = repository.preferences.getSettingsSnapshot()
                 if (prefs.autoReadResponses && !voiceService.isMuted.value) {
                     speakText(
@@ -847,5 +976,9 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             repository.preferences.markPermissionsPrompted()
         }
+    }
+
+    companion object {
+        const val NO_VEHICLE_SELECTED_ID = 0L
     }
 }

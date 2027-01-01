@@ -113,9 +113,11 @@ fun TScannerRootApp(
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val vehicles by viewModel.vehicles.collectAsStateWithLifecycle()
     val activeVehicle by viewModel.activeVehicle.collectAsStateWithLifecycle()
+    val isOneTimeSession by viewModel.isOneTimeSession.collectAsStateWithLifecycle()
     val allScans by viewModel.allScans.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val scannerDraft by viewModel.scannerDraft.collectAsStateWithLifecycle()
+    val activeScan by viewModel.activeScannerScan.collectAsStateWithLifecycle()
     val vehicleEditor by viewModel.vehicleEditor.collectAsStateWithLifecycle()
     val selectedHistoryScanId by viewModel.selectedHistoryScanId.collectAsStateWithLifecycle()
     val isAskingFollowUp by viewModel.isAskingFollowUp.collectAsStateWithLifecycle()
@@ -144,8 +146,8 @@ fun TScannerRootApp(
         }
     }
 
-    val activeScan = remember(allScans, scannerDraft.activeScanId) {
-        allScans.firstOrNull { it.id == scannerDraft.activeScanId }
+    val activeGarageVehicle = remember(activeVehicle, isOneTimeSession) {
+        if (isOneTimeSession) null else activeVehicle?.takeIf { it.id > 0L }
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -247,28 +249,29 @@ fun TScannerRootApp(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(min = 62.dp)
-                                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                                    .heightIn(min = 60.dp)
+                                    .padding(horizontal = 2.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 AppTab.entries.forEach { tab ->
                                     val selected = tab == selectedTab
+                                    val tabWeight = if (tab == AppTab.SETTINGS) 1.24f else 0.92f
                                     Column(
                                         modifier = Modifier
-                                            .weight(1f)
+                                            .weight(tabWeight)
                                             .heightIn(min = 52.dp)
                                             .clip(RoundedCornerShape(12.dp))
                                             .clickable { viewModel.selectTab(tab) }
-                                            .padding(horizontal = 2.dp, vertical = 4.dp)
+                                            .padding(horizontal = 0.dp, vertical = 4.dp)
                                             .testTag("nav_tab_${tab.name.lowercase()}"),
                                         horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
+                                        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
                                     ) {
                                         Box(
                                             modifier = Modifier
-                                                .width(48.dp)
-                                                .height(28.dp)
-                                                .clip(RoundedCornerShape(14.dp))
+                                                .width(46.dp)
+                                                .height(26.dp)
+                                                .clip(RoundedCornerShape(13.dp))
                                                 .background(if (selected) ElectricCyanContainer else Color.Transparent),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -276,17 +279,17 @@ fun TScannerRootApp(
                                                 imageVector = tabIcon(tab, selected),
                                                 contentDescription = tab.label,
                                                 tint = if (selected) ElectricCyan else TextSecondary,
-                                                modifier = Modifier.size(21.dp)
+                                                modifier = Modifier.size(20.dp)
                                             )
                                         }
                                         Text(
                                             text = tab.label,
-                                            fontSize = 10.sp,
+                                            fontSize = 9.5.sp,
                                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                                             color = if (selected) ElectricCyan else TextSecondary,
                                             maxLines = 1,
                                             softWrap = false,
-                                            letterSpacing = (-0.25).sp,
+                                            letterSpacing = (-0.3).sp,
                                             overflow = TextOverflow.Clip
                                         )
                                     }
@@ -338,6 +341,7 @@ fun TScannerRootApp(
                         AppTab.SCANNER -> ScannerScreen(
                             vehicles = vehicles,
                             activeVehicle = activeVehicle,
+                            isOneTimeSession = isOneTimeSession,
                             draft = scannerDraft,
                             activeScan = activeScan,
                             settings = settings,
@@ -346,10 +350,9 @@ fun TScannerRootApp(
                             isTtsLoading = isTtsLoading,
                             createCameraUri = { viewModel.repository.imageHelper.createCameraCaptureUri() },
                             onSelectVehicle = viewModel::selectActiveVehicle,
-                            onOpenAddVehicle = {
-                                viewModel.selectTab(AppTab.GARAGE)
-                                viewModel.openAddVehicleSheet()
-                            },
+                            onQuickAddVehicleByVin = viewModel::quickAddVehicleByVin,
+                            onStartOneTimeSession = viewModel::startOneTimeSession,
+                            onClearVehicleSession = viewModel::clearActiveVehicleSession,
                             onOpenSettings = { viewModel.selectTab(AppTab.SETTINGS) },
                             onAddPhotos = viewModel::addPhotoUris,
                             onRemovePhoto = viewModel::removeDraftPhoto,
@@ -371,7 +374,7 @@ fun TScannerRootApp(
 
                         AppTab.GARAGE -> GarageScreen(
                             vehicles = vehicles,
-                            activeVehicleId = activeVehicle?.id,
+                            activeVehicleId = activeGarageVehicle?.id,
                             allScans = allScans,
                             editorState = vehicleEditor,
                             onSelectActiveVehicle = viewModel::selectActiveVehicle,
@@ -387,7 +390,7 @@ fun TScannerRootApp(
 
                         AppTab.HISTORY -> HistoryScreen(
                             vehicles = vehicles,
-                            activeVehicle = activeVehicle,
+                            activeVehicle = activeGarageVehicle,
                             allScans = allScans,
                             selectedScanId = selectedHistoryScanId,
                             isAskingFollowUp = isAskingFollowUp,

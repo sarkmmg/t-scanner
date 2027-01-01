@@ -7,8 +7,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,19 +23,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -50,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -67,18 +57,15 @@ import com.example.data.model.ScanStatus
 import com.example.ui.ScannerDraftState
 import com.example.ui.components.DiagnosticResultView
 import com.example.ui.components.OfflineKnowledgeResultsSection
-import com.example.ui.components.TeslaCodeBadge
+import com.example.ui.components.ScannerVehicleSelectorBar
 import com.example.ui.components.UnifiedScannerComposer
+import com.example.ui.components.VehicleSelectorBottomSheet
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CardSurface
-import com.example.ui.theme.CriticalRed
 import com.example.ui.theme.CriticalRedBorder
 import com.example.ui.theme.CriticalRedContainer
 import com.example.ui.theme.CriticalRedText
 import com.example.ui.theme.ElectricCyan
-import com.example.ui.theme.ElectricCyanContainer
-import com.example.ui.theme.ElevatedSurface
-import com.example.ui.theme.ObsidianBackground
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.WarningAmber
@@ -91,6 +78,7 @@ import java.io.File
 fun ScannerScreen(
     vehicles: List<VehicleEntity>,
     activeVehicle: VehicleEntity?,
+    isOneTimeSession: Boolean,
     draft: ScannerDraftState,
     activeScan: DiagnosticScanEntity?,
     settings: AppSettings,
@@ -99,7 +87,9 @@ fun ScannerScreen(
     isTtsLoading: Boolean,
     createCameraUri: () -> Pair<Uri, File>,
     onSelectVehicle: (Long) -> Unit,
-    onOpenAddVehicle: () -> Unit,
+    onQuickAddVehicleByVin: (rawVin: String, customName: String, onComplete: (Boolean, String?) -> Unit) -> Unit,
+    onStartOneTimeSession: (model: String, year: String) -> Unit,
+    onClearVehicleSession: () -> Unit,
     onOpenSettings: () -> Unit,
     onAddPhotos: (List<Uri>) -> Unit,
     onRemovePhoto: (String) -> Unit,
@@ -171,11 +161,9 @@ fun ScannerScreen(
         draft.photoPaths.isEmpty() &&
         (!quotedText.isNullOrBlank() || (unifiedInputText.isNotBlank() && !hasExtractedCodes))
     val isBusy = draft.isAnalyzing || isAskingFollowUp
-    val canSubmit = activeVehicle != null && (
-        unifiedInputText.isNotBlank() ||
-            draft.photoPaths.isNotEmpty() ||
-            (!quotedText.isNullOrBlank() && activeScan != null)
-        )
+    val canSubmit = unifiedInputText.isNotBlank() ||
+        draft.photoPaths.isNotEmpty() ||
+        (!quotedText.isNullOrBlank() && activeScan != null)
 
     fun handleUnifiedSubmit() {
         val currentScan = activeScan
@@ -194,6 +182,9 @@ fun ScannerScreen(
                 quotedText = null
                 onUpdateUserNotes("")
             }
+        } else if (activeVehicle == null) {
+            showVehiclePicker = true
+            onVoiceError("ანალიზის დასაწყებად აირჩიეთ მანქანა ან გახსენით ერთჯერადი სესია.")
         } else {
             quotedText = null
             onRunAnalysis()
@@ -215,13 +206,16 @@ fun ScannerScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Active Tesla Vehicle Banner
+                // Compact Vehicle Selector / Quick Add Bar
                 item {
-                    ActiveVehicleBanner(
-                        vehicle = activeVehicle,
-                        hasMultipleVehicles = vehicles.size > 1,
-                        onSwitchClick = { showVehiclePicker = true },
-                        onAddClick = onOpenAddVehicle
+                    ScannerVehicleSelectorBar(
+                        activeVehicle = activeVehicle,
+                        isOneTimeSession = isOneTimeSession,
+                        onOpenSelector = { showVehiclePicker = true },
+                        onClearSession = {
+                            quotedText = null
+                            onClearVehicleSession()
+                        }
                     )
                 }
 
@@ -350,7 +344,9 @@ fun ScannerScreen(
                             speakingItemId = speakingItemId,
                             isTtsLoading = isTtsLoading,
                             onUpdateStatus = { status -> onUpdateStatus(activeScan.id, status) },
-                            onIgnoreCode = { code -> onIgnoreCode(activeVehicle.id, code) },
+                            onIgnoreCode = { code ->
+                                if (activeVehicle.id > 0L) onIgnoreCode(activeVehicle.id, code)
+                            },
                             onAskFollowUp = { q -> onAskFollowUp(activeScan.id, q) },
                             onSpeakText = onSpeakText,
                             onStopSpeaking = onStopSpeaking,
@@ -435,161 +431,26 @@ fun ScannerScreen(
         }
     }
 
-    if (showVehiclePicker && vehicles.isNotEmpty()) {
-        AlertDialog(
-            onDismissRequest = { showVehiclePicker = false },
-            containerColor = CardSurface,
-            title = { Text("აირჩიეთ Tesla", color = TextPrimary) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    vehicles.forEach { v ->
-                        val isSelected = v.id == activeVehicle?.id
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    onSelectVehicle(v.id)
-                                    showVehiclePicker = false
-                                },
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) ElectricCyanContainer else ElevatedSurface,
-                            border = BorderStroke(1.dp, if (isSelected) ElectricCyan else BorderSubtle)
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
-                                Text(
-                                    text = v.customName,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = if (isSelected) ElectricCyan else TextPrimary
-                                )
-                                Text(
-                                    text = "${v.model} ${v.year} • ${v.vin}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
-                                )
-                            }
-                        }
-                    }
+    if (showVehiclePicker) {
+        VehicleSelectorBottomSheet(
+            vehicles = vehicles,
+            activeVehicle = activeVehicle,
+            isOneTimeSession = isOneTimeSession,
+            onSelectGarageVehicle = { vehicleId ->
+                quotedText = null
+                onSelectVehicle(vehicleId)
+            },
+            onQuickAddVehicleByVin = { rawVin, customName, onComplete ->
+                onQuickAddVehicleByVin(rawVin, customName) { ok, err ->
+                    if (ok) quotedText = null
+                    onComplete(ok, err)
                 }
             },
-            confirmButton = {
-                TextButton(onClick = { showVehiclePicker = false }) {
-                    Text("დახურვა", color = ElectricCyan)
-                }
-            }
+            onStartOneTimeSession = { model, year ->
+                quotedText = null
+                onStartOneTimeSession(model, year)
+            },
+            onDismiss = { showVehiclePicker = false }
         )
-    }
-}
-
-@Composable
-private fun ActiveVehicleBanner(
-    vehicle: VehicleEntity?,
-    hasMultipleVehicles: Boolean,
-    onSwitchClick: () -> Unit,
-    onAddClick: () -> Unit
-) {
-    val gradient = Brush.linearGradient(
-        colors = listOf(ElectricCyanContainer.copy(alpha = 0.7f), CardSurface)
-    )
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, if (vehicle != null) ElectricCyan.copy(alpha = 0.5f) else CriticalRed.copy(alpha = 0.5f)),
-        color = CardSurface
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(gradient)
-                .padding(14.dp)
-        ) {
-            if (vehicle == null) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.DirectionsCar,
-                            contentDescription = "Tesla",
-                            tint = CriticalRed
-                        )
-                        Text(
-                            text = "გარაჟი ცარიელია",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary
-                        )
-                    }
-                    Text(
-                        text = "დაამატეთ თქვენი Tesla VIN კოდით, რომ AI სკანერმა გაითვალისწინოს სითბური ტუმბო, ბატარეისა და 12V/16V არქიტექტურა.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                    Button(
-                        onClick = onAddClick,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = ElectricCyan,
-                            contentColor = ObsidianBackground
-                        ),
-                        modifier = Modifier.testTag("empty_scanner_add_tesla_button")
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Tesla-ს დამატება VIN-ით", maxLines = 1, softWrap = false)
-                    }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = vehicle.customName,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = TextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = "${vehicle.model} ${vehicle.year} • ${vehicle.trim}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        if (hasMultipleVehicles) {
-                            IconButton(
-                                onClick = onSwitchClick,
-                                modifier = Modifier.testTag("switch_vehicle_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.SwapHoriz,
-                                    contentDescription = "მანქანის შეცვლა",
-                                    tint = ElectricCyan
-                                )
-                            }
-                        }
-                    }
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        TeslaCodeBadge(code = vehicle.vin)
-                        Text(
-                            text = vehicle.drivetrain,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-        }
     }
 }

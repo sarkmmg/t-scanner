@@ -1240,6 +1240,11 @@ private fun SecondOpinionSection(
     val keyboardController = LocalSoftwareKeyboardController.current
     var dictationState by remember { mutableStateOf(VoiceDictationState()) }
     var lockedAfterDictation by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(questionText) {
+        if (questionText.isBlank()) {
+            lockedAfterDictation = false
+        }
+    }
     val isReadOnly = dictationState.isActive || lockedAfterDictation
 
     Card(
@@ -1356,7 +1361,7 @@ private fun SecondOpinionSection(
                     DictationStatusBanner(state = dictationState)
                 }
 
-                AnimatedVisibility(visible = lockedAfterDictation && !dictationState.isActive) {
+                AnimatedVisibility(visible = lockedAfterDictation && !dictationState.isActive && questionText.isNotBlank()) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),
@@ -1372,18 +1377,21 @@ private fun SecondOpinionSection(
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Lock,
-                                    contentDescription = "ჩაკეტილია",
+                                    contentDescription = "ხმოვანი ტექსტი მზადაა",
                                     tint = ElectricCyan,
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Text(
-                                    text = "ხმოვანი ტექსტი ჩაკეტილია",
+                                    text = "ხმოვანი ტექსტი მზადაა",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = TextSecondary
+                                    color = TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             TextButton(onClick = { lockedAfterDictation = false }) {
@@ -1394,7 +1402,13 @@ private fun SecondOpinionSection(
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
-                                Text("რედაქტირება", style = MaterialTheme.typography.labelMedium, color = ElectricCyan)
+                                Text(
+                                    text = "რედაქტირება",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = ElectricCyan,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                         }
                     }
@@ -1465,12 +1479,13 @@ private fun SecondOpinionSection(
                         val trimmed = questionText.trim()
                         if (trimmed.isNotEmpty()) {
                             lockedAfterDictation = false
+                            dictationState = VoiceDictationState()
                             focusManager.clearFocus()
                             keyboardController?.hide()
                             onAsk(trimmed)
                         }
                     },
-                    enabled = !isLoading && questionText.isNotBlank(),
+                    enabled = !isLoading && !dictationState.isListening && questionText.isNotBlank(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)

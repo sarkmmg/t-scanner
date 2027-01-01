@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -112,6 +113,12 @@ fun UnifiedScannerComposer(
     var dictationState by remember { mutableStateOf(VoiceDictationState()) }
     var lockedAfterDictation by remember { mutableStateOf(false) }
 
+    LaunchedEffect(inputText) {
+        if (inputText.isBlank()) {
+            lockedAfterDictation = false
+        }
+    }
+
     val isReadOnly = dictationState.isActive || lockedAfterDictation
 
     Surface(
@@ -135,8 +142,8 @@ fun UnifiedScannerComposer(
                     DictationStatusBanner(state = dictationState)
                 }
 
-                // 2. Read-only Lock Notice after Dictation with ✏️ Edit unlock button
-                AnimatedVisibility(visible = lockedAfterDictation && !dictationState.isActive) {
+                // 2. Read-only Lock Notice after Dictation with optional ✏️ Edit unlock button
+                AnimatedVisibility(visible = lockedAfterDictation && !dictationState.isActive && inputText.isNotBlank()) {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -159,12 +166,12 @@ fun UnifiedScannerComposer(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Lock,
-                                    contentDescription = "ველი ჩაკეტილია",
+                                    contentDescription = "ხმოვანი ტექსტი მზადაა",
                                     tint = ElectricCyan,
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Text(
-                                    text = "ხმოვანი ტექსტი ჩაკეტილია",
+                                    text = "ხმოვანი ტექსტი მზადაა",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = TextSecondary,
                                     maxLines = 1,
@@ -348,13 +355,14 @@ fun UnifiedScannerComposer(
                             if (inputText.isEmpty()) {
                                 Text(
                                     text = if (isFollowUpMode) {
-                                        "დასვი კითხვა ამ დიაგნოზზე..."
+                                        "დასვი კითხვა..."
                                     } else {
-                                        "ჩაწერე კოდები, სიმპტომი ან დასვი კითხვა..."
+                                        "ჩაწერე კოდი ან კითხვა..."
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = TextSecondary,
-                                    maxLines = 2,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
@@ -392,12 +400,16 @@ fun UnifiedScannerComposer(
                             }
                         )
 
-                        // Primary Send / Analyze Button
-                        val submitActive = canSubmit && !isBusy
+                        // Primary Send / Analyze Button (always immediately active when content is ready, even while voice-locked)
+                        val hasReadyContent = inputText.isNotBlank() ||
+                            photoPaths.isNotEmpty() ||
+                            !quotedText.isNullOrBlank()
+                        val submitActive = (canSubmit || hasReadyContent) && !isBusy && !dictationState.isListening
                         IconButton(
                             onClick = {
                                 if (submitActive) {
                                     lockedAfterDictation = false
+                                    dictationState = VoiceDictationState()
                                     focusManager.clearFocus()
                                     keyboardController?.hide()
                                     onSubmit()
@@ -423,12 +435,12 @@ fun UnifiedScannerComposer(
                                     )
                                 } else {
                                     Icon(
-                                        imageVector = if (isFollowUpMode) {
+                                        imageVector = if (inputText.isNotBlank() || isFollowUpMode) {
                                             Icons.AutoMirrored.Filled.Send
                                         } else {
                                             Icons.Filled.AutoAwesome
                                         },
-                                        contentDescription = if (isFollowUpMode) "გაგზავნა" else "გაანალიზე",
+                                        contentDescription = if (isFollowUpMode) "გაგზავნა" else "გაგზავნა / ანალიზი",
                                         tint = if (submitActive) ObsidianBackground else TextSecondary,
                                         modifier = Modifier.size(20.dp)
                                     )

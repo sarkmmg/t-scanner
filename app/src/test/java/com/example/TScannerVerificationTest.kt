@@ -466,4 +466,38 @@ class TScannerVerificationTest {
         assertTrue(kbClass.hasLocalAsset(context, "tesla_master_alerts_ka.json"))
         assertFalse(kbClass.hasLocalAsset(context, "visual_guides/non_existent_panel.png"))
     }
+
+    @Test
+    fun `one-time quick session builds ephemeral vehicle with accurate platform and voltage without garage persistence`() {
+        assertEquals(
+            listOf("Model S", "Model 3", "Model X", "Model Y", "Cybertruck"),
+            TeslaVinDecoder.ONE_TIME_MODELS
+        )
+        assertTrue(TeslaVinDecoder.availableYearsForModel("Cybertruck").all { it.toInt() >= 2024 })
+        assertTrue(TeslaVinDecoder.availableYearsForModel("Model Y").all { it.toInt() >= 2020 })
+
+        val oneTimeY = TeslaVinDecoder.createOneTimeVehicle("Model Y", "2025")
+        assertTrue(oneTimeY.id < 0L)
+        assertEquals("Model Y 2025", oneTimeY.customName)
+        assertEquals("Tesla Model Y", oneTimeY.model)
+        assertEquals(
+            "model_y_2025_plus",
+            com.example.data.local.TeslaAlertsKnowledgeBase.resolveVehiclePlatformKey(oneTimeY)
+        )
+        assertEquals(
+            "16V Li-Ion",
+            com.example.data.local.TeslaAlertsKnowledgeBase.resolveVoltageArchitecture(oneTimeY)
+        )
+
+        val oneTimeCybertruck = TeslaVinDecoder.createOneTimeVehicle("Cybertruck", "2024")
+        assertTrue(oneTimeCybertruck.id < 0L)
+        assertEquals(
+            "cybertruck_2024_plus",
+            com.example.data.local.TeslaAlertsKnowledgeBase.resolveVehiclePlatformKey(oneTimeCybertruck)
+        )
+        assertEquals(
+            "48V Low-Voltage Architecture",
+            com.example.data.local.TeslaAlertsKnowledgeBase.resolveVoltageArchitecture(oneTimeCybertruck)
+        )
+    }
 }

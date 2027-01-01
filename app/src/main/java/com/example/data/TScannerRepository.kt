@@ -134,7 +134,8 @@ class TScannerRepository(context: Context) {
             "ატვირთეთ მინიმუმ ერთი ფოტო ან ჩაწერეთ შეცდომის კოდი / შენიშვნა."
         }
 
-        val previousScan = dao.getLatestScanForVehicle(vehicle.id)
+        val isOneTimeSession = vehicle.id <= 0L
+        val previousScan = if (isOneTimeSession) null else dao.getLatestScanForVehicle(vehicle.id)
         val photoFiles = photoPaths.map { File(it) }.filter { it.exists() }
         val ignoredCodes = vehicle.ignoredCodes()
         val offlineBundle = alertsKnowledgeBase.lookupFromRawText(
@@ -158,10 +159,12 @@ class TScannerRepository(context: Context) {
             offlineKnowledgeContext = compactKnowledgeContext
         )
 
+        val now = System.currentTimeMillis()
         val scanEntity = DiagnosticScanEntity(
+            id = if (isOneTimeSession) -now else 0L,
             vehicleId = vehicle.id,
             vin = vehicle.vin,
-            timestamp = System.currentTimeMillis(),
+            timestamp = now,
             manualCodes = manualCodes.trim(),
             userNotes = userNotes.trim(),
             photoPathsJson = DiagnosticJsonCodec.encodeStringList(photoPaths),
@@ -169,6 +172,10 @@ class TScannerRepository(context: Context) {
             status = ScanStatus.OBSERVED.storageKey,
             followUpsJson = "[]"
         )
+
+        if (isOneTimeSession) {
+            return scanEntity
+        }
 
         val insertedId = dao.insertScan(scanEntity)
         return scanEntity.copy(id = insertedId)
@@ -191,6 +198,42 @@ class TScannerRepository(context: Context) {
         }
         val scan = dao.getScanById(scanId) ?: throw IllegalStateException("სკანირება ვერ მოიძებნა.")
         val vehicle = dao.getVehicleById(scan.vehicleId) ?: throw IllegalStateException("ავტომობილი ვერ მოიძებნა.")
+        val (updatedScan, entry) = runSecondOpinionForEntities(
+            apiKey = settings.geminiApiKey,
+            preferredModel = settings.aiModel,
+            vehicle = vehicle,
+            scan = scan,
+            question = question
+        )
+        dao.updateScanFollowUps(scanId, updatedScan.followUpsJson)
+        return entry
+    }
+
+    suspend fun askSecondOpinionEphemeral(
+        vehicle: VehicleEntity,
+        scan: DiagnosticScanEntity,
+        question: String
+    ): Pair<DiagnosticScanEntity, FollowUpEntry> {
+        val settings = preferences.getSettingsSnapshot()
+        require(settings.geminiApiKey.isNotBlank()) {
+            "„მეორე აზრის“ მისაღებად შეიყვანეთ Gemini API გასაღები პარამეტრებში."
+        }
+        return runSecondOpinionForEntities(
+            apiKey = settings.geminiApiKey,
+            preferredModel = settings.aiModel,
+            vehicle = vehicle,
+            scan = scan,
+            question = question
+        )
+    }
+
+    private suspend fun runSecondOpinionForEntities(
+        apiKey: String,
+        preferredModel: String,
+        vehicle: VehicleEntity,
+        scan: DiagnosticScanEntity,
+        question: String
+    ): Pair<DiagnosticScanEntity, FollowUpEntry> {
         val existing = scan.followUps()
         val parsedScanCodes = runCatching {
             DiagnosticJsonCodec.decodeAnalysis(scan.analysisJson).detectedCodes
@@ -208,8 +251,8 @@ class TScannerRepository(context: Context) {
         )
 
         val answer = geminiService.askSecondOpinion(
-            apiKey = settings.geminiApiKey,
-            preferredModel = settings.aiModel,
+            apiKey = apiKey,
+            preferredModel = preferredModel,
             vehicle = vehicle,
             scan = scan,
             existingFollowUps = existing,
@@ -224,8 +267,8 @@ class TScannerRepository(context: Context) {
             timestamp = System.currentTimeMillis()
         )
         val updated = existing + entry
-        dao.updateScanFollowUps(scanId, DiagnosticJsonCodec.encodeFollowUps(updated))
-        return entry
+        val updatedScan = scan.copy(followUpsJson = DiagnosticJsonCodec.encodeFollowUps(updated))
+        return updatedScan to entry
     }
 
     suspend fun checkGitHubUpdates(): UpdateCheckResult {

@@ -17,6 +17,61 @@ object TeslaVinDecoder {
         return clean.length >= 3 && clean.substring(0, 3) in TESLA_WMIS
     }
 
+    const val ONE_TIME_VEHICLE_ID = -100L
+    const val ONE_TIME_VIN_MARKER = "ერთჯერადი"
+
+    val ONE_TIME_MODELS: List<String> = listOf(
+        "Model S",
+        "Model 3",
+        "Model X",
+        "Model Y",
+        "Cybertruck"
+    )
+
+    fun availableYearsForModel(model: String): List<String> {
+        val minYear = when (model) {
+            "Model S" -> 2012
+            "Model X" -> 2015
+            "Model 3" -> 2017
+            "Model Y" -> 2020
+            "Cybertruck" -> 2024
+            else -> 2012
+        }
+        return (2027 downTo minYear).map { it.toString() }
+    }
+
+    fun createOneTimeVehicle(model: String, year: String): com.example.data.local.VehicleEntity {
+        val cleanModel = model.trim()
+        val cleanYear = year.trim()
+        val yearInt = cleanYear.toIntOrNull()
+        val modelChar = when {
+            cleanModel.contains("Cybertruck", ignoreCase = true) -> 'C'
+            cleanModel.contains("Model Y", ignoreCase = true) -> 'Y'
+            cleanModel.contains("Model 3", ignoreCase = true) -> '3'
+            cleanModel.contains("Model X", ignoreCase = true) -> 'X'
+            cleanModel.contains("Model S", ignoreCase = true) -> 'S'
+            else -> 'Y'
+        }
+        val fullModelName = if (cleanModel.startsWith("Tesla", ignoreCase = true)) {
+            cleanModel
+        } else {
+            "Tesla $cleanModel"
+        }
+        return com.example.data.local.VehicleEntity(
+            id = ONE_TIME_VEHICLE_ID,
+            vin = ONE_TIME_VIN_MARKER,
+            customName = "$cleanModel $cleanYear".trim(),
+            model = fullModelName,
+            year = cleanYear,
+            trim = "ერთჯერადი სესია",
+            drivetrain = if (modelChar == 'C') "Dual / Tri-Motor AWD" else "RWD / AWD",
+            heatPump = decodeHeatPump(modelChar, yearInt),
+            hvBatteryType = "ლითიუმ-იონური (HV)",
+            lvBatteryType = decodeLvBattery(modelChar, yearInt),
+            factory = ""
+        )
+    }
+
     fun extractVinFromText(text: String): String? {
         val candidates = Regex("[A-HJ-NPR-Z0-9]{17}")
             .findAll(text.uppercase().replace("O", "0").replace("I", "1").replace("Q", "0"))
