@@ -37,6 +37,11 @@ data class VehicleEntity(
     fun isTesla(): Boolean =
         resolvedBrand().equals(com.example.data.model.VehicleBrandCatalog.BRAND_TESLA, ignoreCase = true)
 
+    fun isToyotaOrLexus(): Boolean {
+        val b = resolvedBrand()
+        return b.equals("Toyota", ignoreCase = true) || b.equals("Lexus", ignoreCase = true)
+    }
+
     fun displayModelWithoutBrand(): String {
         val b = resolvedBrand()
         if (b.isBlank()) return model

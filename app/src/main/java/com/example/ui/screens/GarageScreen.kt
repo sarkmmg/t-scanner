@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -86,6 +87,10 @@ import com.example.ui.components.TeslaCodeBadge
 import com.example.ui.components.VehicleEditorSheetContent
 import com.example.ui.components.VinCameraScannerDialog
 import com.example.ui.components.formatGeorgianDateTime
+import com.example.ui.theme.BenignGreen
+import com.example.ui.theme.BenignGreenBorder
+import com.example.ui.theme.BenignGreenContainer
+import com.example.ui.theme.BenignGreenText
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CardSurface
 import com.example.ui.theme.CriticalRed
@@ -136,7 +141,8 @@ fun GarageScreen(
     onSaveVehicle: () -> Unit,
     onDeleteVehicle: (Long) -> Unit,
     onUnignoreCode: (Long, String) -> Unit,
-    resolveVisualGuideForVehicle: (List<String>, VehicleEntity?) -> VisualGuideEntry? = { _, _ -> null }
+    resolveVisualGuideForVehicle: (List<String>, VehicleEntity?) -> VisualGuideEntry? = { _, _ -> null },
+    onOpenHybridBatteryTest: (VehicleEntity) -> Unit = {}
 ) {
     var pendingDeleteVehicle by remember { mutableStateOf<VehicleEntity?>(null) }
     var showVinCameraScanner by remember { mutableStateOf(false) }
@@ -185,7 +191,8 @@ fun GarageScreen(
             onEdit = { onOpenEditVehicle(selectedVehicle) },
             onDelete = { pendingDeleteVehicle = selectedVehicle },
             onUnignoreCode = { code -> onUnignoreCode(selectedVehicle.id, code) },
-            onOpenScan = onOpenScan
+            onOpenScan = onOpenScan,
+            onOpenHybridBatteryTest = { onOpenHybridBatteryTest(selectedVehicle) }
         )
     } else {
         // Level 1: Compact Vehicle Cards List (fast & tidy for 10-20+ vehicles)
@@ -501,7 +508,8 @@ private fun VehicleDetailSubscreen(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onUnignoreCode: (String) -> Unit,
-    onOpenScan: (Long) -> Unit
+    onOpenScan: (Long) -> Unit,
+    onOpenHybridBatteryTest: () -> Unit = {}
 ) {
     var activeTab by remember(vehicle.id) { mutableStateOf(VehicleDetailTab.INFO) }
     val brand = remember(vehicle.brand, vehicle.model, vehicle.vin) { vehicle.resolvedBrand() }
@@ -664,6 +672,39 @@ private fun VehicleDetailSubscreen(
                             maxLines = 1,
                             softWrap = false
                         )
+                    }
+                }
+
+                // Toyota / Lexus Hybrid HV Battery Diagnostics Entry Point
+                if (vehicle.isToyotaOrLexus()) {
+                    item {
+                        Button(
+                            onClick = onOpenHybridBatteryTest,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                                .testTag("garage_hybrid_battery_test_button"),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = BenignGreenContainer,
+                                contentColor = BenignGreenText
+                            ),
+                            border = BorderStroke(1.dp, BenignGreenBorder)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.BatteryChargingFull,
+                                contentDescription = "ჰიბრიდული ბატარეის ტესტი",
+                                tint = BenignGreen,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "ჰიბრიდული ბატარეის ტესტი",
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     }
                 }
 

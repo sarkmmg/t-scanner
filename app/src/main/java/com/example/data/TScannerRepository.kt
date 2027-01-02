@@ -331,6 +331,44 @@ class TScannerRepository(context: Context) {
         return scanEntity.copy(id = insertedId)
     }
 
+    suspend fun saveHybridBatterySnapshot(
+        vehicle: VehicleEntity,
+        snapshot: com.example.data.obd.HybridBatterySnapshot
+    ): DiagnosticScanEntity {
+        val analysis = com.example.data.obd.ToyotaHybridBatteryEngine.buildSnapshotDiagnosticResult(
+            snapshot = snapshot,
+            vehicle = vehicle
+        )
+        val isOneTimeSession = vehicle.id <= 0L
+        val now = snapshot.timestamp
+        val notesSummary = buildString {
+            append("HV ბატარეის ტესტი (${snapshot.generation.shortChipLabelKa})")
+            snapshot.deltaVoltageV?.let { append(" • ΔV=${String.format(java.util.Locale.US, "%.2fV", it)}") }
+            snapshot.socPercent?.let { append(" • SOC=${String.format(java.util.Locale.US, "%.0f%%", it)}") }
+            snapshot.packVoltageV?.let { append(" • Pack=${String.format(java.util.Locale.US, "%.1fV", it)}") }
+            snapshot.maxBatteryTempC?.let { append(" • Tmax=${String.format(java.util.Locale.US, "%.1f°C", it)}") }
+        }
+        val scanEntity = DiagnosticScanEntity(
+            id = if (isOneTimeSession) -now else 0L,
+            vehicleId = vehicle.id,
+            vin = vehicle.vin,
+            timestamp = now,
+            manualCodes = analysis.detectedCodes.joinToString(", "),
+            userNotes = notesSummary,
+            photoPathsJson = "[]",
+            analysisJson = DiagnosticJsonCodec.encodeAnalysis(analysis),
+            status = ScanStatus.OBSERVED.storageKey,
+            followUpsJson = "[]"
+        )
+
+        if (isOneTimeSession) {
+            return scanEntity
+        }
+
+        val insertedId = dao.insertScan(scanEntity)
+        return scanEntity.copy(id = insertedId)
+    }
+
     suspend fun updateScanStatus(scanId: Long, status: ScanStatus) {
         dao.updateScanStatus(scanId, status.storageKey)
     }

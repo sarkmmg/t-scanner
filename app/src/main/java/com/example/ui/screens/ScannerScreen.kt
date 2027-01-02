@@ -24,8 +24,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -63,6 +66,10 @@ import com.example.ui.components.ScannerObdStatusBar
 import com.example.ui.components.ScannerVehicleSelectorBar
 import com.example.ui.components.UnifiedScannerComposer
 import com.example.ui.components.VehicleSelectorBottomSheet
+import com.example.ui.theme.BenignGreen
+import com.example.ui.theme.BenignGreenBorder
+import com.example.ui.theme.BenignGreenContainer
+import com.example.ui.theme.BenignGreenText
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CardSurface
 import com.example.ui.theme.CriticalRedBorder
@@ -117,7 +124,8 @@ fun ScannerScreen(
     onConnectSavedObdAdapter: () -> Unit = {},
     onDisconnectObdAdapter: () -> Unit = {},
     onReadObdDtcs: () -> Unit = {},
-    onClearObdDtcs: () -> Unit = {}
+    onClearObdDtcs: () -> Unit = {},
+    onOpenHybridBatteryTest: (VehicleEntity) -> Unit = {}
 ) {
     val context = LocalContext.current
     var showVehiclePicker by remember { mutableStateOf(false) }
@@ -244,6 +252,39 @@ fun ScannerScreen(
                         onClearDtcs = onClearObdDtcs,
                         onPermissionMessage = onVoiceError
                     )
+                }
+
+                // Toyota / Lexus Hybrid HV Battery Diagnostics Entry Point
+                if (activeVehicle != null && activeVehicle.isToyotaOrLexus()) {
+                    item {
+                        Button(
+                            onClick = { onOpenHybridBatteryTest(activeVehicle) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                                .testTag("scanner_hybrid_battery_test_button"),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = BenignGreenContainer,
+                                contentColor = BenignGreenText
+                            ),
+                            border = BorderStroke(1.dp, BenignGreenBorder)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.BatteryChargingFull,
+                                contentDescription = "ჰიბრიდული ბატარეის ტესტი",
+                                tint = BenignGreen,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "ჰიბრიდული ბატარეის ტესტი",
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
                 }
 
                 // Missing Gemini API Key notice

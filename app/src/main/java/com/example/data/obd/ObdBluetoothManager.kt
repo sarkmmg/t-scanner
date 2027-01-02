@@ -87,6 +87,15 @@ class ObdBluetoothManager(private val appContext: Context) {
     @Volatile
     private var outputStream: OutputStream? = null
 
+    @Volatile
+    private var isCanIsoTpMode: Boolean = false
+
+    @Volatile
+    private var activeCanTxHeader: String? = null
+
+    @Volatile
+    private var activeCanRxFilter: String? = null
+
     private fun getBluetoothAdapter(): BluetoothAdapter? {
         val manager = appContext.getSystemService(BluetoothManager::class.java)
         return manager?.adapter
@@ -364,6 +373,9 @@ class ObdBluetoothManager(private val appContext: Context) {
             )
 
             runCatching {
+                if (isCanIsoTpMode) {
+                    initializeElm327Locked()
+                }
                 val raw = sendCommandLocked("04", COMMAND_TIMEOUT_MS)
                 checkForCriticalObdError(raw)
                 val upper = raw.uppercase().replace(" ", "")
@@ -428,6 +440,114 @@ class ObdBluetoothManager(private val appContext: Context) {
         }
     }
 
+    /**
+     * Initializes ELM327 specifically for Toyota / Lexus ISO 15765-4 CAN (11-bit, 500 kbit/s)
+     * with ISO-TP multi-frame auto-formatting (`ATCAF1`) and CAN response headers (`ATH1`).
+     * All AT commands execute strictly sequentially under [ioMutex].
+     */
+    suspend fun initializeCanIsoTpSession(): Result<Unit> = ioMutex.withLock {
+        withContext(Dispatchers.IO) {
+            if (socket?.isConnected != true || inputStream == null || outputStream == null) {
+                val msg = "OBD2 ადაპტერი არ არის დაკავშირებული."
+                return@withContext Result.failure(IllegalStateException(msg))
+            }
+
+            runCatching {
+                sendCommandLocked("ATZ", ATZ_TIMEOUT_MS)
+                delay(250L)
+                sendCommandLocked("ATE0", INIT_CMD_TIMEOUT_MS)
+                sendCommandLocked("ATL0", INIT_CMD_TIMEOUT_MS)
+                sendCommandLocked("ATS0", INIT_CMD_TIMEOUT_MS)
+                sendCommandLocked("ATH1", INIT_CMD_TIMEOUT_MS)
+                sendCommandLocked("ATCAF1", INIT_CMD_TIMEOUT_MS)
+                sendCommandLocked("ATAT1", INIT_CMD_TIMEOUT_MS)
+                sendCommandLocked("ATSP6", INIT_CMD_TIMEOUT_MS)
+                isCanIsoTpMode = true
+                activeCanTxHeader = null
+                activeCanRxFilter = null
+            }.onFailure { err ->
+                if (socket?.isConnected != true) {
+                    closeSocketQuietly()
+                    _state.value = _state.value.copy(
+                        status = ObdConnectionStatus.ERROR,
+                        statusMessageKa = "კავშირი გაწყდა",
+                        lastErrorKa = err.localizedMessage ?: "CAN ინიციალიზაცია ვერ მოხერხდა"
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Executes one full CAN command exchange (`ATSH` -> `ATCRA` -> request -> read until `>`)
+     * sequentially under [ioMutex]. Avoids redundant header/filter AT writes when consecutive
+     * commands target the same ECU.
+     */
+    suspend fun executeCanCommand(
+        txHeader: String,
+        rxFilter: String,
+        requestHex: String,
+        timeoutMs: Long = CAN_COMMAND_TIMEOUT_MS
+    ): Result<String> = ioMutex.withLock {
+        withContext(Dispatchers.IO) {
+            if (socket?.isConnected != true || inputStream == null || outputStream == null) {
+                return@withContext Result.failure(IllegalStateException("OBD2 ადაპტერი არ არის დაკავშირებული."))
+            }
+
+            val cleanTx = txHeader.trim().uppercase()
+            val cleanRx = rxFilter.trim().uppercase()
+            val cleanReq = requestHex.trim().uppercase()
+
+            runCatching {
+                if (!isCanIsoTpMode) {
+                    sendCommandLocked("ATE0", INIT_CMD_TIMEOUT_MS)
+                    sendCommandLocked("ATL0", INIT_CMD_TIMEOUT_MS)
+                    sendCommandLocked("ATS0", INIT_CMD_TIMEOUT_MS)
+                    sendCommandLocked("ATH1", INIT_CMD_TIMEOUT_MS)
+                    sendCommandLocked("ATCAF1", INIT_CMD_TIMEOUT_MS)
+                    sendCommandLocked("ATAT1", INIT_CMD_TIMEOUT_MS)
+                    sendCommandLocked("ATSP6", INIT_CMD_TIMEOUT_MS)
+                    isCanIsoTpMode = true
+                    activeCanTxHeader = null
+                    activeCanRxFilter = null
+                }
+
+                if (activeCanTxHeader != cleanTx) {
+                    sendCommandLocked("ATSH$cleanTx", INIT_CMD_TIMEOUT_MS)
+                    activeCanTxHeader = cleanTx
+                }
+                if (activeCanRxFilter != cleanRx) {
+                    sendCommandLocked("ATCRA$cleanRx", INIT_CMD_TIMEOUT_MS)
+                    activeCanRxFilter = cleanRx
+                }
+
+                val raw = sendCommandLocked(cleanReq, timeoutMs)
+                checkForCriticalObdError(raw)
+                raw
+            }.onFailure { err ->
+                if (socket?.isConnected != true) {
+                    closeSocketQuietly()
+                    _state.value = _state.value.copy(
+                        status = ObdConnectionStatus.ERROR,
+                        statusMessageKa = "კავშირი გაწყდა",
+                        lastErrorKa = err.localizedMessage ?: "CAN მოთხოვნა ვერ შესრულდა"
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Sends UDS TesterPresent (`3E00`) to keep the Toyota / Lexus HV diagnostic session active.
+     */
+    suspend fun sendKeepAlive(txHeader: String, rxFilter: String): Result<String> =
+        executeCanCommand(
+            txHeader = txHeader,
+            rxFilter = rxFilter,
+            requestHex = "3E00",
+            timeoutMs = INIT_CMD_TIMEOUT_MS
+        )
+
     private suspend fun initializeElm327Locked() {
         // Standard ELM327 initialization sequence: Reset, Echo Off, Linefeeds Off, Spaces Off, Headers Off, Auto Protocol
         sendCommandLocked("ATZ", ATZ_TIMEOUT_MS)
@@ -437,6 +557,9 @@ class ObdBluetoothManager(private val appContext: Context) {
         sendCommandLocked("ATS0", INIT_CMD_TIMEOUT_MS)
         sendCommandLocked("ATH0", INIT_CMD_TIMEOUT_MS)
         sendCommandLocked("ATSP0", INIT_CMD_TIMEOUT_MS)
+        isCanIsoTpMode = false
+        activeCanTxHeader = null
+        activeCanRxFilter = null
     }
 
     private suspend fun sendCommandLocked(command: String, timeoutMs: Long): String {
@@ -509,6 +632,9 @@ class ObdBluetoothManager(private val appContext: Context) {
         inputStream = null
         outputStream = null
         socket = null
+        isCanIsoTpMode = false
+        activeCanTxHeader = null
+        activeCanRxFilter = null
     }
 
     companion object {
@@ -516,6 +642,7 @@ class ObdBluetoothManager(private val appContext: Context) {
         private const val CONNECT_TIMEOUT_MS = 10_000L
         private const val ATZ_TIMEOUT_MS = 4_500L
         private const val INIT_CMD_TIMEOUT_MS = 2_500L
+        private const val CAN_COMMAND_TIMEOUT_MS = 4_500L
         private const val COMMAND_TIMEOUT_MS = 8_000L
 
         private val LIKELY_OBD_KEYWORDS = listOf(

@@ -845,4 +845,170 @@ class TScannerVerificationTest {
         assertEquals("", cleared.savedObdDeviceName)
         assertEquals("", cleared.savedObdDeviceAddress)
     }
+
+    @Test
+    fun `toyota hybrid pid spec loads from assets suggests generations and maps all 17 P3011-P3027 block DTCs`() {
+        val engine = com.example.data.obd.ToyotaHybridBatteryEngine
+        val spec = engine.loadSpec(context)
+
+        assertEquals("1.0.0", spec.version)
+        assertEquals("3E00", spec.keepAliveCommand)
+        assertEquals(2500L, spec.keepAliveIntervalMs)
+        assertEquals(1500L, spec.fanRepeatIntervalMs)
+        assertEquals(0.20, spec.thresholds.deltaHealthyMax, 0.001)
+        assertEquals(46.0, spec.thresholds.tempHotCritical, 0.001)
+        assertEquals(17, spec.blockDtcMap.size)
+        assertEquals(1, spec.blockDtcMap["P3011"]?.block)
+        assertEquals(14, spec.blockDtcMap["P3024"]?.block)
+        assertEquals(17, spec.blockDtcMap["P3027"]?.block)
+
+        val priusGen2 = TeslaVinDecoder.createOneTimeVehicle("Toyota", "Prius", "2008")
+        val lexusCt200h = TeslaVinDecoder.createOneTimeVehicle("Lexus", "CT200h", "2013")
+        val rav4Hybrid = TeslaVinDecoder.createOneTimeVehicle("Toyota", "RAV4 Hybrid", "2022")
+        val bmwX5 = TeslaVinDecoder.createOneTimeVehicle("BMW", "X5", "2022")
+
+        assertTrue(priusGen2.isToyotaOrLexus())
+        assertTrue(lexusCt200h.isToyotaOrLexus())
+        assertTrue(rav4Hybrid.isToyotaOrLexus())
+        assertFalse(bmwX5.isToyotaOrLexus())
+
+        assertEquals(
+            com.example.data.obd.ToyotaHybridGeneration.GEN2_NHW20,
+            engine.suggestGeneration(priusGen2)
+        )
+        assertEquals(
+            com.example.data.obd.ToyotaHybridGeneration.GEN3_ZVW30_CT200H,
+            engine.suggestGeneration(lexusCt200h)
+        )
+        assertEquals(
+            com.example.data.obd.ToyotaHybridGeneration.GEN4_CAMRY_RAV4,
+            engine.suggestGeneration(rav4Hybrid)
+        )
+    }
+
+    @Test
+    fun `toyota hybrid ISO-TP reassembler and exact Gen2 Gen3 Gen4 decoders compute voltages minus50 temps deltaV and safety fan curve`() {
+        val engine = com.example.data.obd.ToyotaHybridBatteryEngine
+
+        // 1) Gen 3 multi-frame ATH1 CAN response for 2181 (6181 + 14 blocks * 2 bytes = 30 bytes = 0x01E)
+        // Target voltage: 15.00 V -> raw = round((15.00 * 65535.0) / 79.99) = 12289 = 0x3001
+        // Make block 5 weaker: 14.10 V -> raw = round((14.10 * 65535.0) / 79.99) = 11552 = 0x2D20
+        val payload2181 = buildString {
+            append("6181")
+            for (b in 1..14) {
+                append(if (b == 5) "2D20" else "3001")
+            }
+        }
+        assertEquals(60, payload2181.length) // 30 bytes = 0x01E
+        val raw2181 = buildString {
+            // Unrelated ECU frame 7E8 must be ignored by rxHeader filter 7EA
+            appendLine("7E8037F2112")
+            appendLine("7EA101E" + payload2181.substring(0, 12))
+            appendLine("7EA21" + payload2181.substring(12, 26))
+            appendLine("7EA22" + payload2181.substring(26, 40))
+            appendLine("7EA23" + payload2181.substring(40, 54))
+            appendLine("7EA24" + payload2181.substring(54, 60) + "00000000")
+        }
+        val bytes2181 = engine.reassembleIsoTpPayload(raw2181, "6181", "7EA")
+        assertNotNull(bytes2181)
+        assertEquals(28, bytes2181!!.size)
+
+        val gen3Voltages = engine.decodeGen34_2181(bytes2181, maxBlocks = 14)
+        assertEquals(14, gen3Voltages.size)
+        assertEquals(15.00, gen3Voltages[0], 0.02)
+        assertEquals(14.10, gen3Voltages[4], 0.02)
+
+        // 2) Gen 3 2187 temperatures: verify STRICT -50.0 offset (NOT -40.0!)
+        // For 25.0°C: raw = round(((25.0 + 50.0) * 65535.0) / 255.9) = 19207 = 0x4B07
+        // For 44.0°C: raw = round(((44.0 + 50.0) * 65535.0) / 255.9) = 24073 = 0x5E09
+        val raw2187 = """
+            7EA100A61874B075E09
+            7EA2156005800000000
+        """.trimIndent()
+        val bytes2187 = engine.reassembleIsoTpPayload(raw2187, "6187", "7EA")
+        assertNotNull(bytes2187)
+        val temps = engine.decodeGen34_2187(bytes2187!!)
+        assertNotNull(temps)
+        assertEquals(25.0, temps!!.intakeAirTempC!!, 0.2)
+        assertEquals(44.0, temps.temp1C!!, 0.2)
+
+        // 3) Single-frame SOC 2101 (6101 + 0x99 = 153 -> 60.0%) & Fan 219B (619B + 0x03 = level 3)
+        val socBytes = engine.reassembleIsoTpPayload("7EA03610199", "6101", "7EA")
+        assertEquals(60.0, engine.decodeGen34_2101(socBytes!!)!!, 0.2)
+        val fanBytes = engine.reassembleIsoTpPayload("7EA03619B03", "619B", "7EA")
+        assertEquals(3, engine.decodeGen34_219B(fanBytes!!))
+
+        // 4) Current 2198: +20.00 A discharge -> raw = 32768 + 2000 = 34768 = 0x87D0
+        val curBytes = engine.reassembleIsoTpPayload("7EA06619887D0A0B4", "6198", "7EA")
+        val curDecoded = engine.decodeGen34_2198(curBytes!!)
+        assertEquals(20.0, curDecoded!!.hvCurrentAmps, 0.05)
+
+        // 5) Snapshot health, Pack V, Power kW, P3015 block 5 highlight & Fan Safety Curve
+        val resistances = List(14) { if (it == 4) 38.0 else 22.0 }
+        val dtcMap = engine.resolveHighlightedDtcBlocks(listOf("P3015", "P0A80"))
+        assertEquals(mapOf(5 to "P3015"), dtcMap)
+
+        val snapshot = engine.buildSnapshot(
+            generation = com.example.data.obd.ToyotaHybridGeneration.GEN3_ZVW30_CT200H,
+            blockVoltages = gen3Voltages,
+            blockResistancesMohm = resistances,
+            socPercent = 60.0,
+            hvCurrentAmps = 20.0,
+            intakeAirTempC = temps.intakeAirTempC,
+            temp1C = temps.temp1C,
+            temp2C = 36.0,
+            temp3C = 38.0,
+            fanSpeedMode = 3,
+            dtcHighlightedBlocks = dtcMap
+        )
+        assertEquals(0.90, snapshot.deltaVoltageV!!, 0.03)
+        assertEquals(com.example.data.obd.BatteryHealthGrade.CRITICAL, snapshot.healthGrade)
+        assertEquals(5, snapshot.minBlockIndex)
+        assertEquals("P3015", snapshot.blocks[4].linkedDtcCode)
+        assertTrue(snapshot.blocks[4].isResistanceHigh)
+        assertTrue(snapshot.packVoltageV!! in 208.0..210.0)
+        assertTrue(snapshot.powerKw!! in 4.1..4.3)
+
+        // At 44.0°C, safety curve mandates minimum fan speed 4!
+        assertEquals(4, engine.minRequiredFanSpeedForTemp(44.0))
+        assertEquals(4, engine.enforceFanSafetySpeed(requestedSpeed = 2, maxBatteryTempC = 44.0))
+        assertEquals(6, engine.enforceFanSafetySpeed(requestedSpeed = 6, maxBatteryTempC = 44.0))
+        assertEquals(0, engine.enforceFanSafetySpeed(requestedSpeed = 0, maxBatteryTempC = 44.0))
+        assertEquals("30810604", engine.buildFanOverrideCommand(4))
+        assertTrue(engine.isPositiveFanControlResponse("7EA027081"))
+
+        // 6) Gen 2 21CE decoder check (SOC = 62.5% -> 125 = 0x7D, current = -10.00 A -> 31768 = 0x7C18, 14 blocks @ 15.20V -> 34288 = 0x85F0)
+        val gen2Data = IntArray(31).apply {
+            this[0] = 125
+            this[1] = 0x7C
+            this[2] = 0x18
+            for (i in 0 until 14) {
+                this[3 + 2 * i] = 0x85
+                this[4 + 2 * i] = 0xF0
+            }
+        }
+        val gen2Decoded = engine.decodeGen2_21CE(gen2Data)
+        assertNotNull(gen2Decoded)
+        assertEquals(62.5, gen2Decoded!!.socPercent, 0.01)
+        assertEquals(-10.0, gen2Decoded.hvCurrentAmps, 0.02)
+        assertEquals(14, gen2Decoded.blockVoltages.size)
+        assertEquals(15.20, gen2Decoded.blockVoltages.first(), 0.02)
+
+        // 7) Gen 4 17-block Camry / RAV4 decoder check
+        val gen4Data = IntArray(34) { idx ->
+            val raw = 12289 // 15.00 V
+            if (idx % 2 == 0) (raw ushr 8) and 0xFF else raw and 0xFF
+        }
+        assertEquals(17, engine.decodeGen34_2181(gen4Data, maxBlocks = 17).size)
+
+        // 8) Snapshot -> Georgian DiagnosticAnalysisResult for Garage history persistence
+        val diag = engine.buildSnapshotDiagnosticResult(
+            snapshot = snapshot,
+            vehicle = TeslaVinDecoder.createOneTimeVehicle("Lexus", "CT200h", "2013")
+        )
+        assertTrue(diag.summary.contains("ΔV"))
+        assertTrue("P3015" in diag.detectedCodes)
+        assertTrue("P0A80" in diag.detectedCodes)
+        assertEquals(DriveabilityLevel.DO_NOT_DRIVE, diag.driveability)
+    }
 }

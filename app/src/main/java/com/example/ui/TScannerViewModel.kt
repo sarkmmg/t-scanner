@@ -24,16 +24,20 @@ import com.example.data.model.ScanStatus
 import com.example.data.model.UpdateCheckResult
 import com.example.data.model.VehicleBrandCatalog
 import com.example.data.model.VehicleBrandOption
+import com.example.data.obd.HybridBatterySnapshot
 import com.example.data.obd.ObdBluetoothManager
 import com.example.data.obd.ObdConnectionState
 import com.example.data.obd.ObdConnectionStatus
 import com.example.data.obd.PairedBluetoothDevice
+import com.example.data.obd.ToyotaHybridBatteryEngine
+import com.example.data.obd.ToyotaHybridGeneration
 import com.example.data.util.ApkInstallLaunchResult
 import com.example.data.util.ApkInstaller
 import com.example.data.util.TeslaVinDecoder
 import com.example.data.util.VoiceService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +48,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -70,6 +75,22 @@ data class VehicleEditorState(
     val draft: DecodedVehicleDraft = DecodedVehicleDraft(),
     val isDecoding: Boolean = false,
     val errorMessage: String? = null
+)
+
+data class HybridBatteryTestUiState(
+    val generation: ToyotaHybridGeneration = ToyotaHybridGeneration.GEN3_ZVW30_CT200H,
+    val isInitializing: Boolean = false,
+    val isPolling: Boolean = false,
+    val pollCount: Int = 0,
+    val latestSnapshot: HybridBatterySnapshot? = null,
+    val highlightedDtcBlocks: Map<Int, String> = emptyMap(),
+    val requestedFanSpeed: Int = 0,
+    val effectiveFanSpeed: Int = 0,
+    val fanOverrideVerified: Boolean = false,
+    val fanSafetyNoticeKa: String? = null,
+    val lastErrorKa: String? = null,
+    val isSavingSnapshot: Boolean = false,
+    val lastSavedScanId: Long? = null
 )
 
 class TScannerViewModel(application: Application) : AndroidViewModel(application) {
@@ -179,6 +200,16 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     private val _offlineLookup = MutableStateFlow(OfflineLookupBundle())
     val offlineLookup: StateFlow<OfflineLookupBundle> = _offlineLookup.asStateFlow()
 
+    private val _hybridTestVehicle = MutableStateFlow<VehicleEntity?>(null)
+    val hybridTestVehicle: StateFlow<VehicleEntity?> = _hybridTestVehicle.asStateFlow()
+
+    private val _hybridTestState = MutableStateFlow(HybridBatteryTestUiState())
+    val hybridTestState: StateFlow<HybridBatteryTestUiState> = _hybridTestState.asStateFlow()
+
+    private var hybridPollingJob: Job? = null
+    private var hybridKeepAliveJob: Job? = null
+    private var hybridFanControlJob: Job? = null
+
     init {
         viewModelScope.launch {
             val loaded = repository.alertsKnowledgeBase.ensureLoaded()
@@ -257,12 +288,16 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
     }
 
     override fun onCleared() {
+        stopHybridJobsInternal()
         voiceService.release()
         obdManager.release()
         super.onCleared()
     }
 
     fun selectTab(tab: AppTab) {
+        if (_hybridTestVehicle.value != null) {
+            closeHybridBatteryTest()
+        }
         _selectedTab.value = tab
         if (tab == AppTab.SETTINGS && obdManager.hasRequiredPermissions()) {
             _pairedBluetoothDevices.value = obdManager.getPairedDevices()
@@ -1288,6 +1323,507 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
                 postMessage(err.localizedMessage ?: "OBD2 კოდების წაშლა ვერ მოხერხდა")
             }
         }
+    }
+
+    // --- Toyota / Lexus Hybrid HV Battery Diagnostics ---
+
+    fun openHybridBatteryTest(vehicle: VehicleEntity) {
+        stopHybridJobsInternal()
+        val spec = ToyotaHybridBatteryEngine.loadSpec(getApplication())
+        val suggested = ToyotaHybridBatteryEngine.suggestGeneration(vehicle)
+        val dtcBlocks = collectHighlightedHybridDtcBlocks(vehicle, spec)
+        _hybridTestState.value = HybridBatteryTestUiState(
+            generation = suggested,
+            highlightedDtcBlocks = dtcBlocks
+        )
+        _hybridTestVehicle.value = vehicle
+        refreshPairedBluetoothDevices()
+        trySilentObdAutoConnect()
+    }
+
+    fun closeHybridBatteryTest() {
+        stopHybridLivePolling()
+        _hybridTestVehicle.value = null
+    }
+
+    fun selectHybridGeneration(generation: ToyotaHybridGeneration) {
+        val wasPolling = _hybridTestState.value.isPolling
+        stopHybridJobsInternal()
+        _hybridTestState.update { state ->
+            state.copy(
+                generation = generation,
+                isInitializing = false,
+                isPolling = false,
+                pollCount = 0,
+                latestSnapshot = null,
+                requestedFanSpeed = 0,
+                effectiveFanSpeed = 0,
+                fanOverrideVerified = false,
+                fanSafetyNoticeKa = null,
+                lastErrorKa = null
+            )
+        }
+        if (wasPolling && obdState.value.isConnected) {
+            startHybridLivePolling()
+        }
+    }
+
+    fun startHybridLivePolling() {
+        if (!obdState.value.isConnected) {
+            val msg = "ჯერ დაუკავშირდით ELM327 OBD2 ადაპტერს Bluetooth-ით."
+            _hybridTestState.update { it.copy(lastErrorKa = msg) }
+            postMessage(msg)
+            return
+        }
+
+        stopHybridJobsInternal()
+        val spec = ToyotaHybridBatteryEngine.loadSpec(getApplication())
+        val vehicle = _hybridTestVehicle.value
+        val dtcBlocks = collectHighlightedHybridDtcBlocks(vehicle, spec)
+        val generation = _hybridTestState.value.generation
+
+        _hybridTestState.update {
+            it.copy(
+                isInitializing = true,
+                isPolling = true,
+                highlightedDtcBlocks = dtcBlocks,
+                lastErrorKa = null,
+                lastSavedScanId = null
+            )
+        }
+
+        hybridPollingJob = viewModelScope.launch {
+            val initResult = obdManager.initializeCanIsoTpSession()
+            if (initResult.isFailure) {
+                val errMsg = initResult.exceptionOrNull()?.localizedMessage
+                    ?: "CAN ISO-TP ინიციალიზაცია ვერ მოხერხდა (ATSP6)."
+                _hybridTestState.update {
+                    it.copy(isInitializing = false, isPolling = false, lastErrorKa = errMsg)
+                }
+                postMessage(errMsg)
+                return@launch
+            }
+
+            _hybridTestState.update { it.copy(isInitializing = false) }
+
+            // Start 2500ms UDS TesterPresent keep-alive (3E00) serialized through obdManager's Mutex
+            hybridKeepAliveJob = viewModelScope.launch {
+                while (isActive) {
+                    delay(spec.keepAliveIntervalMs)
+                    if (!obdState.value.isConnected) break
+                    obdManager.sendKeepAlive(generation.txHeader, generation.rxHeader)
+                }
+            }
+
+            var emptyCycles = 0
+            while (isActive && obdState.value.isConnected) {
+                val prev = _hybridTestState.value.latestSnapshot
+                val currentDtcBlocks = _hybridTestState.value.highlightedDtcBlocks
+                val polled = pollHybridCycle(
+                    generation = generation,
+                    previous = prev,
+                    dtcBlocks = currentDtcBlocks,
+                    spec = spec
+                )
+
+                if (polled != null && polled.hasTelemetry) {
+                    emptyCycles = 0
+                    _hybridTestState.update { state ->
+                        state.copy(
+                            pollCount = state.pollCount + 1,
+                            latestSnapshot = polled,
+                            lastErrorKa = null
+                        )
+                    }
+                } else {
+                    emptyCycles++
+                    if (emptyCycles >= 3) {
+                        _hybridTestState.update { state ->
+                            state.copy(
+                                lastErrorKa = "HV ECU-დან მონაცემი არ მოვიდა (${generation.txHeader}/${generation.rxHeader}). დარწმუნდით, რომ ავტომობილი READY რეჟიმშია და არჩეულია სწორი თაობა."
+                            )
+                        }
+                    }
+                }
+
+                delay(850L)
+            }
+
+            stopHybridJobsInternal()
+            _hybridTestState.update { it.copy(isInitializing = false, isPolling = false) }
+        }
+    }
+
+    fun stopHybridLivePolling() {
+        val gen = _hybridTestState.value.generation
+        val hadFanOverride = _hybridTestState.value.requestedFanSpeed > 0
+        stopHybridJobsInternal()
+        _hybridTestState.update {
+            it.copy(
+                isInitializing = false,
+                isPolling = false,
+                requestedFanSpeed = 0,
+                effectiveFanSpeed = 0,
+                fanOverrideVerified = false,
+                fanSafetyNoticeKa = null
+            )
+        }
+        if (hadFanOverride && gen.fanControlSupported && obdState.value.isConnected) {
+            viewModelScope.launch {
+                obdManager.executeCanCommand(
+                    txHeader = gen.txHeader,
+                    rxFilter = gen.rxHeader,
+                    requestHex = ToyotaHybridBatteryEngine.buildFanOverrideCommand(0)
+                )
+            }
+        }
+    }
+
+    fun setHybridFanOverride(requestedLevel: Int) {
+        val state = _hybridTestState.value
+        val gen = state.generation
+        if (!gen.fanControlSupported) {
+            postMessage("ამ თაობაზე (Gen 4 / TNGA) ვენტილატორის ხელით მართვა მხოლოდ წაკითხვის რეჟიმშია.")
+            return
+        }
+        if (!obdState.value.isConnected) {
+            postMessage("ვენტილატორის სამართავად ჯერ დაუკავშირდით OBD2 ადაპტერს.")
+            return
+        }
+
+        hybridFanControlJob?.cancel()
+        hybridFanControlJob = null
+
+        val clamped = requestedLevel.coerceIn(0, 6)
+        if (clamped == 0) {
+            _hybridTestState.update {
+                it.copy(
+                    requestedFanSpeed = 0,
+                    effectiveFanSpeed = 0,
+                    fanOverrideVerified = false,
+                    fanSafetyNoticeKa = null
+                )
+            }
+            viewModelScope.launch {
+                obdManager.executeCanCommand(
+                    txHeader = gen.txHeader,
+                    rxFilter = gen.rxHeader,
+                    requestHex = ToyotaHybridBatteryEngine.buildFanOverrideCommand(0)
+                )
+            }
+            return
+        }
+
+        val spec = ToyotaHybridBatteryEngine.loadSpec(getApplication())
+        val initialMaxTemp = state.latestSnapshot?.maxBatteryTempC
+        val initialEffective = ToyotaHybridBatteryEngine.enforceFanSafetySpeed(
+            requestedSpeed = clamped,
+            maxBatteryTempC = initialMaxTemp,
+            thresholds = spec.thresholds
+        )
+        val initialNotice = if (initialEffective > clamped) {
+            "უსაფრთხოების მრუდი: ბატარეის ტემპერატურის გამო სიჩქარე აწეულია დონეზე $initialEffective."
+        } else {
+            null
+        }
+
+        _hybridTestState.update {
+            it.copy(
+                requestedFanSpeed = clamped,
+                effectiveFanSpeed = initialEffective,
+                fanSafetyNoticeKa = initialNotice
+            )
+        }
+
+        hybridFanControlJob = viewModelScope.launch {
+            while (isActive && obdState.value.isConnected) {
+                val maxTemp = _hybridTestState.value.latestSnapshot?.maxBatteryTempC
+                val effective = ToyotaHybridBatteryEngine.enforceFanSafetySpeed(
+                    requestedSpeed = clamped,
+                    maxBatteryTempC = maxTemp,
+                    thresholds = spec.thresholds
+                )
+                val notice = if (effective > clamped) {
+                    "უსაფრთხოების მრუდი: ბატარეის ტემპერატურის გამო სიჩქარე აწეულია დონეზე $effective."
+                } else {
+                    null
+                }
+                val cmd = ToyotaHybridBatteryEngine.buildFanOverrideCommand(effective)
+                val res = obdManager.executeCanCommand(
+                    txHeader = gen.txHeader,
+                    rxFilter = gen.rxHeader,
+                    requestHex = cmd,
+                    timeoutMs = 2_500L
+                )
+                val verified = res.getOrNull()?.let {
+                    ToyotaHybridBatteryEngine.isPositiveFanControlResponse(it)
+                } == true
+
+                _hybridTestState.update {
+                    it.copy(
+                        effectiveFanSpeed = effective,
+                        fanOverrideVerified = verified,
+                        fanSafetyNoticeKa = notice
+                    )
+                }
+                delay(spec.fanRepeatIntervalMs)
+            }
+        }
+    }
+
+    fun saveHybridSnapshotToHistory() {
+        val vehicle = _hybridTestVehicle.value
+        val snapshot = _hybridTestState.value.latestSnapshot
+        if (vehicle == null || snapshot == null || !snapshot.hasTelemetry) {
+            postMessage("შესანახად ჯერ დაიწყეთ ტესტი და მიიღეთ ბატარეის ჩვენებები.")
+            return
+        }
+        if (_hybridTestState.value.isSavingSnapshot) return
+
+        viewModelScope.launch {
+            _hybridTestState.update { it.copy(isSavingSnapshot = true) }
+            try {
+                val saved = repository.saveHybridBatterySnapshot(vehicle, snapshot)
+                if (saved.id < 0L) {
+                    _ephemeralScan.value = saved
+                    _scannerDraft.update { it.copy(activeScanId = saved.id) }
+                    postMessage("HV ბატარეის შედეგი ჩაიწერა მიმდინარე ერთჯერად სესიაში (მუდმივი შენახვისთვის დაამატეთ მანქანა გარაჟში VIN-ით)")
+                } else {
+                    _scannerDraft.update { it.copy(activeScanId = saved.id) }
+                    postMessage("ჰიბრიდული ბატარეის ტესტი შეინახა გარაჟის ისტორიაში")
+                }
+                _hybridTestState.update {
+                    it.copy(isSavingSnapshot = false, lastSavedScanId = saved.id)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Save hybrid snapshot failed", e)
+                _hybridTestState.update { it.copy(isSavingSnapshot = false) }
+                postMessage(e.localizedMessage ?: "ისტორიაში შენახვა ვერ მოხერხდა")
+            }
+        }
+    }
+
+    private suspend fun pollHybridCycle(
+        generation: ToyotaHybridGeneration,
+        previous: HybridBatterySnapshot?,
+        dtcBlocks: Map<Int, String>,
+        spec: com.example.data.obd.ToyotaHybridPidSpec
+    ): HybridBatterySnapshot? {
+        return when (generation) {
+            ToyotaHybridGeneration.GEN2_NHW20 -> {
+                var voltages = previous?.blocks?.map { it.voltageV }.orEmpty()
+                var resistances = previous?.blocks?.mapNotNull { it.internalResistanceMohm }.orEmpty()
+                var soc = previous?.socPercent
+                var current = previous?.hvCurrentAmps
+                var intake = previous?.intakeAirTempC
+                var t1 = previous?.temp1C
+                var t2 = previous?.temp2C
+                var t3 = previous?.temp3C
+                var fanLevel = previous?.fanSpeedMode
+                var fanVolts = previous?.fanMotorVoltageV
+                var chargeLim = previous?.chargeLimitKw
+                var dischargeLim = previous?.dischargeLimitKw
+                var anyFresh = false
+
+                obdManager.executeCanCommand("7E3", "7EB", "21CE").getOrNull()?.let { raw ->
+                    ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "61CE", "7EB")
+                        ?.let { ToyotaHybridBatteryEngine.decodeGen2_21CE(it) }
+                        ?.let { decoded ->
+                            anyFresh = true
+                            soc = decoded.socPercent
+                            current = decoded.hvCurrentAmps
+                            voltages = decoded.blockVoltages
+                        }
+                }
+
+                obdManager.executeCanCommand("7E3", "7EB", "21CF").getOrNull()?.let { raw ->
+                    ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "61CF", "7EB")
+                        ?.let { ToyotaHybridBatteryEngine.decodeGen2_21CF(it) }
+                        ?.let { decoded ->
+                            anyFresh = true
+                            decoded.intakeAirTempC?.let { intake = it }
+                            decoded.fanMotorVoltageV?.let { fanVolts = it }
+                            decoded.inferredFanLevel?.let { fanLevel = it }
+                            decoded.chargeLimitKw?.let { chargeLim = it }
+                            decoded.dischargeLimitKw?.let { dischargeLim = it }
+                            decoded.temp1C?.let { t1 = it }
+                            decoded.temp2C?.let { t2 = it }
+                            decoded.temp3C?.let { t3 = it }
+                        }
+                }
+
+                obdManager.executeCanCommand("7E3", "7EB", "21D0").getOrNull()?.let { raw ->
+                    ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "61D0", "7EB")
+                        ?.let { ToyotaHybridBatteryEngine.decodeGen2_21D0(it) }
+                        ?.let { decoded ->
+                            anyFresh = true
+                            if (decoded.blockResistancesMohm.isNotEmpty()) {
+                                resistances = decoded.blockResistancesMohm
+                            }
+                        }
+                }
+
+                if (!anyFresh) return null
+                ToyotaHybridBatteryEngine.buildSnapshot(
+                    generation = generation,
+                    blockVoltages = voltages,
+                    blockResistancesMohm = resistances,
+                    socPercent = soc,
+                    hvCurrentAmps = current,
+                    intakeAirTempC = intake,
+                    temp1C = t1,
+                    temp2C = t2,
+                    temp3C = t3,
+                    fanSpeedMode = fanLevel,
+                    fanMotorVoltageV = fanVolts,
+                    chargeLimitKw = chargeLim,
+                    dischargeLimitKw = dischargeLim,
+                    dtcHighlightedBlocks = dtcBlocks,
+                    spec = spec
+                )
+            }
+
+            ToyotaHybridGeneration.GEN3_ZVW30_CT200H,
+            ToyotaHybridGeneration.GEN4_CAMRY_RAV4 -> {
+                var voltages = previous?.blocks?.map { it.voltageV }.orEmpty()
+                var resistances = previous?.blocks?.mapNotNull { it.internalResistanceMohm }.orEmpty()
+                var soc = previous?.socPercent
+                var current = previous?.hvCurrentAmps
+                var intake = previous?.intakeAirTempC
+                var t1 = previous?.temp1C
+                var t2 = previous?.temp2C
+                var t3 = previous?.temp3C
+                var fanLevel = previous?.fanSpeedMode
+                var chargeLim = previous?.chargeLimitKw
+                var dischargeLim = previous?.dischargeLimitKw
+                var anyFresh = false
+
+                obdManager.executeCanCommand("7E2", "7EA", "2181").getOrNull()?.let { raw ->
+                    ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "6181", "7EA")
+                        ?.let { ToyotaHybridBatteryEngine.decodeGen34_2181(it, generation.maxBlockCount) }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let { decoded ->
+                            anyFresh = true
+                            voltages = decoded
+                        }
+                }
+
+                obdManager.executeCanCommand("7E2", "7EA", "2187").getOrNull()?.let { raw ->
+                    ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "6187", "7EA")
+                        ?.let { ToyotaHybridBatteryEngine.decodeGen34_2187(it) }
+                        ?.let { decoded ->
+                            anyFresh = true
+                            decoded.intakeAirTempC?.let { intake = it }
+                            decoded.temp1C?.let { t1 = it }
+                            decoded.temp2C?.let { t2 = it }
+                            decoded.temp3C?.let { t3 = it }
+                        }
+                }
+
+                obdManager.executeCanCommand("7E2", "7EA", "2195").getOrNull()?.let { raw ->
+                    ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "6195", "7EA")
+                        ?.let { ToyotaHybridBatteryEngine.decodeGen34_2195(it, voltages.size.coerceAtLeast(generation.defaultBlockCount)) }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let { decoded ->
+                            anyFresh = true
+                            resistances = decoded
+                        }
+                }
+
+                // Some RAV4 Hybrid Gen 4 calibrations report internal resistances on 7E3 Mode 21D0
+                if (generation == ToyotaHybridGeneration.GEN4_CAMRY_RAV4 && resistances.isEmpty()) {
+                    obdManager.executeCanCommand("7E3", "7EB", "21D0").getOrNull()?.let { raw ->
+                        ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "61D0", "7EB")
+                            ?.let { ToyotaHybridBatteryEngine.decodeGen2_21D0(it) }
+                            ?.takeIf { it.blockResistancesMohm.isNotEmpty() }
+                            ?.let { decoded ->
+                                anyFresh = true
+                                resistances = decoded.blockResistancesMohm
+                            }
+                    }
+                }
+
+                obdManager.executeCanCommand("7E2", "7EA", "2198").getOrNull()?.let { raw ->
+                    ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "6198", "7EA")
+                        ?.let { ToyotaHybridBatteryEngine.decodeGen34_2198(it) }
+                        ?.let { decoded ->
+                            anyFresh = true
+                            current = decoded.hvCurrentAmps
+                            decoded.chargeLimitKw?.let { chargeLim = it }
+                            decoded.dischargeLimitKw?.let { dischargeLim = it }
+                        }
+                }
+
+                obdManager.executeCanCommand("7E2", "7EA", "2101").getOrNull()?.let { raw ->
+                    ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "6101", "7EA")
+                        ?.let { ToyotaHybridBatteryEngine.decodeGen34_2101(it) }
+                        ?.let { decoded ->
+                            anyFresh = true
+                            soc = decoded
+                        }
+                }
+
+                obdManager.executeCanCommand("7E2", "7EA", "219B").getOrNull()?.let { raw ->
+                    ToyotaHybridBatteryEngine.reassembleIsoTpPayload(raw, "619B", "7EA")
+                        ?.let { ToyotaHybridBatteryEngine.decodeGen34_219B(it) }
+                        ?.let { decoded ->
+                            anyFresh = true
+                            fanLevel = decoded
+                        }
+                }
+
+                if (!anyFresh) return null
+                ToyotaHybridBatteryEngine.buildSnapshot(
+                    generation = generation,
+                    blockVoltages = voltages,
+                    blockResistancesMohm = resistances,
+                    socPercent = soc,
+                    hvCurrentAmps = current,
+                    intakeAirTempC = intake,
+                    temp1C = t1,
+                    temp2C = t2,
+                    temp3C = t3,
+                    fanSpeedMode = fanLevel,
+                    chargeLimitKw = chargeLim,
+                    dischargeLimitKw = dischargeLim,
+                    dtcHighlightedBlocks = dtcBlocks,
+                    spec = spec
+                )
+            }
+        }
+    }
+
+    private fun collectHighlightedHybridDtcBlocks(
+        vehicle: VehicleEntity?,
+        spec: com.example.data.obd.ToyotaHybridPidSpec
+    ): Map<Int, String> {
+        val codes = LinkedHashSet<String>()
+        codes.addAll(obdState.value.lastReadStoredCodes)
+        codes.addAll(obdState.value.lastReadPendingCodes)
+        val draft = _scannerDraft.value
+        codes.addAll(TeslaAlertsKnowledgeBase.extractDiagnosticCodes("${draft.manualCodes} ${draft.userNotes}"))
+        if (vehicle != null && vehicle.id > 0L) {
+            allScans.value
+                .firstOrNull { it.vehicleId == vehicle.id }
+                ?.let { latest ->
+                    codes.addAll(TeslaAlertsKnowledgeBase.extractDiagnosticCodes(latest.manualCodes))
+                    runCatching { DiagnosticJsonCodec.decodeAnalysis(latest.analysisJson).detectedCodes }
+                        .getOrDefault(emptyList())
+                        .forEach { codes.add(it) }
+                }
+        }
+        return ToyotaHybridBatteryEngine.resolveHighlightedDtcBlocks(codes, spec)
+    }
+
+    private fun stopHybridJobsInternal() {
+        hybridPollingJob?.cancel()
+        hybridPollingJob = null
+        hybridKeepAliveJob?.cancel()
+        hybridKeepAliveJob = null
+        hybridFanControlJob?.cancel()
+        hybridFanControlJob = null
     }
 
     companion object {

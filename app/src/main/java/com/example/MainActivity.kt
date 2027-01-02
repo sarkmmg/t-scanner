@@ -75,6 +75,7 @@ import com.example.ui.components.PermissionsOnboardingDialog
 import com.example.ui.components.TScannerLogoMark
 import com.example.ui.components.WhatsNewDialog
 import com.example.ui.screens.GarageScreen
+import com.example.ui.screens.HybridBatteryTestScreen
 import com.example.ui.screens.ScannerScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.BorderSubtle
@@ -134,6 +135,8 @@ fun TScannerRootApp(
     val isManagingDatabases by viewModel.isManagingDatabases.collectAsStateWithLifecycle()
     val obdState by viewModel.obdState.collectAsStateWithLifecycle()
     val pairedBluetoothDevices by viewModel.pairedBluetoothDevices.collectAsStateWithLifecycle()
+    val hybridTestVehicle by viewModel.hybridTestVehicle.collectAsStateWithLifecycle()
+    val hybridTestState by viewModel.hybridTestState.collectAsStateWithLifecycle()
 
     val resolveVisualGuide = remember(isAlertsDbLoaded, activeVehicle) {
         { codes: List<String> -> viewModel.resolveVisualGuideForCodes(codes, activeVehicle) }
@@ -342,7 +345,27 @@ fun TScannerRootApp(
                 }
 
                 Box(modifier = Modifier.weight(1f)) {
-                    when (selectedTab) {
+                    val activeHybridVehicle = hybridTestVehicle
+                    if (activeHybridVehicle != null) {
+                        HybridBatteryTestScreen(
+                            vehicle = activeHybridVehicle,
+                            state = hybridTestState,
+                            settings = settings,
+                            obdState = obdState,
+                            pairedBluetoothDevices = pairedBluetoothDevices,
+                            onBack = viewModel::closeHybridBatteryTest,
+                            onSelectGeneration = viewModel::selectHybridGeneration,
+                            onStartPolling = viewModel::startHybridLivePolling,
+                            onStopPolling = viewModel::stopHybridLivePolling,
+                            onSetFanOverride = viewModel::setHybridFanOverride,
+                            onSaveSnapshot = viewModel::saveHybridSnapshotToHistory,
+                            onRefreshBluetoothDevices = viewModel::refreshPairedBluetoothDevices,
+                            onConnectObdDevice = viewModel::connectToObdDevice,
+                            onConnectSavedObdAdapter = viewModel::connectToSavedObdAdapter,
+                            onDisconnectObdAdapter = viewModel::disconnectObdAdapter,
+                            onPermissionMessage = viewModel::postMessage
+                        )
+                    } else when (selectedTab) {
                         AppTab.SCANNER -> ScannerScreen(
                             vehicles = vehicles,
                             activeVehicle = activeVehicle,
@@ -384,7 +407,8 @@ fun TScannerRootApp(
                             onConnectSavedObdAdapter = viewModel::connectToSavedObdAdapter,
                             onDisconnectObdAdapter = viewModel::disconnectObdAdapter,
                             onReadObdDtcs = viewModel::readObdDtcCodes,
-                            onClearObdDtcs = viewModel::clearObdDtcCodes
+                            onClearObdDtcs = viewModel::clearObdDtcCodes,
+                            onOpenHybridBatteryTest = viewModel::openHybridBatteryTest
                         )
 
                         AppTab.GARAGE -> GarageScreen(
@@ -417,7 +441,8 @@ fun TScannerRootApp(
                             onSaveVehicle = viewModel::saveVehicleFromEditor,
                             onDeleteVehicle = viewModel::deleteVehicle,
                             onUnignoreCode = viewModel::unignoreBenignCode,
-                            resolveVisualGuideForVehicle = resolveVisualGuideForVehicle
+                            resolveVisualGuideForVehicle = resolveVisualGuideForVehicle,
+                            onOpenHybridBatteryTest = viewModel::openHybridBatteryTest
                         )
 
                         AppTab.SETTINGS -> SettingsScreen(

@@ -1,0 +1,2193 @@
+{
+  "metadata": {
+    "name": "Toyota / Lexus Hybrid HV Battery PID & ELM327 Specification",
+    "version": "1.0.0",
+    "target_integration": "Android Kotlin (ObdBluetoothManager.kt)",
+    "protocol": "ISO 15765-4 CAN (11-bit ID, 500 kbit/s) + ISO 15765-2 (ISO-TP Multi-Frame)",
+    "indexing_note": "All byte_offsets are 0-based indices into the reassembled ISO-TP payload AFTER stripping the positive response header (e.g., 61 CE, 61 81, 61 D0, 61 87, etc.). Values are unsigned bytes (0..255: rawByte.toInt() and 0xFF).",
+    "sources": [
+      "Toyota Gen 2 Prius PIDs (NHW20): https://seandippold.com/2017/10/25/determining-health-prius-hybrid-battery/",
+      "Toyota Gen 2 Prius PID table PDF: https://www.oguchi-rd.com/Accomplishment/Automobile/07%20Toyota%20Prius/Parameter%20IDs/Toyota%20Gen%202%20Prius%20PIDs.pdf",
+      "Lexus CT200h / Prius Gen 3 verified BLE ELM327 implementation: https://cammisa.dev/en/blog/hv-battery-ios/",
+      "Toyota RAV4 Hybrid DBC reference: https://canlogger.csselectronics.com/tools/vehicle-dbc/?car=toyota-rav4-hybrid"
+    ]
+  },
+  "elm327_init": {
+    "common_at_commands": [
+      {
+        "cmd": "ATZ",
+        "purpose": "Full reset (or ATWS for warm restart)"
+      },
+      {
+        "cmd": "ATE0",
+        "purpose": "Disable command echo"
+      },
+      {
+        "cmd": "ATL0",
+        "purpose": "Disable linefeeds"
+      },
+      {
+        "cmd": "ATS0",
+        "purpose": "Disable spaces in hex responses for easier parsing"
+      },
+      {
+        "cmd": "ATH1",
+        "purpose": "Show CAN response headers (e.g., 7EA / 7EB)"
+      },
+      {
+        "cmd": "ATCAF1",
+        "purpose": "Enable automatic CAN formatting & ISO-TP flow control"
+      },
+      {
+        "cmd": "ATAT1",
+        "purpose": "Adaptive timing auto-adjust"
+      },
+      {
+        "cmd": "ATSP6",
+        "purpose": "Force ISO 15765-4 CAN 11-bit 500 kbit/s"
+      }
+    ],
+    "keep_alive": {
+      "command": "3E00",
+      "interval_ms": 2500,
+      "note": "UDS TesterPresent keeps the Toyota HV ECU diagnostic session active."
+    },
+    "concurrency_rule": "Execute one full command exchange (ATSH -> ATCRA -> request -> read until '>') sequentially using a Mutex/Channel queue in Kotlin."
+  },
+  "formulas": {
+    "delta_voltage": {
+      "equation": "deltaV = max(blockVoltages) - min(blockVoltages)",
+      "unit": "V",
+      "recommended_measurement_condition": "Measure both at rest (ICE off, steady SOC) and under load (acceleration or reverse with brake held, ~15–30 A discharge) to catch weak sagging blocks."
+    },
+    "pack_voltage_from_blocks": {
+      "equation": "packV = sum(blockVoltages)",
+      "unit": "V"
+    },
+    "hv_power_kw": {
+      "equation": "powerKw = (packV * currentAmps) / 1000.0",
+      "unit": "kW"
+    },
+    "gen3_temp_celsius": {
+      "equation": "tempC = ((256 * A + B) * 255.9) / 65535.0 - 50.0",
+      "approximation": "A - 50.0 (DO NOT use A - 40.0 — that reads 10°C too high!)",
+      "unit": "°C"
+    },
+    "current_sign_convention": {
+      "toyota_native": "positive (+) = discharge, negative (-) = charge / regen",
+      "ui_friendly_inverted": "multiply by -1.0 if displaying positive (+) as charging/regen"
+    }
+  },
+  "thresholds": {
+    "delta_voltage_v": {
+      "healthy_max": 0.2,
+      "fair_max": 0.35,
+      "warning_max": 0.6,
+      "critical_min": 0.8,
+      "p0a80_trigger_typical": 1.2,
+      "efficiency_scale_reference": [
+        {
+          "delta_v": 0.2,
+          "approx_health_pct": 100
+        },
+        {
+          "delta_v": 0.45,
+          "approx_health_pct": 75
+        },
+        {
+          "delta_v": 0.7,
+          "approx_health_pct": 50
+        },
+        {
+          "delta_v": 0.95,
+          "approx_health_pct": 25
+        },
+        {
+          "delta_v": 1.2,
+          "approx_health_pct": 0
+        }
+      ]
+    },
+    "block_internal_resistance_mohm": {
+      "nimh_healthy_max": 25,
+      "nimh_fair_max": 35,
+      "nimh_warning_max": 50,
+      "nimh_critical_min": 60,
+      "imbalance_delta_warning": 8,
+      "note": "Compare blocks against each other; even if all blocks are 22–24 mOhm, one block at 35+ mOhm indicates degradation."
+    },
+    "battery_temperature_c": {
+      "optimal_min": 15,
+      "optimal_max": 35,
+      "warm_warning": 40,
+      "hot_critical": 46,
+      "overheat_danger": 52,
+      "recommended_fan_safety_curve": [
+        {
+          "temp_c_ge": 36,
+          "min_fan_speed": 1
+        },
+        {
+          "temp_c_ge": 39,
+          "min_fan_speed": 2
+        },
+        {
+          "temp_c_ge": 42,
+          "min_fan_speed": 3
+        },
+        {
+          "temp_c_ge": 44,
+          "min_fan_speed": 4
+        },
+        {
+          "temp_c_ge": 46,
+          "min_fan_speed": 5
+        },
+        {
+          "temp_c_ge": 48,
+          "min_fan_speed": 6
+        }
+      ],
+      "hysteresis_c": 2.0
+    },
+    "soc_percent": {
+      "normal_operating_min": 40.0,
+      "normal_operating_max": 80.0,
+      "low_warning": 35.0,
+      "critical_low": 20.0
+    },
+    "plausible_bounds_validation": {
+      "nimh_block_v": {
+        "min": 5.0,
+        "max": 25.0
+      },
+      "li_ion_block_v": {
+        "min": 2.0,
+        "max": 5.0
+      },
+      "aux_12v_v": {
+        "min": 0.0,
+        "max": 20.0
+      },
+      "pack_total_v": {
+        "min": 100.0,
+        "max": 400.0
+      }
+    }
+  },
+  "generations": [
+    {
+      "id": "prius_gen2_nhw20",
+      "name": "Toyota Prius Gen 2 (NHW20, 2004–2009)",
+      "chemistry": "NiMH",
+      "module_layout": "28 modules (14 blocks × 2 modules, nominal ~14.4 V/block, ~201.6 V pack)",
+      "block_count": 14,
+      "verified_status": "verified",
+      "can_headers": {
+        "hv_battery_ecu": {
+          "tx": "7E3",
+          "rx": "7EB",
+          "at_commands": [
+            "ATSH7E3",
+            "ATCRA7EB"
+          ]
+        },
+        "hv_control_ecu": {
+          "tx": "7E2",
+          "rx": "7EA",
+          "at_commands": [
+            "ATSH7E2",
+            "ATCRA7EA"
+          ]
+        }
+      },
+      "pids": {
+        "soc_and_current_and_blocks": {
+          "header": "7E3",
+          "request": "21CE",
+          "expected_response_prefix": "61CE",
+          "multi_frame": true,
+          "fields": {
+            "soc_percent": {
+              "byte_offsets": [
+                0
+              ],
+              "torque_letter": "A",
+              "formula": "0.5 * A",
+              "kotlin_expr": "data[0] * 0.5",
+              "unit": "%"
+            },
+            "hv_current_amps": {
+              "byte_offsets": [
+                1,
+                2
+              ],
+              "torque_letters": [
+                "B",
+                "C"
+              ],
+              "formula": "(256 * A + B) / 100.0 - 327.68",
+              "kotlin_expr": "((data[1] * 256 + data[2]) / 100.0) - 327.68",
+              "unit": "A",
+              "sign_convention": "positive = discharge, negative = charge"
+            },
+            "block_voltages": [
+              {
+                "block": 1,
+                "name": "V01",
+                "byte_offsets": [
+                  3,
+                  4
+                ],
+                "torque_letters": [
+                  "D",
+                  "E"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[3] * 256 + data[4]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 2,
+                "name": "V02",
+                "byte_offsets": [
+                  5,
+                  6
+                ],
+                "torque_letters": [
+                  "F",
+                  "G"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[5] * 256 + data[6]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 3,
+                "name": "V03",
+                "byte_offsets": [
+                  7,
+                  8
+                ],
+                "torque_letters": [
+                  "H",
+                  "I"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[7] * 256 + data[8]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 4,
+                "name": "V04",
+                "byte_offsets": [
+                  9,
+                  10
+                ],
+                "torque_letters": [
+                  "J",
+                  "K"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[9] * 256 + data[10]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 5,
+                "name": "V05",
+                "byte_offsets": [
+                  11,
+                  12
+                ],
+                "torque_letters": [
+                  "L",
+                  "M"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[11] * 256 + data[12]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 6,
+                "name": "V06",
+                "byte_offsets": [
+                  13,
+                  14
+                ],
+                "torque_letters": [
+                  "N",
+                  "O"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[13] * 256 + data[14]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 7,
+                "name": "V07",
+                "byte_offsets": [
+                  15,
+                  16
+                ],
+                "torque_letters": [
+                  "P",
+                  "Q"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[15] * 256 + data[16]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 8,
+                "name": "V08",
+                "byte_offsets": [
+                  17,
+                  18
+                ],
+                "torque_letters": [
+                  "R",
+                  "S"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[17] * 256 + data[18]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 9,
+                "name": "V09",
+                "byte_offsets": [
+                  19,
+                  20
+                ],
+                "torque_letters": [
+                  "T",
+                  "U"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[19] * 256 + data[20]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 10,
+                "name": "V10",
+                "byte_offsets": [
+                  21,
+                  22
+                ],
+                "torque_letters": [
+                  "V",
+                  "W"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[21] * 256 + data[22]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 11,
+                "name": "V11",
+                "byte_offsets": [
+                  23,
+                  24
+                ],
+                "torque_letters": [
+                  "X",
+                  "Y"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[23] * 256 + data[24]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 12,
+                "name": "V12",
+                "byte_offsets": [
+                  25,
+                  26
+                ],
+                "torque_letters": [
+                  "Z",
+                  "AA"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[25] * 256 + data[26]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 13,
+                "name": "V13",
+                "byte_offsets": [
+                  27,
+                  28
+                ],
+                "torque_letters": [
+                  "AB",
+                  "AC"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[27] * 256 + data[28]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              },
+              {
+                "block": 14,
+                "name": "V14",
+                "byte_offsets": [
+                  29,
+                  30
+                ],
+                "torque_letters": [
+                  "AD",
+                  "AE"
+                ],
+                "formula": "(256 * A + B) / 100.0 - 327.68",
+                "kotlin_expr": "((data[29] * 256 + data[30]) / 100.0) - 327.68",
+                "unit": "V",
+                "min": 0.0,
+                "max": 20.0
+              }
+            ]
+          }
+        },
+        "power_limits_temps_and_fan_voltage": {
+          "header": "7E3",
+          "request": "21CF",
+          "expected_response_prefix": "61CF",
+          "multi_frame": true,
+          "fields": {
+            "fan_motor_voltage_v": {
+              "byte_offsets": [
+                2
+              ],
+              "torque_letter": "C",
+              "formula": "0.2 * A - 25.6",
+              "kotlin_expr": "(data[2] * 0.2) - 25.6",
+              "unit": "V"
+            },
+            "charge_limit_kw": {
+              "byte_offsets": [
+                4
+              ],
+              "torque_letter": "E",
+              "formula": "A - 64",
+              "kotlin_expr": "(data[4] - 64).toDouble()",
+              "unit": "kW"
+            },
+            "discharge_limit_kw": {
+              "byte_offsets": [
+                5
+              ],
+              "torque_letter": "F",
+              "formula": "A - 64",
+              "kotlin_expr": "(data[5] - 64).toDouble()",
+              "unit": "kW"
+            },
+            "intake_air_temp_c": {
+              "byte_offsets": [
+                0,
+                1
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C",
+              "note": "Exact probe byte offsets on NHW20 21CF may vary slightly by ECU calibration; validate against ambient temp."
+            },
+            "battery_temps_c": {
+              "names": [
+                "Temp1",
+                "Temp2",
+                "Temp3"
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C",
+              "note": "3 thermistors inside pack (left/center/right)."
+            }
+          }
+        },
+        "internal_resistance_and_extremes": {
+          "header": "7E3",
+          "request": "21D0",
+          "expected_response_prefix": "61D0",
+          "multi_frame": true,
+          "fields": {
+            "time_batt_low_sec": {
+              "byte_offsets": [
+                1,
+                2
+              ],
+              "formula": "256 * A + B",
+              "unit": "s"
+            },
+            "time_dc_inhibit_sec": {
+              "byte_offsets": [
+                3,
+                4
+              ],
+              "formula": "256 * A + B",
+              "unit": "s"
+            },
+            "time_batt_high_sec": {
+              "byte_offsets": [
+                5,
+                6
+              ],
+              "formula": "256 * A + B",
+              "unit": "s"
+            },
+            "time_hot_temp_sec": {
+              "byte_offsets": [
+                7,
+                8
+              ],
+              "formula": "256 * A + B",
+              "unit": "s"
+            },
+            "min_block_voltage_v": {
+              "byte_offsets": [
+                9,
+                10
+              ],
+              "torque_letters": [
+                "J",
+                "K"
+              ],
+              "formula": "(256 * A + B) / 100.0 - 327.68",
+              "unit": "V"
+            },
+            "min_block_index_0based": {
+              "byte_offsets": [
+                11
+              ],
+              "torque_letter": "L",
+              "formula": "A + 1 (for 1..14 UI)"
+            },
+            "max_block_voltage_v": {
+              "byte_offsets": [
+                12,
+                13
+              ],
+              "torque_letters": [
+                "M",
+                "N"
+              ],
+              "formula": "(256 * A + B) / 100.0 - 327.68",
+              "unit": "V"
+            },
+            "max_block_index_0based": {
+              "byte_offsets": [
+                14
+              ],
+              "torque_letter": "O",
+              "formula": "A + 1 (for 1..14 UI)"
+            },
+            "block_internal_resistances": [
+              {
+                "block": 1,
+                "name": "R01",
+                "byte_offsets": [
+                  15
+                ],
+                "torque_letters": [
+                  "P"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[15].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 2,
+                "name": "R02",
+                "byte_offsets": [
+                  16
+                ],
+                "torque_letters": [
+                  "Q"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[16].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 3,
+                "name": "R03",
+                "byte_offsets": [
+                  17
+                ],
+                "torque_letters": [
+                  "R"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[17].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 4,
+                "name": "R04",
+                "byte_offsets": [
+                  18
+                ],
+                "torque_letters": [
+                  "S"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[18].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 5,
+                "name": "R05",
+                "byte_offsets": [
+                  19
+                ],
+                "torque_letters": [
+                  "T"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[19].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 6,
+                "name": "R06",
+                "byte_offsets": [
+                  20
+                ],
+                "torque_letters": [
+                  "U"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[20].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 7,
+                "name": "R07",
+                "byte_offsets": [
+                  21
+                ],
+                "torque_letters": [
+                  "V"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[21].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 8,
+                "name": "R08",
+                "byte_offsets": [
+                  22
+                ],
+                "torque_letters": [
+                  "W"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[22].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 9,
+                "name": "R09",
+                "byte_offsets": [
+                  23
+                ],
+                "torque_letters": [
+                  "X"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[23].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 10,
+                "name": "R10",
+                "byte_offsets": [
+                  24
+                ],
+                "torque_letters": [
+                  "Y"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[24].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 11,
+                "name": "R11",
+                "byte_offsets": [
+                  25
+                ],
+                "torque_letters": [
+                  "Z"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[25].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 12,
+                "name": "R12",
+                "byte_offsets": [
+                  26
+                ],
+                "torque_letters": [
+                  "AA"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[26].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 13,
+                "name": "R13",
+                "byte_offsets": [
+                  27
+                ],
+                "torque_letters": [
+                  "AB"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[27].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 14,
+                "name": "R14",
+                "byte_offsets": [
+                  28
+                ],
+                "torque_letters": [
+                  "AC"
+                ],
+                "formula_ohm": "0.001 * A",
+                "formula_mohm": "A",
+                "kotlin_expr_mohm": "data[28].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              }
+            ]
+          }
+        },
+        "hv_ecu_soc_backup": {
+          "header": "7E2",
+          "request": "21C3",
+          "expected_response_prefix": "61C3",
+          "fields": {
+            "soc_percent": {
+              "byte_offsets": [
+                18
+              ],
+              "torque_letter": "S",
+              "formula": "0.392 * A",
+              "unit": "%"
+            }
+          }
+        },
+        "boost_voltages": {
+          "header": "7E2",
+          "request": "21C4",
+          "expected_response_prefix": "61C4",
+          "fields": {
+            "vl_before_boost_v": {
+              "byte_offsets": [
+                3
+              ],
+              "torque_letter": "D",
+              "formula": "2.0 * A",
+              "unit": "V"
+            },
+            "vh_after_boost_v": {
+              "byte_offsets": [
+                4
+              ],
+              "torque_letter": "E",
+              "formula": "2.0 * A",
+              "unit": "V"
+            }
+          }
+        }
+      },
+      "fan_control": {
+        "supported": true,
+        "header": "7E3",
+        "command_format": "308106XX (XX = 00 auto/stop, 01..06 fan speed level)",
+        "repeat_interval_ms": 1500,
+        "ecu_auto_revert_ms": 2000,
+        "note": "Use active control cautiously; verify positive response (70 81) before displaying speed as active."
+      }
+    },
+    {
+      "id": "prius_gen3_zvw30_ct200h",
+      "name": "Toyota Prius Gen 3 (ZVW30, 2010–2015) & Lexus CT200h",
+      "chemistry": "NiMH",
+      "module_layout": "28 modules (14 blocks × 2 modules, nominal ~14.4 V/block, ~201.6 V pack)",
+      "block_count": 14,
+      "verified_status": "verified_on_hardware_ct200h",
+      "can_headers": {
+        "hv_ecu": {
+          "tx": "7E2",
+          "rx": "7EA",
+          "at_commands": [
+            "ATSH7E2",
+            "ATCRA7EA"
+          ]
+        }
+      },
+      "pids": {
+        "block_voltages": {
+          "header": "7E2",
+          "request": "2181",
+          "expected_response_prefix": "6181",
+          "multi_frame": true,
+          "fields": {
+            "block_voltages": [
+              {
+                "block": 1,
+                "name": "V01",
+                "byte_offsets": [
+                  0,
+                  1
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[0] * 256 + data[1]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 2,
+                "name": "V02",
+                "byte_offsets": [
+                  2,
+                  3
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[2] * 256 + data[3]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 3,
+                "name": "V03",
+                "byte_offsets": [
+                  4,
+                  5
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[4] * 256 + data[5]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 4,
+                "name": "V04",
+                "byte_offsets": [
+                  6,
+                  7
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[6] * 256 + data[7]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 5,
+                "name": "V05",
+                "byte_offsets": [
+                  8,
+                  9
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[8] * 256 + data[9]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 6,
+                "name": "V06",
+                "byte_offsets": [
+                  10,
+                  11
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[10] * 256 + data[11]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 7,
+                "name": "V07",
+                "byte_offsets": [
+                  12,
+                  13
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[12] * 256 + data[13]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 8,
+                "name": "V08",
+                "byte_offsets": [
+                  14,
+                  15
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[14] * 256 + data[15]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 9,
+                "name": "V09",
+                "byte_offsets": [
+                  16,
+                  17
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[16] * 256 + data[17]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 10,
+                "name": "V10",
+                "byte_offsets": [
+                  18,
+                  19
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[18] * 256 + data[19]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 11,
+                "name": "V11",
+                "byte_offsets": [
+                  20,
+                  21
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[20] * 256 + data[21]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 12,
+                "name": "V12",
+                "byte_offsets": [
+                  22,
+                  23
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[22] * 256 + data[23]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 13,
+                "name": "V13",
+                "byte_offsets": [
+                  24,
+                  25
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[24] * 256 + data[25]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 14,
+                "name": "V14",
+                "byte_offsets": [
+                  26,
+                  27
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[26] * 256 + data[27]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              }
+            ],
+            "aux_12v_battery_v": {
+              "note": "Present at tail of 2181 payload after the 14 blocks (check response length per ECU revision)."
+            }
+          }
+        },
+        "temperatures": {
+          "header": "7E2",
+          "request": "2187",
+          "expected_response_prefix": "6187",
+          "multi_frame": true,
+          "fields": {
+            "intake_air_temp_c": {
+              "byte_offsets": [
+                0,
+                1
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "kotlin_expr": "((data[0] * 256 + data[1]) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C"
+            },
+            "temp_1_c": {
+              "byte_offsets": [
+                2,
+                3
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "kotlin_expr": "((data[2] * 256 + data[3]) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C"
+            },
+            "temp_2_c": {
+              "byte_offsets": [
+                4,
+                5
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "kotlin_expr": "((data[4] * 256 + data[5]) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C"
+            },
+            "temp_3_c": {
+              "byte_offsets": [
+                6,
+                7
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "kotlin_expr": "((data[6] * 256 + data[7]) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C"
+            }
+          },
+          "critical_warning": "Always subtract 50 (not 40!) on 16-bit 2187 temperature words; using A - 40 reads exactly 10°C too high."
+        },
+        "internal_resistance": {
+          "header": "7E2",
+          "request": "2195",
+          "expected_response_prefix": "6195",
+          "multi_frame": true,
+          "fields": {
+            "block_internal_resistances": [
+              {
+                "block": 1,
+                "name": "R01",
+                "byte_offsets": [
+                  0
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[0].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 2,
+                "name": "R02",
+                "byte_offsets": [
+                  1
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[1].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 3,
+                "name": "R03",
+                "byte_offsets": [
+                  2
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[2].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 4,
+                "name": "R04",
+                "byte_offsets": [
+                  3
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[3].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 5,
+                "name": "R05",
+                "byte_offsets": [
+                  4
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[4].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 6,
+                "name": "R06",
+                "byte_offsets": [
+                  5
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[5].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 7,
+                "name": "R07",
+                "byte_offsets": [
+                  6
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[6].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 8,
+                "name": "R08",
+                "byte_offsets": [
+                  7
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[7].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 9,
+                "name": "R09",
+                "byte_offsets": [
+                  8
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[8].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 10,
+                "name": "R10",
+                "byte_offsets": [
+                  9
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[9].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 11,
+                "name": "R11",
+                "byte_offsets": [
+                  10
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[10].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 12,
+                "name": "R12",
+                "byte_offsets": [
+                  11
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[11].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 13,
+                "name": "R13",
+                "byte_offsets": [
+                  12
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[12].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 14,
+                "name": "R14",
+                "byte_offsets": [
+                  13
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[13].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              }
+            ]
+          }
+        },
+        "current_and_power_limits": {
+          "header": "7E2",
+          "request": "2198",
+          "expected_response_prefix": "6198",
+          "multi_frame": true,
+          "fields": {
+            "hv_current_amps": {
+              "byte_offsets": [
+                0,
+                1
+              ],
+              "formula": "((256 * A + B) - 32768.0) / 100.0",
+              "kotlin_expr": "((data[0] * 256 + data[1]) - 32768.0) / 100.0",
+              "unit": "A",
+              "sign_convention": "positive = discharge, negative = charge"
+            },
+            "charge_limit_kw": {
+              "byte_offsets": [
+                2
+              ],
+              "formula": "A * 0.5 - 64.0",
+              "kotlin_expr": "(data[2] * 0.5) - 64.0",
+              "unit": "kW"
+            },
+            "discharge_limit_kw": {
+              "byte_offsets": [
+                3
+              ],
+              "formula": "A * 0.5 - 64.0",
+              "kotlin_expr": "(data[3] * 0.5) - 64.0",
+              "unit": "kW"
+            }
+          }
+        },
+        "state_of_charge": {
+          "header": "7E2",
+          "request": "2101",
+          "expected_response_prefix": "6101",
+          "fields": {
+            "soc_percent": {
+              "byte_offsets": [
+                0
+              ],
+              "formula": "(A / 255.0) * 100.0",
+              "kotlin_expr": "(data[0] / 255.0) * 100.0",
+              "unit": "%"
+            }
+          }
+        },
+        "cooling_fan_status": {
+          "header": "7E2",
+          "request": "219B",
+          "expected_response_prefix": "619B",
+          "fields": {
+            "fan_speed_mode": {
+              "byte_offsets": [
+                0
+              ],
+              "formula": "A (range 0..6)",
+              "kotlin_expr": "data[0].coerceIn(0, 6)",
+              "unit": "level (0-6)"
+            }
+          }
+        }
+      },
+      "fan_control": {
+        "supported": true,
+        "header": "7E2",
+        "commands": {
+          "auto": "30810600",
+          "speed_1": "30810601",
+          "speed_2": "30810602",
+          "speed_3": "30810603",
+          "speed_4": "30810604",
+          "speed_5": "30810605",
+          "speed_6": "30810606"
+        },
+        "repeat_interval_ms": 1500,
+        "ecu_auto_revert_ms": 2000,
+        "safety_note": "ECU automatically reverts to automatic control ~2s after commands stop. Always enforce the temperature safety curve (never command lower than ECU/safety curve)."
+      }
+    },
+    {
+      "id": "prius_gen4_rav4_camry_hybrid",
+      "name": "Toyota Prius Gen 4 (ZVW50, 2016+), RAV4 Hybrid & Camry Hybrid",
+      "chemistry": "NiMH (14–17 blocks) or Li-Ion (variant-dependent)",
+      "module_layout": "NiMH: 14 blocks (Prius Gen 4 AWD-e) or 17 blocks (Camry XV50/XV70 & RAV4 Hybrid); Li-Ion: Prius Gen 4 Eco/Two-Four (56 cells grouped)",
+      "block_count_variants": {
+        "prius_gen4_nimh": 14,
+        "camry_rav4_hybrid_nimh": 17,
+        "prius_gen4_li_ion": "variant-specific (validate frame length on 2181/22xxxx)"
+      },
+      "verified_status": "community_documented_validate_raw_frames",
+      "can_headers": {
+        "hv_ecu_primary": {
+          "tx": "7E2",
+          "rx": "7EA",
+          "at_commands": [
+            "ATSH7E2",
+            "ATCRA7EA"
+          ]
+        },
+        "hv_battery_ecu_alt": {
+          "tx": "7E3",
+          "rx": "7EB",
+          "at_commands": [
+            "ATSH7E3",
+            "ATCRA7EB"
+          ]
+        },
+        "body_alt_rav4_dbc": {
+          "tx": "747",
+          "rx": "74F",
+          "note": "Used on some TNGA RAV4 Hybrid calibrations for Mode 22 extended PIDs"
+        }
+      },
+      "pids": {
+        "block_voltages_nimh_17": {
+          "header": "7E2",
+          "request": "2181",
+          "expected_response_prefix": "6181",
+          "multi_frame": true,
+          "fields": {
+            "block_voltages": [
+              {
+                "block": 1,
+                "name": "V01",
+                "byte_offsets": [
+                  0,
+                  1
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[0] * 256 + data[1]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 2,
+                "name": "V02",
+                "byte_offsets": [
+                  2,
+                  3
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[2] * 256 + data[3]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 3,
+                "name": "V03",
+                "byte_offsets": [
+                  4,
+                  5
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[4] * 256 + data[5]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 4,
+                "name": "V04",
+                "byte_offsets": [
+                  6,
+                  7
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[6] * 256 + data[7]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 5,
+                "name": "V05",
+                "byte_offsets": [
+                  8,
+                  9
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[8] * 256 + data[9]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 6,
+                "name": "V06",
+                "byte_offsets": [
+                  10,
+                  11
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[10] * 256 + data[11]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 7,
+                "name": "V07",
+                "byte_offsets": [
+                  12,
+                  13
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[12] * 256 + data[13]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 8,
+                "name": "V08",
+                "byte_offsets": [
+                  14,
+                  15
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[14] * 256 + data[15]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 9,
+                "name": "V09",
+                "byte_offsets": [
+                  16,
+                  17
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[16] * 256 + data[17]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 10,
+                "name": "V10",
+                "byte_offsets": [
+                  18,
+                  19
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[18] * 256 + data[19]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 11,
+                "name": "V11",
+                "byte_offsets": [
+                  20,
+                  21
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[20] * 256 + data[21]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 12,
+                "name": "V12",
+                "byte_offsets": [
+                  22,
+                  23
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[22] * 256 + data[23]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 13,
+                "name": "V13",
+                "byte_offsets": [
+                  24,
+                  25
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[24] * 256 + data[25]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 14,
+                "name": "V14",
+                "byte_offsets": [
+                  26,
+                  27
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[26] * 256 + data[27]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 15,
+                "name": "V15",
+                "byte_offsets": [
+                  28,
+                  29
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[28] * 256 + data[29]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 16,
+                "name": "V16",
+                "byte_offsets": [
+                  30,
+                  31
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[30] * 256 + data[31]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              },
+              {
+                "block": 17,
+                "name": "V17",
+                "byte_offsets": [
+                  32,
+                  33
+                ],
+                "formula": "((256 * A + B) * 79.99) / 65535.0",
+                "formula_alt": "(256 * A + B) / 819.2",
+                "kotlin_expr": "((data[32] * 256 + data[33]) * 79.99) / 65535.0",
+                "unit": "V",
+                "min": 5.0,
+                "max": 25.0
+              }
+            ]
+          },
+          "note": "On 14-block NiMH trims read only V01..V14 based on actual ISO-TP payload byte count."
+        },
+        "temperatures": {
+          "header": "7E2",
+          "request": "2187",
+          "expected_response_prefix": "6187",
+          "multi_frame": true,
+          "fields": {
+            "intake_air_temp_c": {
+              "byte_offsets": [
+                0,
+                1
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C"
+            },
+            "temp_1_c": {
+              "byte_offsets": [
+                2,
+                3
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C"
+            },
+            "temp_2_c": {
+              "byte_offsets": [
+                4,
+                5
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C"
+            },
+            "temp_3_c": {
+              "byte_offsets": [
+                6,
+                7
+              ],
+              "formula": "((256 * A + B) * 255.9) / 65535.0 - 50.0",
+              "unit": "°C"
+            }
+          }
+        },
+        "internal_resistance_nimh": {
+          "header": "7E2",
+          "request": "2195",
+          "expected_response_prefix": "6195",
+          "multi_frame": true,
+          "fields": {
+            "block_internal_resistances": [
+              {
+                "block": 1,
+                "name": "R01",
+                "byte_offsets": [
+                  0
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[0].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 2,
+                "name": "R02",
+                "byte_offsets": [
+                  1
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[1].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 3,
+                "name": "R03",
+                "byte_offsets": [
+                  2
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[2].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 4,
+                "name": "R04",
+                "byte_offsets": [
+                  3
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[3].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 5,
+                "name": "R05",
+                "byte_offsets": [
+                  4
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[4].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 6,
+                "name": "R06",
+                "byte_offsets": [
+                  5
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[5].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 7,
+                "name": "R07",
+                "byte_offsets": [
+                  6
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[6].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 8,
+                "name": "R08",
+                "byte_offsets": [
+                  7
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[7].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 9,
+                "name": "R09",
+                "byte_offsets": [
+                  8
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[8].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 10,
+                "name": "R10",
+                "byte_offsets": [
+                  9
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[9].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 11,
+                "name": "R11",
+                "byte_offsets": [
+                  10
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[10].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 12,
+                "name": "R12",
+                "byte_offsets": [
+                  11
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[11].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 13,
+                "name": "R13",
+                "byte_offsets": [
+                  12
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[12].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 14,
+                "name": "R14",
+                "byte_offsets": [
+                  13
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[13].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 15,
+                "name": "R15",
+                "byte_offsets": [
+                  14
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[14].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 16,
+                "name": "R16",
+                "byte_offsets": [
+                  15
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[15].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              },
+              {
+                "block": 17,
+                "name": "R17",
+                "byte_offsets": [
+                  16
+                ],
+                "formula_mohm": "A",
+                "formula_ohm": "A * 0.001",
+                "kotlin_expr_mohm": "data[16].toDouble()",
+                "unit": "mOhm",
+                "min": 0,
+                "max": 255
+              }
+            ]
+          },
+          "note": "Some RAV4 Hybrid calibrations also report block internal resistance on 7E3 Mode 21D0 (1 byte per block in mOhm)."
+        },
+        "current_and_power_limits": {
+          "header": "7E2",
+          "request": "2198",
+          "expected_response_prefix": "6198",
+          "multi_frame": true,
+          "fields": {
+            "hv_current_amps": {
+              "byte_offsets": [
+                0,
+                1
+              ],
+              "formula": "((256 * A + B) - 32768.0) / 100.0",
+              "unit": "A"
+            },
+            "charge_limit_kw": {
+              "byte_offsets": [
+                2
+              ],
+              "formula": "A * 0.5 - 64.0",
+              "unit": "kW"
+            },
+            "discharge_limit_kw": {
+              "byte_offsets": [
+                3
+              ],
+              "formula": "A * 0.5 - 64.0",
+              "unit": "kW"
+            }
+          }
+        },
+        "state_of_charge": {
+          "header": "7E2",
+          "request": "2101",
+          "expected_response_prefix": "6101",
+          "fields": {
+            "soc_percent": {
+              "byte_offsets": [
+                0
+              ],
+              "formula": "(A / 255.0) * 100.0",
+              "unit": "%"
+            }
+          }
+        },
+        "cooling_fan_status": {
+          "header": "7E2",
+          "request": "219B",
+          "expected_response_prefix": "619B",
+          "fields": {
+            "fan_speed_mode": {
+              "byte_offsets": [
+                0
+              ],
+              "formula": "A (range 0..6)",
+              "unit": "level (0-6)"
+            }
+          }
+        },
+        "tnga_mode22_probe": {
+          "header": "747",
+          "request": "221819",
+          "expected_response_prefix": "621819",
+          "note": "Documented in RAV4 Hybrid DBC; use raw frame logging when adding new TNGA trims (2019+)."
+        }
+      },
+      "fan_control": {
+        "supported": false,
+        "reason": "TNGA calibrations differ on active fan control commands across trims; keep read-only until verified against raw captures for the target VIN."
+      }
+    }
+  ],
+  "block_dtc_map": {
+    "P3011": {
+      "block": 1,
+      "modules": [
+        1,
+        2
+      ],
+      "meaning": "Battery Block 1 Becomes Weak"
+    },
+    "P3012": {
+      "block": 2,
+      "modules": [
+        3,
+        4
+      ],
+      "meaning": "Battery Block 2 Becomes Weak"
+    },
+    "P3013": {
+      "block": 3,
+      "modules": [
+        5,
+        6
+      ],
+      "meaning": "Battery Block 3 Becomes Weak"
+    },
+    "P3014": {
+      "block": 4,
+      "modules": [
+        7,
+        8
+      ],
+      "meaning": "Battery Block 4 Becomes Weak"
+    },
+    "P3015": {
+      "block": 5,
+      "modules": [
+        9,
+        10
+      ],
+      "meaning": "Battery Block 5 Becomes Weak"
+    },
+    "P3016": {
+      "block": 6,
+      "modules": [
+        11,
+        12
+      ],
+      "meaning": "Battery Block 6 Becomes Weak"
+    },
+    "P3017": {
+      "block": 7,
+      "modules": [
+        13,
+        14
+      ],
+      "meaning": "Battery Block 7 Becomes Weak"
+    },
+    "P3018": {
+      "block": 8,
+      "modules": [
+        15,
+        16
+      ],
+      "meaning": "Battery Block 8 Becomes Weak"
+    },
+    "P3019": {
+      "block": 9,
+      "modules": [
+        17,
+        18
+      ],
+      "meaning": "Battery Block 9 Becomes Weak"
+    },
+    "P3020": {
+      "block": 10,
+      "modules": [
+        19,
+        20
+      ],
+      "meaning": "Battery Block 10 Becomes Weak"
+    },
+    "P3021": {
+      "block": 11,
+      "modules": [
+        21,
+        22
+      ],
+      "meaning": "Battery Block 11 Becomes Weak"
+    },
+    "P3022": {
+      "block": 12,
+      "modules": [
+        23,
+        24
+      ],
+      "meaning": "Battery Block 12 Becomes Weak"
+    },
+    "P3023": {
+      "block": 13,
+      "modules": [
+        25,
+        26
+      ],
+      "meaning": "Battery Block 13 Becomes Weak"
+    },
+    "P3024": {
+      "block": 14,
+      "modules": [
+        27,
+        28
+      ],
+      "meaning": "Battery Block 14 Becomes Weak"
+    },
+    "P3025": {
+      "block": 15,
+      "modules": [
+        29,
+        30
+      ],
+      "meaning": "Battery Block 15 Becomes Weak (Camry/RX/Highlander 15–17 block packs)"
+    },
+    "P3026": {
+      "block": 16,
+      "modules": [
+        31,
+        32
+      ],
+      "meaning": "Battery Block 16 Becomes Weak (Camry/RX/Highlander 16–17 block packs)"
+    },
+    "P3027": {
+      "block": 17,
+      "modules": [
+        33,
+        34
+      ],
+      "meaning": "Battery Block 17 Becomes Weak (Camry/RX/RAV4 17 block packs)"
+    }
+  }
+}

@@ -99,7 +99,8 @@ fun ScannerObdStatusBar(
     onDisconnect: () -> Unit,
     onReadDtcs: () -> Unit,
     onClearDtcs: () -> Unit,
-    onPermissionMessage: (String) -> Unit
+    onPermissionMessage: (String) -> Unit,
+    showDtcActions: Boolean = true
 ) {
     val context = LocalContext.current
     var showPickerDialog by remember { mutableStateOf(false) }
@@ -266,7 +267,7 @@ fun ScannerObdStatusBar(
         }
 
         // Connected Action Row: Read DTCs + Clear DTCs
-        AnimatedVisibility(visible = obdState.isConnected) {
+        AnimatedVisibility(visible = showDtcActions && obdState.isConnected) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
