@@ -34,7 +34,10 @@ data class AppSettings(
     val ttsSpeechSpeed: Float = AppConfig.DEFAULT_TTS_SPEED,
     val permissionsPrompted: Boolean = false,
     val externalDbFolderUri: String = "",
-    val externalDbFolderLabel: String = ""
+    val externalDbFolderLabel: String = "",
+    val savedObdDeviceName: String = "",
+    val savedObdDeviceAddress: String = "",
+    val obdAutoConnect: Boolean = true
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -55,6 +58,9 @@ class PreferencesRepository(private val context: Context) {
         val PERMISSIONS_PROMPTED = booleanPreferencesKey("tscanner_permissions_prompted")
         val EXTERNAL_DB_FOLDER_URI = stringPreferencesKey("tscanner_external_db_folder_uri")
         val EXTERNAL_DB_FOLDER_LABEL = stringPreferencesKey("tscanner_external_db_folder_label")
+        val SAVED_OBD_DEVICE_NAME = stringPreferencesKey("tscanner_saved_obd_device_name")
+        val SAVED_OBD_DEVICE_ADDRESS = stringPreferencesKey("tscanner_saved_obd_device_address")
+        val OBD_AUTO_CONNECT = booleanPreferencesKey("tscanner_obd_auto_connect")
     }
 
     val settingsFlow: Flow<AppSettings> = context.tScannerDataStore.data.map { prefs ->
@@ -89,7 +95,10 @@ class PreferencesRepository(private val context: Context) {
             ttsSpeechSpeed = speechSpeed,
             permissionsPrompted = prefs[Keys.PERMISSIONS_PROMPTED] ?: false,
             externalDbFolderUri = prefs[Keys.EXTERNAL_DB_FOLDER_URI].orEmpty(),
-            externalDbFolderLabel = prefs[Keys.EXTERNAL_DB_FOLDER_LABEL].orEmpty()
+            externalDbFolderLabel = prefs[Keys.EXTERNAL_DB_FOLDER_LABEL].orEmpty(),
+            savedObdDeviceName = prefs[Keys.SAVED_OBD_DEVICE_NAME].orEmpty(),
+            savedObdDeviceAddress = prefs[Keys.SAVED_OBD_DEVICE_ADDRESS].orEmpty(),
+            obdAutoConnect = prefs[Keys.OBD_AUTO_CONNECT] ?: true
         )
     }
 
@@ -174,6 +183,26 @@ class PreferencesRepository(private val context: Context) {
         context.tScannerDataStore.edit { prefs ->
             prefs[Keys.EXTERNAL_DB_FOLDER_URI] = ""
             prefs[Keys.EXTERNAL_DB_FOLDER_LABEL] = ""
+        }
+    }
+
+    suspend fun saveObdAdapter(name: String, address: String) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.SAVED_OBD_DEVICE_NAME] = name.trim()
+            prefs[Keys.SAVED_OBD_DEVICE_ADDRESS] = address.trim()
+        }
+    }
+
+    suspend fun clearObdAdapter() {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.SAVED_OBD_DEVICE_NAME] = ""
+            prefs[Keys.SAVED_OBD_DEVICE_ADDRESS] = ""
+        }
+    }
+
+    suspend fun saveObdAutoConnect(enabled: Boolean) {
+        context.tScannerDataStore.edit { prefs ->
+            prefs[Keys.OBD_AUTO_CONNECT] = enabled
         }
     }
 

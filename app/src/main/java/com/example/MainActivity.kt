@@ -132,6 +132,8 @@ fun TScannerRootApp(
     val isAlertsDbLoaded by viewModel.isAlertsDbLoaded.collectAsStateWithLifecycle()
     val loadedCodeDatabases by viewModel.loadedCodeDatabases.collectAsStateWithLifecycle()
     val isManagingDatabases by viewModel.isManagingDatabases.collectAsStateWithLifecycle()
+    val obdState by viewModel.obdState.collectAsStateWithLifecycle()
+    val pairedBluetoothDevices by viewModel.pairedBluetoothDevices.collectAsStateWithLifecycle()
 
     val resolveVisualGuide = remember(isAlertsDbLoaded, activeVehicle) {
         { codes: List<String> -> viewModel.resolveVisualGuideForCodes(codes, activeVehicle) }
@@ -374,7 +376,15 @@ fun TScannerRootApp(
                             onStopSpeaking = viewModel::stopSpeaking,
                             onVoiceError = viewModel::postMessage,
                             offlineLookup = offlineLookup,
-                            resolveVisualGuide = resolveVisualGuide
+                            resolveVisualGuide = resolveVisualGuide,
+                            obdState = obdState,
+                            pairedBluetoothDevices = pairedBluetoothDevices,
+                            onRefreshBluetoothDevices = viewModel::refreshPairedBluetoothDevices,
+                            onConnectObdDevice = viewModel::connectToObdDevice,
+                            onConnectSavedObdAdapter = viewModel::connectToSavedObdAdapter,
+                            onDisconnectObdAdapter = viewModel::disconnectObdAdapter,
+                            onReadObdDtcs = viewModel::readObdDtcCodes,
+                            onClearObdDtcs = viewModel::clearObdDtcCodes
                         )
 
                         AppTab.GARAGE -> GarageScreen(
@@ -416,6 +426,8 @@ fun TScannerRootApp(
                             scanCount = allScans.size,
                             loadedCodeDatabases = loadedCodeDatabases,
                             isManagingDatabases = isManagingDatabases,
+                            obdState = obdState,
+                            pairedBluetoothDevices = pairedBluetoothDevices,
                             updateState = updateState,
                             isCheckingUpdates = isCheckingUpdates,
                             apkDownloadState = apkDownloadState,
@@ -434,6 +446,13 @@ fun TScannerRootApp(
                             onRefreshExternalDatabases = viewModel::refreshExternalDatabases,
                             onImportExternalCodeDatabase = viewModel::importExternalCodeDatabase,
                             onDeleteExternalCodeDatabase = viewModel::deleteExternalCodeDatabase,
+                            onRefreshBluetoothDevices = viewModel::refreshPairedBluetoothDevices,
+                            onConnectObdDevice = viewModel::connectToObdDevice,
+                            onConnectSavedObdAdapter = viewModel::connectToSavedObdAdapter,
+                            onDisconnectObdAdapter = viewModel::disconnectObdAdapter,
+                            onForgetSavedObdAdapter = viewModel::forgetSavedObdAdapter,
+                            onSaveObdAutoConnect = viewModel::saveObdAutoConnect,
+                            onPostMessage = viewModel::postMessage,
                             onExportBackup = viewModel::exportDatabaseToUri,
                             onImportBackup = viewModel::importDatabaseFromUri,
                             onCheckUpdates = viewModel::checkGitHubUpdatesManually,

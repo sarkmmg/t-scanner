@@ -531,8 +531,16 @@ class ExternalCodeDatabaseManager(private val appContext: Context) {
                 assetFileName = "toyota_alerts_ka.json",
                 brandName = "Toyota / Lexus",
                 brandSlug = "toyota"
+            ),
+            BundledAssetDatabaseSpec(
+                assetFileName = "hyundai_kia_alerts_ka.json",
+                brandName = "Hyundai / Kia / Genesis",
+                brandSlug = "hyundai_kia"
             )
         )
+
+        private val HYUNDAI_GROUP_SLUGS = setOf("hyundai", "kia", "genesis", "hyundai_kia")
+        private val TOYOTA_GROUP_SLUGS = setOf("toyota", "lexus")
 
         fun matchesBrandForLookup(dbBrandSlug: String, vehicleBrandSlug: String): Boolean {
             val dbSlug = dbBrandSlug.trim().lowercase()
@@ -540,7 +548,11 @@ class ExternalCodeDatabaseManager(private val appContext: Context) {
             if (dbSlug == VehicleBrandCatalog.GENERIC_OBD2_OPTION.slug) return true
             if (dbSlug == vehSlug) return true
             // Toyota and Lexus share toyota_alerts_ka.json diagnostics & DTCs
-            if ((vehSlug == "lexus" && dbSlug == "toyota") || (vehSlug == "toyota" && dbSlug == "lexus")) {
+            if (vehSlug in TOYOTA_GROUP_SLUGS && dbSlug in TOYOTA_GROUP_SLUGS) {
+                return true
+            }
+            // Hyundai, Kia, and Genesis share hyundai_kia_alerts_ka.json diagnostics & DTCs
+            if (vehSlug in HYUNDAI_GROUP_SLUGS && dbSlug in HYUNDAI_GROUP_SLUGS) {
                 return true
             }
             return false
@@ -552,6 +564,7 @@ class ExternalCodeDatabaseManager(private val appContext: Context) {
             "bmw" -> 2
             "mercedes" -> 3
             "toyota" -> 4
+            "hyundai_kia", "hyundai", "kia", "genesis" -> 5
             else -> 10
         }
 

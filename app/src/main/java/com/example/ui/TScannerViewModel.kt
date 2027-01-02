@@ -24,6 +24,10 @@ import com.example.data.model.ScanStatus
 import com.example.data.model.UpdateCheckResult
 import com.example.data.model.VehicleBrandCatalog
 import com.example.data.model.VehicleBrandOption
+import com.example.data.obd.ObdBluetoothManager
+import com.example.data.obd.ObdConnectionState
+import com.example.data.obd.ObdConnectionStatus
+import com.example.data.obd.PairedBluetoothDevice
 import com.example.data.util.ApkInstallLaunchResult
 import com.example.data.util.ApkInstaller
 import com.example.data.util.TeslaVinDecoder
@@ -72,10 +76,15 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
 
     val repository = TScannerRepository(application)
     private val voiceService = VoiceService(application)
+    val obdManager = ObdBluetoothManager(application)
 
     val speakingItemId: StateFlow<String?> = voiceService.speakingItemId
     val isTtsLoading: StateFlow<Boolean> = voiceService.isTtsLoading
     val isVoiceMuted: StateFlow<Boolean> = voiceService.isMuted
+    val obdState: StateFlow<ObdConnectionState> = obdManager.state
+
+    private val _pairedBluetoothDevices = MutableStateFlow<List<PairedBluetoothDevice>>(emptyList())
+    val pairedBluetoothDevices: StateFlow<List<PairedBluetoothDevice>> = _pairedBluetoothDevices.asStateFlow()
 
     val vehicles: StateFlow<List<VehicleEntity>> = repository.vehiclesFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -222,6 +231,20 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
                 )
             }
             checkUpdatesSilently()
+
+            if (obdManager.hasRequiredPermissions()) {
+                _pairedBluetoothDevices.value = obdManager.getPairedDevices()
+                if (prefs.obdAutoConnect &&
+                    prefs.savedObdDeviceAddress.isNotBlank() &&
+                    obdManager.isBluetoothEnabled()
+                ) {
+                    obdManager.connect(
+                        address = prefs.savedObdDeviceAddress,
+                        fallbackName = prefs.savedObdDeviceName,
+                        silentOnFailure = true
+                    )
+                }
+            }
         }
     }
 
@@ -235,11 +258,17 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
 
     override fun onCleared() {
         voiceService.release()
+        obdManager.release()
         super.onCleared()
     }
 
     fun selectTab(tab: AppTab) {
         _selectedTab.value = tab
+        if (tab == AppTab.SETTINGS && obdManager.hasRequiredPermissions()) {
+            _pairedBluetoothDevices.value = obdManager.getPairedDevices()
+        } else if (tab == AppTab.SCANNER) {
+            trySilentObdAutoConnect()
+        }
     }
 
     fun openGarageVehicleDetail(vehicleId: Long) {
@@ -1103,6 +1132,161 @@ class TScannerViewModel(application: Application) : AndroidViewModel(application
         _showPermissionsDialog.value = false
         viewModelScope.launch {
             repository.preferences.markPermissionsPrompted()
+        }
+    }
+
+    // --- ELM327 Bluetooth OBD-II Integration ---
+
+    fun refreshPairedBluetoothDevices() {
+        if (!obdManager.hasRequiredPermissions()) {
+            _pairedBluetoothDevices.value = emptyList()
+            return
+        }
+        _pairedBluetoothDevices.value = obdManager.getPairedDevices()
+    }
+
+    private fun trySilentObdAutoConnect() {
+        val currentStatus = obdState.value.status
+        if (currentStatus == ObdConnectionStatus.CONNECTED ||
+            currentStatus == ObdConnectionStatus.CONNECTING ||
+            currentStatus == ObdConnectionStatus.READING ||
+            currentStatus == ObdConnectionStatus.CLEARING
+        ) {
+            return
+        }
+        viewModelScope.launch {
+            val prefs = repository.preferences.getSettingsSnapshot()
+            if (prefs.obdAutoConnect &&
+                prefs.savedObdDeviceAddress.isNotBlank() &&
+                obdManager.hasRequiredPermissions() &&
+                obdManager.isBluetoothEnabled()
+            ) {
+                obdManager.connect(
+                    address = prefs.savedObdDeviceAddress,
+                    fallbackName = prefs.savedObdDeviceName,
+                    silentOnFailure = true
+                )
+            }
+        }
+    }
+
+    fun connectToObdDevice(device: PairedBluetoothDevice) {
+        viewModelScope.launch {
+            val result = obdManager.connect(
+                address = device.address,
+                fallbackName = device.name,
+                silentOnFailure = false
+            )
+            result.onSuccess { connected ->
+                repository.preferences.saveObdAdapter(connected.name, connected.address)
+                _pairedBluetoothDevices.value = obdManager.getPairedDevices()
+                postMessage("OBD2 ადაპტერი დაკავშირდა და შეინახა: ${connected.name}")
+            }.onFailure { err ->
+                postMessage(err.localizedMessage ?: "OBD2 ადაპტერთან დაკავშირება ვერ მოხერხდა")
+            }
+        }
+    }
+
+    fun connectToSavedObdAdapter() {
+        viewModelScope.launch {
+            val prefs = repository.preferences.getSettingsSnapshot()
+            if (prefs.savedObdDeviceAddress.isBlank()) {
+                postMessage("შენახული OBD2 ადაპტერი არ მოიძებნა — აირჩიეთ მოწყობილობა")
+                return@launch
+            }
+            val result = obdManager.connect(
+                address = prefs.savedObdDeviceAddress,
+                fallbackName = prefs.savedObdDeviceName,
+                silentOnFailure = false
+            )
+            result.onSuccess { connected ->
+                repository.preferences.saveObdAdapter(connected.name, connected.address)
+                postMessage("OBD2 დაკავშირებულია: ${connected.name}")
+            }.onFailure { err ->
+                postMessage(err.localizedMessage ?: "OBD2 ადაპტერთან დაკავშირება ვერ მოხერხდა")
+            }
+        }
+    }
+
+    fun disconnectObdAdapter() {
+        viewModelScope.launch {
+            obdManager.disconnect()
+            postMessage("OBD2 ადაპტერი გათიშულია")
+        }
+    }
+
+    fun forgetSavedObdAdapter() {
+        viewModelScope.launch {
+            obdManager.disconnect()
+            repository.preferences.clearObdAdapter()
+            postMessage("შენახული OBD2 ადაპტერი წაიშალა")
+        }
+    }
+
+    fun saveObdAutoConnect(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.preferences.saveObdAutoConnect(enabled)
+            postMessage(
+                if (enabled) "OBD2 ავტომატური დაკავშირება ჩართულია"
+                else "OBD2 ავტომატური დაკავშირება გამორთულია"
+            )
+        }
+    }
+
+    fun readObdDtcCodes() {
+        viewModelScope.launch {
+            val result = obdManager.readDtcs()
+            result.onSuccess { readResult ->
+                val allCodes = readResult.allUniqueCodes
+                if (allCodes.isEmpty()) {
+                    postMessage("OBD2 სკანირება დასრულდა: შეცდომის კოდები არ მოიძებნა (0 კოდი)")
+                    return@onSuccess
+                }
+
+                val joinedCodes = allCodes.joinToString(", ")
+                val pendingSuffix = if (readResult.pendingCodes.isNotEmpty()) {
+                    " (მომლოდინე: ${readResult.pendingCodes.joinToString(", ")})"
+                } else {
+                    ""
+                }
+
+                // Populate scanner draft so instant offline JSON lookup runs automatically
+                _scannerDraft.update { current ->
+                    current.copy(
+                        manualCodes = joinedCodes,
+                        errorMessage = null
+                    )
+                }
+
+                // Run offline lookup immediately so instant cards appear before/without AI
+                val currentVehicle = activeVehicle.value
+                _offlineLookup.value = repository.lookupOfflineDiagnosticsForCodes(
+                    codes = allCodes,
+                    vehicle = currentVehicle,
+                    extraRawText = joinedCodes
+                )
+
+                postMessage("OBD2-დან წაკითხულია ${allCodes.size} კოდი: $joinedCodes$pendingSuffix")
+
+                // If vehicle & Gemini API key are configured, launch grounded AI analysis automatically
+                val prefs = repository.preferences.getSettingsSnapshot()
+                if (currentVehicle != null && prefs.geminiApiKey.isNotBlank()) {
+                    runDiagnosticAnalysis()
+                }
+            }.onFailure { err ->
+                postMessage(err.localizedMessage ?: "OBD2 კოდების წაკითხვა ვერ მოხერხდა")
+            }
+        }
+    }
+
+    fun clearObdDtcCodes() {
+        viewModelScope.launch {
+            val result = obdManager.clearDtcs()
+            result.onSuccess { msg ->
+                postMessage(msg)
+            }.onFailure { err ->
+                postMessage(err.localizedMessage ?: "OBD2 კოდების წაშლა ვერ მოხერხდა")
+            }
         }
     }
 

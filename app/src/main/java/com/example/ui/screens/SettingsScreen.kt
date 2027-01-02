@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Download
@@ -93,9 +94,12 @@ import com.example.data.local.LoadedCodeDatabaseInfo
 import com.example.data.model.ApkDownloadState
 import com.example.data.model.UpdateCheckResult
 import com.example.data.model.VehicleBrandOption
+import com.example.data.obd.ObdConnectionState
+import com.example.data.obd.PairedBluetoothDevice
 import com.example.ui.components.ApkDownloadProgressCard
 import com.example.ui.components.CodeDatabaseManagerContent
 import com.example.ui.components.LockedTextField
+import com.example.ui.components.ObdAdapterSettingsContent
 import com.example.ui.theme.BenignGreen
 import com.example.ui.theme.BenignGreenBorder
 import com.example.ui.theme.BenignGreenContainer
@@ -118,6 +122,7 @@ import java.util.Locale
 
 private enum class SettingsAccordionSection {
     API_AND_MODEL,
+    OBD_ADAPTER,
     CODE_DATABASES,
     TTS_VOICE,
     GITHUB_UPDATES,
@@ -132,6 +137,8 @@ fun SettingsScreen(
     scanCount: Int,
     loadedCodeDatabases: List<LoadedCodeDatabaseInfo> = emptyList(),
     isManagingDatabases: Boolean = false,
+    obdState: ObdConnectionState = ObdConnectionState(),
+    pairedBluetoothDevices: List<PairedBluetoothDevice> = emptyList(),
     updateState: UpdateCheckResult?,
     isCheckingUpdates: Boolean,
     apkDownloadState: ApkDownloadState,
@@ -150,6 +157,13 @@ fun SettingsScreen(
     onRefreshExternalDatabases: () -> Unit = {},
     onImportExternalCodeDatabase: (Uri, VehicleBrandOption) -> Unit = { _, _ -> },
     onDeleteExternalCodeDatabase: (LoadedCodeDatabaseInfo) -> Unit = {},
+    onRefreshBluetoothDevices: () -> Unit = {},
+    onConnectObdDevice: (PairedBluetoothDevice) -> Unit = {},
+    onConnectSavedObdAdapter: () -> Unit = {},
+    onDisconnectObdAdapter: () -> Unit = {},
+    onForgetSavedObdAdapter: () -> Unit = {},
+    onSaveObdAutoConnect: (Boolean) -> Unit = {},
+    onPostMessage: (String) -> Unit = {},
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
     onCheckUpdates: () -> Unit,
@@ -882,7 +896,79 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. External Multi-Brand Code Database Manager Accordion
+            // 4. ELM327 Bluetooth OBD2 Adapter Accordion
+            item {
+                val obdSubtitle = when {
+                    obdState.isConnected -> obdState.connectedDeviceName.ifBlank { "დაკავშირებულია" }
+                    settings.savedObdDeviceName.isNotBlank() -> "შენახული: ${settings.savedObdDeviceName}"
+                    else -> "ELM327 Bluetooth ადაპტერი"
+                }
+                val obdBadgeText = when {
+                    obdState.isConnected -> "დაკავშირებულია"
+                    settings.savedObdDeviceAddress.isNotBlank() -> "შენახულია"
+                    else -> "გათიშულია"
+                }
+                val obdBadgeBg = when {
+                    obdState.isConnected -> BenignGreenContainer
+                    settings.savedObdDeviceAddress.isNotBlank() -> ElectricCyanContainer
+                    else -> ElevatedSurface
+                }
+                val obdBadgeBorder = when {
+                    obdState.isConnected -> BenignGreenBorder
+                    settings.savedObdDeviceAddress.isNotBlank() -> ElectricCyan.copy(alpha = 0.45f)
+                    else -> BorderSubtle
+                }
+                val obdBadgeColor = when {
+                    obdState.isConnected -> BenignGreenText
+                    settings.savedObdDeviceAddress.isNotBlank() -> ElectricCyan
+                    else -> TextSecondary
+                }
+                SettingsAccordionCard(
+                    title = "OBD2 ადაპტერი (Bluetooth)",
+                    subtitle = obdSubtitle,
+                    icon = Icons.Filled.Bluetooth,
+                    isExpanded = expandedSection == SettingsAccordionSection.OBD_ADAPTER,
+                    onToggle = {
+                        toggleSection(SettingsAccordionSection.OBD_ADAPTER)
+                        if (expandedSection == SettingsAccordionSection.OBD_ADAPTER) {
+                            onRefreshBluetoothDevices()
+                        }
+                    },
+                    testTagName = "settings_accordion_obd_adapter",
+                    badgeContent = {
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = obdBadgeBg,
+                            border = BorderStroke(1.dp, obdBadgeBorder)
+                        ) {
+                            Text(
+                                text = obdBadgeText,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
+                                color = obdBadgeColor,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                ) {
+                    ObdAdapterSettingsContent(
+                        settings = settings,
+                        obdState = obdState,
+                        pairedDevices = pairedBluetoothDevices,
+                        onRefreshDevices = onRefreshBluetoothDevices,
+                        onConnectDevice = onConnectObdDevice,
+                        onConnectSaved = onConnectSavedObdAdapter,
+                        onDisconnect = onDisconnectObdAdapter,
+                        onForgetSaved = onForgetSavedObdAdapter,
+                        onToggleAutoConnect = onSaveObdAutoConnect,
+                        onPermissionMessage = onPostMessage
+                    )
+                }
+            }
+
+            // 5. External Multi-Brand Code Database Manager Accordion
             item {
                 val totalDbCodes = loadedCodeDatabases.sumOf { it.codeCount }
                 val dbSummarySubtitle = if (loadedCodeDatabases.isEmpty()) {

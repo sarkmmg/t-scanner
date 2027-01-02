@@ -54,9 +54,12 @@ import com.example.data.local.TeslaAlertsKnowledgeBase
 import com.example.data.local.VehicleEntity
 import com.example.data.local.VisualGuideEntry
 import com.example.data.model.ScanStatus
+import com.example.data.obd.ObdConnectionState
+import com.example.data.obd.PairedBluetoothDevice
 import com.example.ui.ScannerDraftState
 import com.example.ui.components.DiagnosticResultView
 import com.example.ui.components.OfflineKnowledgeResultsSection
+import com.example.ui.components.ScannerObdStatusBar
 import com.example.ui.components.ScannerVehicleSelectorBar
 import com.example.ui.components.UnifiedScannerComposer
 import com.example.ui.components.VehicleSelectorBottomSheet
@@ -106,7 +109,15 @@ fun ScannerScreen(
     onStopSpeaking: () -> Unit,
     onVoiceError: (String) -> Unit,
     offlineLookup: OfflineLookupBundle = OfflineLookupBundle(),
-    resolveVisualGuide: (List<String>) -> VisualGuideEntry? = { null }
+    resolveVisualGuide: (List<String>) -> VisualGuideEntry? = { null },
+    obdState: ObdConnectionState = ObdConnectionState(),
+    pairedBluetoothDevices: List<PairedBluetoothDevice> = emptyList(),
+    onRefreshBluetoothDevices: () -> Unit = {},
+    onConnectObdDevice: (PairedBluetoothDevice) -> Unit = {},
+    onConnectSavedObdAdapter: () -> Unit = {},
+    onDisconnectObdAdapter: () -> Unit = {},
+    onReadObdDtcs: () -> Unit = {},
+    onClearObdDtcs: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var showVehiclePicker by remember { mutableStateOf(false) }
@@ -216,6 +227,22 @@ fun ScannerScreen(
                             quotedText = null
                             onClearVehicleSession()
                         }
+                    )
+                }
+
+                // Compact ELM327 Bluetooth OBD2 Status Pill + Read/Clear DTCs
+                item {
+                    ScannerObdStatusBar(
+                        settings = settings,
+                        obdState = obdState,
+                        pairedDevices = pairedBluetoothDevices,
+                        onRefreshDevices = onRefreshBluetoothDevices,
+                        onConnectDevice = onConnectObdDevice,
+                        onConnectSaved = onConnectSavedObdAdapter,
+                        onDisconnect = onDisconnectObdAdapter,
+                        onReadDtcs = onReadObdDtcs,
+                        onClearDtcs = onClearObdDtcs,
+                        onPermissionMessage = onVoiceError
                     )
                 }
 

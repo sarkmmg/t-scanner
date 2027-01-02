@@ -600,7 +600,8 @@ class TScannerVerificationTest {
                 "tesla_master_alerts_ka.json",
                 "bmw_alerts_ka.json",
                 "mercedes_alerts_ka.json",
-                "toyota_alerts_ka.json"
+                "toyota_alerts_ka.json",
+                "hyundai_kia_alerts_ka.json"
             ),
             bundledFiles
         )
@@ -733,5 +734,115 @@ class TScannerVerificationTest {
         assertTrue("2A87" in bmwCodes)
         assertTrue("P0171" in bmwCodes)
         assertFalse("C1201" in bmwCodes)
+    }
+
+    @Test
+    fun `all six real bundled assets load from app assets and Hyundai Kia Genesis match hyundai_kia plus generic_obd2`() = runTest {
+        val kb = com.example.data.local.TeslaAlertsKnowledgeBase(context)
+        assertTrue(kb.ensureLoaded())
+        val externalMgr = com.example.data.local.ExternalCodeDatabaseManager(context)
+        val loaded = externalMgr.scanAndLoadAll(
+            treeUriString = null,
+            bundledTeslaCodeCount = kb.totalCodesCount()
+        )
+
+        val loadedFiles = loaded.map { it.fileName }.toSet()
+        assertTrue("generic_obd2_ka.json" in loadedFiles)
+        assertTrue("tesla_master_alerts_ka.json" in loadedFiles)
+        assertTrue("bmw_alerts_ka.json" in loadedFiles)
+        assertTrue("mercedes_alerts_ka.json" in loadedFiles)
+        assertTrue("toyota_alerts_ka.json" in loadedFiles)
+        assertTrue("hyundai_kia_alerts_ka.json" in loadedFiles)
+        assertTrue(loaded.all { it.codeCount > 0 })
+
+        // Verify Hyundai, Kia, and Genesis ALL match P1326 + diagnostic_patterns from hyundai_kia_alerts_ka.json AND P0300 from generic_obd2_ka.json
+        listOf(
+            TeslaVinDecoder.createOneTimeVehicle("Hyundai", "Sonata", "2020"),
+            TeslaVinDecoder.createOneTimeVehicle("Kia", "K5", "2022"),
+            TeslaVinDecoder.createOneTimeVehicle("Genesis", "GV70", "2023")
+        ).forEach { vehicle ->
+            val lookup = externalMgr.lookupExternal(
+                rawText = "P1326, B1346, C1260, P0300",
+                explicitCodes = emptyList(),
+                vehicle = vehicle
+            )
+            val codes = lookup.matches.map { it.entry.code }.toSet()
+            assertTrue("${vehicle.resolvedBrand()} should match P1326", "P1326" in codes)
+            assertTrue("${vehicle.resolvedBrand()} should match B1346", "B1346" in codes)
+            assertTrue("${vehicle.resolvedBrand()} should match C1260", "C1260" in codes)
+            assertTrue("${vehicle.resolvedBrand()} should match generic P0300", "P0300" in codes)
+            assertTrue(
+                "${vehicle.resolvedBrand()} should match hyundai_p1326_ksds_warning pattern",
+                lookup.matchedPatterns.any { it.patternId == "hyundai_p1326_ksds_warning" }
+            )
+            assertTrue(
+                "${vehicle.resolvedBrand()} should match hyundai_clockspring_sas_combo pattern",
+                lookup.matchedPatterns.any { it.patternId == "hyundai_clockspring_sas_combo" }
+            )
+        }
+    }
+
+    @Test
+    fun `elm327 obd bluetooth dtc parser decodes CAN single-frame multi-frame ISO-TP legacy K-Line and pending codes`() {
+        val obd = com.example.data.obd.ObdBluetoothManager
+
+        // Likely OBD adapter name heuristic
+        assertTrue(obd.isLikelyObdAdapterName("OBDII"))
+        assertTrue(obd.isLikelyObdAdapterName("ELM327 v1.5"))
+        assertTrue(obd.isLikelyObdAdapterName("V-LINK"))
+        assertTrue(obd.isLikelyObdAdapterName("vLinker MC+"))
+        assertFalse(obd.isLikelyObdAdapterName("AirPods Pro"))
+
+        // CAN single-frame Mode 03: 43 <count=02> <0171=P0171> <0300=P0300>
+        assertEquals(
+            listOf("P0171", "P0300"),
+            obd.parseDtcResponse("SEARCHING...\n43 02 01 71 03 00", expectedResponseByte = "43")
+        )
+
+        // CAN multi-frame ISO-TP Mode 03: P0171, P0300, C0120, U0100
+        val isoTp = """
+            00A
+            0:430401710300
+            1:4120C1000000
+        """.trimIndent()
+        assertEquals(
+            listOf("P0171", "P0300", "C0120", "U0100"),
+            obd.parseDtcResponse(isoTp, expectedResponseByte = "43")
+        )
+
+        // Legacy K-Line / J1850 (6 bytes padded with 0000): P0171, B0001
+        assertEquals(
+            listOf("P0171", "B0001"),
+            obd.parseDtcResponse("43 01 71 80 01 00 00", expectedResponseByte = "43")
+        )
+
+        // Mode 07 pending DTC: P0420
+        assertEquals(
+            listOf("P0420"),
+            obd.parseDtcResponse("47010420", expectedResponseByte = "47")
+        )
+
+        // Clean zero / NO DATA responses
+        assertTrue(obd.parseDtcResponse("NO DATA", expectedResponseByte = "43").isEmpty())
+        assertTrue(obd.parseDtcResponse("43 00", expectedResponseByte = "43").isEmpty())
+    }
+
+    @Test
+    fun `preferences repository persists and forgets saved OBD2 adapter and auto-connect setting`() = runTest {
+        val prefs = com.example.data.local.PreferencesRepository(context)
+        assertTrue(prefs.getSettingsSnapshot().obdAutoConnect)
+        assertEquals("", prefs.getSettingsSnapshot().savedObdDeviceAddress)
+
+        prefs.saveObdAdapter("vLinker FD", "AA:BB:CC:11:22:33")
+        prefs.saveObdAutoConnect(false)
+        val saved = prefs.getSettingsSnapshot()
+        assertEquals("vLinker FD", saved.savedObdDeviceName)
+        assertEquals("AA:BB:CC:11:22:33", saved.savedObdDeviceAddress)
+        assertFalse(saved.obdAutoConnect)
+
+        prefs.clearObdAdapter()
+        val cleared = prefs.getSettingsSnapshot()
+        assertEquals("", cleared.savedObdDeviceName)
+        assertEquals("", cleared.savedObdDeviceAddress)
     }
 }

@@ -31,6 +31,7 @@ object VehicleBrandCatalog {
         VehicleBrandOption("Ford", "ford"),
         VehicleBrandOption("Hyundai", "hyundai"),
         VehicleBrandOption("Kia", "kia"),
+        VehicleBrandOption("Genesis", "genesis"),
         VehicleBrandOption("Porsche", "porsche"),
         VehicleBrandOption("Honda", "honda"),
         VehicleBrandOption("Nissan", "nissan"),
@@ -97,6 +98,9 @@ object VehicleBrandCatalog {
     fun inferBrandFromFileName(fileName: String): VehicleBrandOption? {
         val lower = fileName.lowercase().removeSuffix(".json")
         if (lower.contains("obd2") || lower.contains("generic")) return GENERIC_OBD2_OPTION
+        if (lower.contains("hyundai_kia") || (lower.contains("hyundai") && lower.contains("kia"))) {
+            return VehicleBrandOption("Hyundai / Kia / Genesis", "hyundai_kia")
+        }
         return ALL_VEHICLE_BRANDS.firstOrNull { opt ->
             lower == "${opt.slug}_alerts_ka" ||
                 lower.startsWith("${opt.slug}_") ||
@@ -119,6 +123,7 @@ object VehicleBrandCatalog {
             wmi in setOf("1FA", "1FB", "1FC", "1FD", "1FM", "1FT", "2FM", "3FA", "WF0") -> "Ford"
             wmi in setOf("KMH", "KM8", "5NP", "5NM", "TMA") -> "Hyundai"
             wmi in setOf("KNA", "KND", "5XY", "3KP", "U5Y") -> "Kia"
+            wmi in setOf("KMT", "KMU") -> "Genesis"
             wmi in setOf("WP0", "WP1") -> "Porsche"
             wmi in setOf("JHM", "1HG", "2HG", "5J6", "SHH") -> "Honda"
             wmi in setOf("JN1", "JN8", "1N4", "1N6", "5N1", "SJN") -> "Nissan"
@@ -170,6 +175,7 @@ object VehicleBrandCatalog {
         "Ford" -> listOf("Focus", "Fusion", "Mustang", "Mach-E", "Explorer", "F-150", "Escape")
         "Hyundai" -> listOf("Elantra", "Sonata", "Tucson", "Santa Fe", "IONIQ 5", "IONIQ 6", "Kona")
         "Kia" -> listOf("K5", "Sportage", "Sorento", "EV6", "Niro")
+        "Genesis" -> listOf("G70", "G80", "G90", "GV60", "GV70", "GV80")
         "Porsche" -> listOf("Cayenne", "Macan", "Panamera", "911", "Taycan")
         "Honda" -> listOf("Civic", "Accord", "CR-V", "Pilot", "HR-V")
         "Nissan" -> listOf("Altima", "Rogue", "Sentra", "Leaf", "Pathfinder")
